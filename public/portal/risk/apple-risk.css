@@ -795,10 +795,65 @@ button.apple-risk-stage {
 .apple-risk-modal-panel {
   position: relative;
   width: min(100%, 420px);
+  max-height: min(92vh, 640px);
   background: #fff;
   border-radius: 12px;
-  padding: 16px;
+  padding: 0;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.apple-risk-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.apple-risk-modal-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: #14532d;
+}
+
+.apple-risk-modal-lead {
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.apple-risk-modal-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 10px 0;
+}
+
+.apple-risk-modal-legend {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+
+.apple-risk-modal-phenology .apple-risk-fine-print,
+.apple-risk-modal-phenology .apple-risk-bloom-help {
+  font-size: 0.68rem;
+  line-height: 1.35;
+}
+
+.apple-risk-modal-phenology .apple-risk-bloom-label {
+  font-size: 0.82rem;
+}
+
+.apple-risk-modal-phenology .apple-risk-host-option {
+  font-size: 0.82rem;
+}
+
+.apple-risk-variety-display {
+  font-size: 0.95rem;
 }
 
 .apple-risk-modal-panel label {
@@ -848,8 +903,12 @@ button.apple-risk-stage {
 .apple-risk-modal-actions {
   display: flex;
   gap: 8px;
-  margin-top: 14px;
+  margin: 0;
+  padding: 10px 16px 14px;
   justify-content: flex-end;
+  flex-shrink: 0;
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
 }
 
 .apple-risk-modal-panel .apple-risk-btn--locate {

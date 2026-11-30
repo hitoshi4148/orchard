@@ -87,19 +87,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return `<p class="apple-risk-sibling-nav"><a href="${escapeHtml(s.href)}">${displayText(s.label)}</a></p>`;
   }
 
-  function renderVarietySelect(dashboard) {
-    const options = dashboard.varieties
-      .map(
-        (v) =>
-          `<option value="${escapeHtml(v)}"${
-            v === dashboard.variety ? " selected" : ""
-          }>${displayText(v)}</option>`
-      )
-      .join("");
-    return `<label class="apple-risk-variety">
-      <span>品種</span>
-      <select id="apple-risk-variety-select" class="apple-risk-variety-select">${options}</select>
-    </label>`;
+  function renderVarietyDisplay(dashboard) {
+    return `<span class="apple-risk-variety-display"><strong>品種:</strong> ${escapeHtml(dashboard.variety)}</span>`;
   }
 
   function renderInfectionTable(dashboard) {
@@ -550,7 +539,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         ${renderStatusBanner(dashboard)}
         <div class="apple-risk-meta">
-          ${renderVarietySelect(dashboard)}
+          ${renderVarietyDisplay(dashboard)}
           ${
             typeof OrchardRiskLocationUI !== "undefined"
               ? OrchardRiskLocationUI.metaLocationHtml()
@@ -608,13 +597,6 @@ document.addEventListener("DOMContentLoaded", () => {
     document
       .getElementById("apple-risk-settings-btn")
       ?.addEventListener("click", openSettingsModal);
-
-    const varietySelect = document.getElementById("apple-risk-variety-select");
-    varietySelect?.addEventListener("change", () => {
-      if (isRefreshInFlight()) return;
-      Model.saveVariety(dashboard.cropId, varietySelect.value);
-      refreshDashboard(dashboard.cropId);
-    });
 
     root.querySelectorAll(".disease-link").forEach((btn) => {
       btn.addEventListener("click", () =>

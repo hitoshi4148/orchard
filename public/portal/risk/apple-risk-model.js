@@ -43,7 +43,6 @@ const OrchardRiskModel = (() => {
     "スリムレッド",
     "つがる",
     "王林",
-    "未指定",
   ];
   const POME_CULTIVATION = [
     { id: "open", label: "露地栽培" },
@@ -674,6 +673,10 @@ const OrchardRiskModel = (() => {
   function loadVariety(cropId = loadCropId()) {
     const key = `${STORAGE_VARIETY_PREFIX}${cropId}`;
     const saved = localStorage.getItem(key);
+    if (saved === "未指定") {
+      localStorage.removeItem(key);
+      return CROPS[cropId].defaultVariety;
+    }
     if (saved && CROPS[cropId].varieties.includes(saved)) return saved;
     return CROPS[cropId].defaultVariety;
   }
@@ -804,6 +807,9 @@ const OrchardRiskModel = (() => {
       if (!raw) return defaults;
       const parsed = { ...defaults, ...JSON.parse(raw) };
       parsed.cultivationId = normalizePomeCultivationId(parsed.cultivationId);
+      if (parsed.appleVariety === "未指定" || !POME_APPLE_VARIETIES.includes(parsed.appleVariety)) {
+        parsed.appleVariety = defaults.appleVariety;
+      }
       return parsed;
     } catch {
       return defaults;

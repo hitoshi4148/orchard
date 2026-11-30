@@ -307,6 +307,13 @@ body.modal-open {
     font-weight: 600;
 }
 
+.apple-risk-modal-panel .orchard-risk-loc-help {
+    font-size: 0.68rem;
+    line-height: 1.35;
+    color: #6b7280;
+    margin: 6px 0 0;
+}
+
 .ai-advisor-section {
     margin-bottom: 16px;
 }

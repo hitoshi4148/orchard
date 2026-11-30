@@ -38,7 +38,7 @@ const OrchardRiskLocationUI = (function () {
       <p class="orchard-risk-loc-actions">
         <a class="orchard-risk-lab-link" href="${LAB_HREF}">果樹園しごとで地点を変更</a>
       </p>
-      <p class="orchard-risk-loc-help apple-risk-fine-print">緯度・経度は Lab の ⚙ 設定と Cookie で共有されます。</p>
+      <p class="orchard-risk-loc-help">緯度・経度は Lab の ⚙ と Cookie で共有。</p>
     </fieldset>`;
   }
 
