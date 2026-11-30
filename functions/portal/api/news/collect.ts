@@ -4,6 +4,12 @@ import { ensureNewsSchema, runNewsCollect } from "../../../../src/news/run-colle
 interface Env {
   NEWS_DB: D1Database;
   NEWS_CRON_SECRET?: string;
+  CRON_SECRET?: string;
+}
+
+function resolveCollectCronSecret(env: Env): string | undefined {
+  const value = (env.NEWS_CRON_SECRET ?? env.CRON_SECRET)?.trim();
+  return value || undefined;
 }
 
 function isAuthorized(request: Request, secret: string | undefined): boolean {
@@ -45,7 +51,7 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     );
   }
 
-  const secret = context.env.NEWS_CRON_SECRET;
+  const secret = resolveCollectCronSecret(context.env);
   const fromCron = isAuthorized(context.request, secret);
   const url = new URL(context.request.url);
 
@@ -65,13 +71,25 @@ export const onRequestPost: PagesFunction<Env> = async (context) => {
     }
 
     await ensureNewsSchema(db);
-    const result = await runNewsCollect(db, { prefecture: prefecture || undefined });
+    if (!fromCron && !prefecture) {
+      return Response.json({
+        success: true,
+        skipped: true,
+        reason: "client collect requires prefecture (yosoku only)",
+      });
+    }
+
+    const result = await runNewsCollect(db, {
+      prefecture: prefecture || undefined,
+      includeGlobalSources: fromCron,
+    });
 
     return Response.json({
       success: true,
       ...result,
       prefecture: prefecture || null,
       source: fromCron ? "cron" : "client",
+      scope: fromCron ? "full" : "yosoku",
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);

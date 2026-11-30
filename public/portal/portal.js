@@ -1992,7 +1992,10 @@ let orchardNewsCollectTimer = null;
 
 function triggerOrchardNewsCollect(location = loadOrchardLocation()) {
   const prefecture = String(location.prefecture ?? "").trim();
-  const body = prefecture ? JSON.stringify({ prefecture }) : "{}";
+  if (!prefecture) {
+    return Promise.resolve();
+  }
+  const body = JSON.stringify({ prefecture });
   return fetch(NEWS_COLLECT_API, {
     method: "POST",
     headers: { "Content-Type": "application/json" },

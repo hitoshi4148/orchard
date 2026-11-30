@@ -79,6 +79,7 @@ async function saveDrafts(db: D1Database, drafts: NewsDraft[]): Promise<void> {
 export interface RunNewsCollectOptions {
   prefecture?: string;
   now?: Date;
+  includeGlobalSources?: boolean;
 }
 
 export interface RunNewsCollectResult {
@@ -100,6 +101,7 @@ export async function runNewsCollect(
     {
       prefecture,
       loadYosoku: fetchYosokuDrafts,
+      includeGlobalSources: options.includeGlobalSources,
     },
     now
   );

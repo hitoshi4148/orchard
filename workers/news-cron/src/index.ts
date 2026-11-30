@@ -1,6 +1,7 @@
 export interface Env {
   COLLECT_URL: string;
-  NEWS_CRON_SECRET: string;
+  NEWS_CRON_SECRET?: string;
+  CRON_SECRET?: string;
 }
 
 export default {
@@ -15,9 +16,11 @@ export default {
 
 async function runCollect(env: Env): Promise<void> {
   const url = env.COLLECT_URL?.trim();
-  const secret = env.NEWS_CRON_SECRET?.trim();
+  const secret = (env.NEWS_CRON_SECRET ?? env.CRON_SECRET)?.trim();
   if (!url || !secret) {
-    console.error("orchard-news-cron: COLLECT_URL or NEWS_CRON_SECRET not set");
+    console.error(
+      "orchard-news-cron: COLLECT_URL or NEWS_CRON_SECRET/CRON_SECRET not set"
+    );
     return;
   }
 

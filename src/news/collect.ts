@@ -358,6 +358,8 @@ async function runSource(
 export interface CollectOptions {
   prefecture?: string;
   loadYosoku?: (prefecture: string) => Promise<NewsDraft[]>;
+  /** false = 病害虫予察のみ（Lab クライアント用）。省略時は全ソース */
+  includeGlobalSources?: boolean;
 }
 
 export async function collectDueSources(
@@ -366,7 +368,9 @@ export async function collectDueSources(
   now = new Date()
 ): Promise<{ drafts: NewsDraft[]; completed: string[] }> {
   const jobs: Array<Promise<{ sourceKey: string; drafts: NewsDraft[] } | null>> = [];
+  const includeGlobal = options.includeGlobalSources !== false;
 
+  if (includeGlobal) {
   for (const keyword of KEYWORDS) {
     const sourceKey = `prtimes:${keyword.word}:month`;
     if (!(await due(sourceKey))) continue;
@@ -383,6 +387,7 @@ export async function collectDueSources(
         parseGoogleAgNews(await fetchText(GOOGLE_AG_NEWS), now)
       )
     );
+  }
   }
 
   const prefecture = options.prefecture?.trim();
