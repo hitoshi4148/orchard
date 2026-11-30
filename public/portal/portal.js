@@ -60,6 +60,9 @@ const API_RETRYABLE_STATUSES = new Set([502, 503, 504, 520, 524, 525]);
 const API_MAX_INFRA_RETRIES = 5;
 const API_RETRY_BASE_MS = 2000;
 const DASHBOARD_API_MAX_RETRIES = 2;
+const ORCHARD_NEWS_LOAD_DELAY_MS = 2500;
+const ORCHARD_NEWS_COLLECT_DELAY_MS = 6000;
+const NEWS_COLLECT_API = "/portal/api/news/collect";
 const DASHBOARD_API_TIMEOUT_MS = 45000;
 let portalDataLoadSeq = 0;
 
@@ -277,7 +280,7 @@ function loadOrchardLocation() {
   if (typeof OrchardLocationCookie !== "undefined") {
     return OrchardLocationCookie.load();
   }
-  return { lat: "", lon: "", locationName: "" };
+  return { lat: "", lon: "", locationName: "", prefecture: "" };
 }
 
 function saveOrchardLocation(location) {
@@ -766,7 +769,7 @@ function renderWeatherWidget(hourly, days, sprayDayStatus = {}) {
   area.innerHTML = html;
 }
 
-async function fetchLocationName(lat, lon) {
+async function fetchLocationGeocodeDetail(lat, lon) {
   const data = await fetchApiJson(
     `${GEOCODE_API}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
   );
@@ -775,18 +778,41 @@ async function fetchLocationName(lat, lon) {
     throw new Error(data.error || "地名の取得に失敗しました");
   }
 
-  return data.name || "";
+  return {
+    name: data.name || "",
+    prefecture: String(data.prefecture ?? "").trim(),
+  };
+}
+
+async function fetchLocationName(lat, lon) {
+  const detail = await fetchLocationGeocodeDetail(lat, lon);
+  return detail.name || "";
 }
 
 async function ensureLocationName(location = loadOrchardLocation()) {
-  if (location.locationName || !hasLocation()) {
+  if (!hasLocation()) {
+    return location;
+  }
+
+  const needsName = !location.locationName;
+  const needsPrefecture = !location.prefecture;
+  if (!needsName && !needsPrefecture) {
     return location;
   }
 
   try {
-    const name = await fetchLocationName(location.lat, location.lon);
-    const updated = { ...location, locationName: name || "" };
-    if (name) {
+    const detail = await fetchLocationGeocodeDetail(location.lat, location.lon);
+    const updated = {
+      ...location,
+      locationName: needsName ? detail.name || location.locationName || "" : location.locationName,
+      prefecture: needsPrefecture
+        ? detail.prefecture || location.prefecture || ""
+        : location.prefecture,
+    };
+    if (
+      updated.locationName !== location.locationName ||
+      updated.prefecture !== location.prefecture
+    ) {
       saveOrchardLocation(updated);
     }
     return updated;
@@ -887,22 +913,12 @@ async function loadPortalData() {
     return;
   }
 
-  if (SHOW_ORCHARD_NEWS) {
-    document.addEventListener(
-      "orchard-portal-ready",
-      () => refreshOrchardNews(location),
-      { once: true }
-    );
-  }
-
   const weatherLoading = document.getElementById("weather-loading");
   const insightsLoading = document.getElementById("disease-risk-loading");
   const weatherError = document.getElementById("weather-error");
   const diseaseError = document.getElementById("disease-risk-error");
   const gddError = document.getElementById("gdd-error");
   const gpError = document.getElementById("gp-chart-error");
-
-  const locationNamePromise = ensureLocationName({ ...location });
 
   if (SHOW_WEATHER) {
     weatherLoading?.classList.remove("hidden");
@@ -951,9 +967,12 @@ async function loadPortalData() {
       throw new Error(data.error || "データの取得に失敗しました");
     }
 
-    const namedSettings = await locationNamePromise;
+    const namedLocation = await ensureLocationName({ ...location });
     if (loadSeq === portalDataLoadSeq) {
       updatePortalTitle();
+      if (SHOW_ORCHARD_NEWS) {
+        scheduleOrchardNewsAfterWeatherOk(namedLocation);
+      }
     }
 
     if (SHOW_WEATHER) {
@@ -1056,11 +1075,14 @@ async function handleSaveSettings() {
   }
 
   showLocationStatus("地名を取得中...");
-  let location = { lat: form.lat, lon: form.lon, locationName: "" };
+  let location = { lat: form.lat, lon: form.lon, locationName: "", prefecture: "" };
   try {
-    location.locationName = await fetchLocationName(form.lat, form.lon);
+    const detail = await fetchLocationGeocodeDetail(form.lat, form.lon);
+    location.locationName = detail.name || "";
+    location.prefecture = detail.prefecture || "";
   } catch {
     location.locationName = "";
+    location.prefecture = "";
   }
 
   saveSettings(settings);
@@ -1951,16 +1973,51 @@ function initPortalBrandInfo() {
   });
 }
 
+function orchardNewsLoadParams(location = loadOrchardLocation()) {
+  const prefecture = String(location.prefecture ?? "").trim();
+  if (prefecture) {
+    return { prefecture };
+  }
+  return {};
+}
+
 function refreshOrchardNews(location = loadOrchardLocation()) {
   if (!SHOW_ORCHARD_NEWS || !window.OrchardNewsUI) {
     return;
   }
-  const hasCoords = location.lat && location.lon;
-  if (hasCoords) {
-    OrchardNewsUI.load({ lat: location.lat, lon: location.lon });
-  } else {
-    OrchardNewsUI.load({});
-  }
+  OrchardNewsUI.load(orchardNewsLoadParams(location));
+}
+
+let orchardNewsCollectTimer = null;
+
+function triggerOrchardNewsCollect(location = loadOrchardLocation()) {
+  const prefecture = String(location.prefecture ?? "").trim();
+  const body = prefecture ? JSON.stringify({ prefecture }) : "{}";
+  return fetch(NEWS_COLLECT_API, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  })
+    .then((response) => response.json())
+    .then((data) => {
+      if (data?.success) {
+        refreshOrchardNews(loadOrchardLocation());
+      }
+    })
+    .catch(() => {});
+}
+
+function scheduleOrchardNewsAfterWeatherOk(location) {
+  window.setTimeout(() => {
+    refreshOrchardNews(location);
+    if (orchardNewsCollectTimer !== null) {
+      window.clearTimeout(orchardNewsCollectTimer);
+    }
+    orchardNewsCollectTimer = window.setTimeout(() => {
+      triggerOrchardNewsCollect(loadOrchardLocation());
+      orchardNewsCollectTimer = null;
+    }, ORCHARD_NEWS_COLLECT_DELAY_MS);
+  }, ORCHARD_NEWS_LOAD_DELAY_MS);
 }
 
 function setPortalBlockVisibility(elementId, show) {

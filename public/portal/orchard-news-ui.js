@@ -152,9 +152,8 @@ const OrchardNewsUI = (() => {
     root.textContent = "読み込み中...";
     try {
       const params = new URLSearchParams();
-      if (coords.lat && coords.lon) {
-        params.set("lat", coords.lat);
-        params.set("lon", coords.lon);
+      if (coords.prefecture) {
+        params.set("prefecture", coords.prefecture);
       }
       const query = params.toString() ? `?${params.toString()}` : "";
       const response = await fetch(`/portal/api/news${query}`);

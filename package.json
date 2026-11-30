@@ -19,7 +19,8 @@
     "report:orchard-risk-validation": "tsx scripts/orchard-risk-validation-report.ts",
     "test:orchard-risk-validation-report": "tsx scripts/orchard-risk-validation-report.ts --no-live-api",
     "report:marssonina-phase1": "tsx scripts/marssonina-phase1-compare.ts",
-    "deploy:fruit-retail-cron": "wrangler deploy --config workers/fruit-retail-cron/wrangler.toml"
+    "deploy:fruit-retail-cron": "wrangler deploy --config workers/fruit-retail-cron/wrangler.toml",
+    "deploy:news-cron": "wrangler deploy --config workers/news-cron/wrangler.toml"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250204.0",

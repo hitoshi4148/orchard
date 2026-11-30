@@ -64,7 +64,7 @@ const OrchardLocationCookie = (function () {
 
   function load() {
     migrateFromLegacy();
-    const defaults = { lat: "", lon: "", locationName: "" };
+    const defaults = { lat: "", lon: "", locationName: "", prefecture: "" };
     const raw = getCookie(COOKIE_NAME);
     if (!raw) {
       return { ...defaults };
@@ -75,6 +75,7 @@ const OrchardLocationCookie = (function () {
         lat: String(p.lat ?? "").trim(),
         lon: String(p.lon ?? "").trim(),
         locationName: String(p.locationName ?? "").trim(),
+        prefecture: String(p.prefecture ?? "").trim(),
       };
     } catch {
       return { ...defaults };
@@ -86,6 +87,7 @@ const OrchardLocationCookie = (function () {
       lat: String(location.lat ?? "").trim(),
       lon: String(location.lon ?? "").trim(),
       locationName: String(location.locationName ?? "").trim(),
+      prefecture: String(location.prefecture ?? "").trim(),
     };
     setCookie(COOKIE_NAME, JSON.stringify(payload));
   }

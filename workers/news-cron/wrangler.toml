@@ -1,0 +1,10 @@
+name = "orchard-news-cron"
+main = "src/index.ts"
+compatibility_date = "2024-09-23"
+
+# 19:00 UTC = 04:00 JST — daily Google / PR TIMES 収集
+[triggers]
+crons = ["0 19 * * *"]
+
+[vars]
+COLLECT_URL = "https://orchard-aa7.pages.dev/portal/api/news/collect"
