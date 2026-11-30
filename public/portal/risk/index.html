@@ -3,13 +3,30 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="りんご・日本なしの感染危険予報と発病予測（MET Norway + NASA POWER。黒星・褐斑・なし黒星は本格モデル、他は警戒の目安）">
+  <meta name="description" content="りんごの感染危険予報と発病予測（MET Norway + NASA POWER。黒星・褐斑は本格モデル、他は警戒の目安）">
   <meta name="robots" content="noindex, nofollow">
-  <title>果樹園しごと・りんご・日本なし病害リスク予報</title>
+  <title>果樹園しごと・りんご病害リスク予報</title>
   <link rel="icon" type="image/png" href="/portal/portal-title-logo.png">
   <link rel="stylesheet" href="../portal.css?v=20251111settingsbar">
   <link rel="stylesheet" href="../orchard-term-glossary.css?v=20251112ascospore">
   <link rel="stylesheet" href="apple-risk.css?v=20251111farmerui">
+  <script>
+    (function () {
+      const p = new URLSearchParams(location.search);
+      if (p.get("crop") === "nashi") {
+        location.replace("/portal/risk/nashi/" + (location.hash || ""));
+      }
+    })();
+    window.ORCHARD_POME_RISK_PAGE = {
+      cropId: "apple",
+      title: "りんご病害リスク予報",
+      subtitle:
+        "天気のデータから「感染しそうな日」と「発病しそうな時期」をお知らせします",
+      footerVersion: "りんご病害リスク UI v0.5.0",
+      sibling: { href: "/portal/risk/nashi/", label: "日本なしの病害リスク予報へ" },
+      settingsVariety: "apple",
+    };
+  </script>
 </head>
 <body>
   <div class="apple-risk-page">
@@ -19,7 +36,7 @@
 
     <footer class="risk-footer" style="margin-top:24px;text-align:center;font-size:0.8rem;color:#6b7280">
       <p>気象データ: MET Norway（予報）+ NASA POWER（履歴・GDD） ｜ 褐斑6日は鈴木P2・他病害は簡易モデル（根拠文参照）</p>
-      <p class="footer-version">りんご・日本なし病害リスク UI v0.4.1</p>
+      <p class="footer-version">りんご病害リスク UI v0.5.0</p>
     </footer>
   </div>
 
@@ -40,8 +57,6 @@
       </fieldset>
       <label for="pome-apple-variety">りんご品種</label>
       <select id="pome-apple-variety"></select>
-      <label for="pome-nashi-variety">日本なし品種</label>
-      <select id="pome-nashi-variety"></select>
       <fieldset style="border:0;padding:0;margin:12px 0">
         <legend style="font-weight:600;font-size:0.9rem;margin-bottom:6px">栽培方式</legend>
         <div id="pome-cultivation-radios" class="apple-risk-cultivation-radios"></div>
@@ -55,9 +70,10 @@
 
   <script src="/portal/orchard-location-cookie.js?v=20251110set5"></script>
   <script src="/portal/orchard-phenology-cookie.js?v=20251111ryokki"></script>
+  <script src="pome-risk-page-bootstrap.js?v=20251130split1"></script>
   <script src="/portal/orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="disease-sample-photos.js?v=20251111pomephotos"></script>
-  <script src="apple-risk-model.js?v=20251112greentip"></script>
-  <script src="apple-risk-app.js?v=20251112fetchfix"></script>
+  <script src="apple-risk-model.js?v=20251130split1"></script>
+  <script src="apple-risk-app.js?v=20251130split1"></script>
 </body>
 </html>

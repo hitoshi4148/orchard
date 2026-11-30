@@ -1,5 +1,20 @@
 document.addEventListener("DOMContentLoaded", () => {
   const Model = typeof OrchardRiskModel !== "undefined" ? OrchardRiskModel : AppleRiskModel;
+  const PAGE =
+    window.OrchardPomeRiskPage ||
+    window.ORCHARD_POME_RISK_PAGE || {
+      cropId: "apple",
+      title: "りんご病害リスク予報",
+      subtitle:
+        "天気のデータから「感染しそうな日」と「発病しそうな時期」をお知らせします",
+      sibling: { href: "/portal/risk/nashi/", label: "日本なしの病害リスク予報へ" },
+      settingsVariety: "apple",
+    };
+
+  function pageCropId() {
+    return PAGE.cropId === "nashi" ? "nashi" : "apple";
+  }
+
   const root = document.getElementById("apple-risk-root");
   const modal = document.getElementById("apple-risk-settings-modal");
   const modalBackdrop = document.getElementById("apple-risk-modal-backdrop");
@@ -66,18 +81,10 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>`;
   }
 
-  function renderCropTabs(dashboard) {
-    const crops = Object.values(Model.CROPS);
-    return `<div role="tablist" aria-label="栽培果樹の選択" class="apple-risk-crop-tabs">
-      ${crops
-        .map((c) => {
-          const selected = c.id === dashboard.cropId;
-          return `<button type="button" role="tab" class="apple-risk-crop-tab${
-            selected ? " is-active" : ""
-          }" data-crop-switch="${c.id}" aria-selected="${selected}">${displayText(c.label)}</button>`;
-        })
-        .join("")}
-    </div>`;
+  function renderSiblingNav() {
+    const s = PAGE.sibling;
+    if (!s?.href || !s?.label) return "";
+    return `<p class="apple-risk-sibling-nav"><a href="${escapeHtml(s.href)}">${displayText(s.label)}</a></p>`;
   }
 
   function renderVarietySelect(dashboard) {
@@ -514,15 +521,17 @@ document.addEventListener("DOMContentLoaded", () => {
       <header class="apple-risk-header">
         <div class="orchard-risk-header-bar">
           <div class="orchard-risk-header-bar__intro">
-            <h1>りんご・日本なし病害リスク予報</h1>
-            <p class="apple-risk-subtitle">天気のデータから「感染しそうな日」と「発病しそうな時期」をお知らせします</p>
+            <h1>${escapeHtml(PAGE.title || dashboard.cropLabel + "病害リスク予報")}</h1>
+            <p class="apple-risk-subtitle">${displayText(
+              PAGE.subtitle ||
+                "天気のデータから「感染しそうな日」と「発病しそうな時期」をお知らせします"
+            )}</p>
+            ${renderSiblingNav()}
           </div>
           <button type="button" class="settings-btn" id="apple-risk-settings-btn" aria-label="設定">⚙ 設定</button>
         </div>
         ${renderStatusBanner(dashboard)}
-        ${renderCropTabs(dashboard)}
         <div class="apple-risk-meta">
-          <span><strong>対象:</strong> ${escapeHtml(dashboard.cropLabel)}</span>
           ${renderVarietySelect(dashboard)}
           <span><strong>地点:</strong> ${escapeHtml(loc.label || `${loc.prefecture} ${loc.municipality}`)}</span>
           <span><strong>栽培方式:</strong> ${escapeHtml(cultivationLabel)}</span>
@@ -657,7 +666,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const message = err instanceof Error ? err.message : String(err);
       try {
         paintDashboard({
-          ...Model.buildDashboard(dashboard.cropId || Model.loadCropId()),
+          ...Model.buildDashboard(dashboard.cropId || pageCropId()),
           liveFetchInProgress: false,
           fetchError: `画面描画エラー: ${message}`,
         });
@@ -685,7 +694,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }, 400);
   }
 
-  async function refreshDashboard(cropId = Model.loadCropId()) {
+  async function refreshDashboard(cropId = pageCropId()) {
     const seq = ++refreshSeq;
     window.clearTimeout(phenologyRefreshTimer);
     if (refreshAbort) {
@@ -746,14 +755,6 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  root.addEventListener("click", (e) => {
-    const cropBtn = e.target.closest("[data-crop-switch]");
-    if (!cropBtn) return;
-    const cropId = cropBtn.getAttribute("data-crop-switch");
-    Model.saveCropId(cropId);
-    refreshDashboard(cropId);
-  });
-
   function fillSelectOptions(selectEl, options, selected) {
     if (!selectEl) return;
     selectEl.innerHTML = options
@@ -797,16 +798,14 @@ document.addEventListener("DOMContentLoaded", () => {
     document.getElementById("pome-lat").value = loc.lat || "";
     document.getElementById("pome-lon").value = loc.lon || "";
     fillGunmaLocationPresets();
-    fillSelectOptions(
-      document.getElementById("pome-apple-variety"),
-      Model.POME_APPLE_VARIETIES,
-      pome.appleVariety
-    );
-    fillSelectOptions(
-      document.getElementById("pome-nashi-variety"),
-      Model.POME_NASHI_VARIETIES,
-      pome.nashiVariety
-    );
+    const appleSelect = document.getElementById("pome-apple-variety");
+    const nashiSelect = document.getElementById("pome-nashi-variety");
+    if (appleSelect) {
+      fillSelectOptions(appleSelect, Model.POME_APPLE_VARIETIES, pome.appleVariety);
+    }
+    if (nashiSelect) {
+      fillSelectOptions(nashiSelect, Model.POME_NASHI_VARIETIES, pome.nashiVariety);
+    }
     fillCultivationRadios(pome.cultivationId);
     modal?.classList.remove("hidden");
   }
@@ -840,15 +839,22 @@ document.addEventListener("DOMContentLoaded", () => {
       locationName = "";
     }
     Model.saveSharedLocation(lat, lon, locationName);
-    const appleVariety = document.getElementById("pome-apple-variety").value;
-    const nashiVariety = document.getElementById("pome-nashi-variety").value;
     const cultivationId =
       document.querySelector('input[name="pomeCultivation"]:checked')?.value ||
       Model.POME_CULTIVATION[0]?.id ||
       "open";
-    Model.savePomeSettings({ appleVariety, nashiVariety, cultivationId });
+    const pomePatch = { cultivationId };
+    const appleSelect = document.getElementById("pome-apple-variety");
+    const nashiSelect = document.getElementById("pome-nashi-variety");
+    if (appleSelect) {
+      pomePatch.appleVariety = appleSelect.value;
+    }
+    if (nashiSelect) {
+      pomePatch.nashiVariety = nashiSelect.value;
+    }
+    Model.savePomeSettings(pomePatch);
     closeSettingsModal();
-    refreshDashboard(Model.loadCropId());
+    refreshDashboard(pageCropId());
   }
 
   const portalLoc = Model.tryLoadPortalLocation();
@@ -868,7 +874,7 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   if (stageSelect) {
-    const cropId = Model.loadCropId();
+    const cropId = pageCropId();
     Model.GROWTH_STAGES.forEach((s) => {
       const opt = document.createElement("option");
       opt.value = s.id;
@@ -892,5 +898,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (e.key === "Escape") closeSettingsModal();
   });
 
-  refreshDashboard();
+  Model.saveCropId(pageCropId());
+  refreshDashboard(pageCropId());
 });

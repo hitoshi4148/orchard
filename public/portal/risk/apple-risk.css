@@ -1,4 +1,4 @@
-/* りんご・なし病害リスク予報 */
+/* りんご・日本なし病害リスク予報（別 URL・共通 CSS） */
 .apple-risk-page {
   --apple-green: #15803d;
   --apple-green-soft: #ecfdf5;
@@ -44,10 +44,25 @@
 }
 
 .apple-risk-subtitle {
-  margin: 0 0 12px;
+  margin: 0 0 8px;
   font-size: 0.92rem;
   color: #374151;
   line-height: 1.45;
+}
+
+.apple-risk-sibling-nav {
+  margin: 0 0 12px;
+  font-size: 0.85rem;
+}
+
+.apple-risk-sibling-nav a {
+  color: #166534;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.apple-risk-sibling-nav a:hover {
+  text-decoration: underline;
 }
 
 .apple-risk-crop-tabs {
