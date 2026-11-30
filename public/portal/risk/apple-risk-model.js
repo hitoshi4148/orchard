@@ -783,6 +783,9 @@ const OrchardRiskModel = (() => {
   }
 
   function applyMarssoninaOnsetClientRows(onset, cropId) {
+    if (cropId !== "apple") return onset;
+    const bloom = loadBloomStartApple();
+    if (bloom) return onset;
     const replacement = marssoninaOnsetRowForClient(cropId);
     if (!replacement) return onset;
     return onset.map((row) => {
@@ -794,6 +797,41 @@ const OrchardRiskModel = (() => {
         disease,
       };
     });
+  }
+
+  function scabOnsetWhenGreenTipUnset() {
+    return {
+      diseaseId: "apple:scab",
+      estimatedInfectionDate: "—",
+      gddSinceInfectionDayC: null,
+      predictedOnsetWindow: "—",
+      confidence: "低",
+      scabStatus: "green_tip_unset",
+      note:
+        "緑期日未設定 — 上の感染危険6日表は Mills 改訂で表示しています。子囊孢子 GDD と発病予測の起点には緑期日の入力が必要です。",
+      isDemo: true,
+    };
+  }
+
+  function applyAppleScabOnsetWhenGreenTipUnset(onset, cropId) {
+    if (cropId !== "apple") return onset;
+    if (loadGreenTipApple()) return onset;
+    const replacement = scabOnsetWhenGreenTipUnset();
+    return onset.map((row) => {
+      if (row.diseaseId !== "apple:scab") return row;
+      const disease = DISEASES[row.diseaseId];
+      return {
+        ...replacement,
+        diseaseName: disease?.name || "黒星病",
+        disease,
+      };
+    });
+  }
+
+  function applyApplePhenologyOnsetOverrides(onset, cropId) {
+    let next = applyMarssoninaOnsetClientRows(onset, cropId);
+    next = applyAppleScabOnsetWhenGreenTipUnset(next, cropId);
+    return next;
   }
 
   function loadPomeSettings() {
@@ -963,7 +1001,7 @@ const OrchardRiskModel = (() => {
       ),
     };
 
-    const onset = (forecast.onset || MOCK_ONSET[baseDashboard.cropId]).map((row) => {
+    let onset = (forecast.onset || MOCK_ONSET[baseDashboard.cropId]).map((row) => {
       const disease = DISEASES[row.diseaseId];
       const serverDemo = row.isDemo === true;
       return {
@@ -979,7 +1017,8 @@ const OrchardRiskModel = (() => {
           row.modelStatus === "seasonal" ||
           row.isDemo === false,
       };
-    });
+  });
+  onset = applyApplePhenologyOnsetOverrides(onset, baseDashboard.cropId);
 
     return {
       ...baseDashboard,
@@ -1243,7 +1282,7 @@ const OrchardRiskModel = (() => {
         disease,
       };
     });
-    onset = applyMarssoninaOnsetClientRows(onset, cropId);
+    onset = applyApplePhenologyOnsetOverrides(onset, cropId);
 
     return {
       cropId,

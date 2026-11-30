@@ -81,6 +81,43 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>`;
   }
 
+  function isGreenTipUnsetForPrediction(dashboard) {
+    if (dashboard.cropId !== "apple") return false;
+    const g = (dashboard.greenTipApple || Model.loadGreenTipApple() || "").trim();
+    return !g;
+  }
+
+  function isBloomUnsetForPrediction(dashboard) {
+    if (dashboard.cropId !== "apple") return false;
+    const b = (dashboard.bloomStartApple || Model.loadBloomStartApple() || "").trim();
+    return !b;
+  }
+
+  function renderPhenologySettingsNudge(message) {
+    return `<p class="apple-risk-settings-nudge" role="status">${displayText(message)} <button type="button" class="apple-risk-inline-settings" data-open-risk-settings>⚙ 設定を開く</button></p>`;
+  }
+
+  function renderInfectionPhenologyFootnotes(dashboard) {
+    if (dashboard.cropId !== "apple") return "";
+    const items = [];
+    if (isGreenTipUnsetForPrediction(dashboard)) {
+      items.push(
+        `<li><strong>黒星病</strong> — 緑期日が未設定のため、下の発病目安の GDD 起点は表示できません。感染危険の色は気象のみの目安です。</li>`
+      );
+    }
+    if (isBloomUnsetForPrediction(dashboard)) {
+      items.push(
+        `<li><strong>褐斑病</strong> — 開花始期が未設定のため、一次感染・GDD 発病予測は表示できません。感染危険の色は P2 濡れの目安です。</li>`
+      );
+    }
+    if (!items.length) return "";
+    return `<div class="apple-risk-phenology-footnotes" role="region" aria-label="物候未設定の影響">
+      <p class="apple-risk-phenology-footnotes-title">物候未設定の影響</p>
+      <ul>${items.join("")}</ul>
+      ${renderPhenologySettingsNudge("⚙ から緑期日・開花始期を入力すると、該当する予測が有効になります。")}
+    </div>`;
+  }
+
   function renderSiblingNav() {
     const s = PAGE.sibling;
     if (!s?.href || !s?.label) return "";
@@ -110,6 +147,7 @@ document.addEventListener("DOMContentLoaded", () => {
         <thead><tr><th>病害名</th>${headerCells}</tr></thead>
         <tbody>${rows}</tbody>
       </table>
+      ${renderInfectionPhenologyFootnotes(dashboard)}
     </div>`;
   }
 
@@ -155,6 +193,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const marssoninaGddRow =
       dashboard.cropId === "apple" &&
+      !isBloomUnsetForPrediction(dashboard) &&
       cols.some((c) => typeof c.marssoninaGddDayC === "number")
         ? row("褐斑GDD", (c) =>
             typeof c.marssoninaGddDayC === "number"
@@ -162,6 +201,13 @@ document.addEventListener("DOMContentLoaded", () => {
               : "—"
           )
         : "";
+
+  const marssoninaGddNudge =
+    dashboard.cropId === "apple" && isBloomUnsetForPrediction(dashboard)
+      ? renderPhenologySettingsNudge(
+          "開花始期が未設定のため、褐斑 GDD 積算行は表示していません。"
+        )
+      : "";
 
     return `<div class="apple-risk-weather-grid">
       <div class="apple-risk-weather-row">${'<div class="label"></div>'}${headers}</div>
@@ -176,6 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
       ${row("葉面濡れ", (c) => `${formatWeatherNum(c.leafWetHours)}h`)}
       ${marssoninaGddRow}
     </div>
+    ${marssoninaGddNudge}
     <p class="apple-risk-wet-est" style="margin-top:8px">${displayText("※ 葉面濡れ時間は MET Norway 予報と履歴からの推定値です（実測ではありません）。")}</p>`;
   }
 
@@ -215,9 +262,12 @@ document.addEventListener("DOMContentLoaded", () => {
             : item.confidence === "中"
               ? "risk-caution"
               : "risk-low";
+        const isScabGreenTipUnset =
+          item.diseaseId === "apple:scab" &&
+          (item.scabStatus === "green_tip_unset" || isGreenTipUnsetForPrediction(dashboard));
         const isMarssoninaUnset =
           item.diseaseId === "apple:marssonina" &&
-          item.marssoninaStatus === "bloom_date_unset";
+          (item.marssoninaStatus === "bloom_date_unset" || isBloomUnsetForPrediction(dashboard));
         const isMarssoninaPending =
           item.diseaseId === "apple:marssonina" &&
           item.marssoninaStatus === "onset_pending_model";
@@ -241,7 +291,20 @@ document.addEventListener("DOMContentLoaded", () => {
             : item.isDemo
               ? '<span class="apple-risk-demo-badge">デモ表示</span> '
               : "";
-        const statusBadge = isMarssoninaUnset
+        const scabNudge = isScabGreenTipUnset
+          ? renderPhenologySettingsNudge(
+              "緑期日を設定すると、子囊孢子 GDD と発病時期の推定を表示できます。"
+            )
+          : "";
+        const marssoninaNudge =
+          isMarssoninaUnset && !isMarssoninaPending
+            ? renderPhenologySettingsNudge(
+                "開花始期を設定すると、一次感染の推定と発病予測（GDD）を表示できます。"
+              )
+            : "";
+        const statusBadge = isScabGreenTipUnset
+          ? '<span class="apple-risk-estimate-badge">緑期日未設定</span> '
+          : isMarssoninaUnset
           ? '<span class="apple-risk-estimate-badge">未計算</span> '
           : isMarssoninaPending
             ? '<span class="apple-risk-estimate-badge">接続待ち</span> '
@@ -298,13 +361,14 @@ document.addEventListener("DOMContentLoaded", () => {
               ? `<span class="apple-risk-wet-est">（期外・枯渇済み近似）</span>`
               : "";
         const ascosporePoolRow =
-          item.diseaseId === "apple:scab" && pool
+          item.diseaseId === "apple:scab" && pool && !isScabGreenTipUnset
             ? `<dt>${displayText("子囊孢子枯渇プール")}</dt><dd>残 ${pool.remainingPercent}%（初期 ${pool.initialPoolPercent}%・累積放出 ${pool.cumulativeReleasedPercent}%・降雨 ${pool.rainEventsProcessed} 回・基準日 ${escapeHtml(pool.date)}）${poolCarryNote}</dd>`
             : "";
         return `<article class="apple-risk-onset-card${
-          isMarssoninaUnset ? " apple-risk-onset-card--unset" : ""
+          isMarssoninaUnset || isScabGreenTipUnset ? " apple-risk-onset-card--unset" : ""
         }">
           <h3 class="apple-risk-onset-title">${statusBadge}${estimateTag}${displayText(item.diseaseName)}</h3>
+          ${scabNudge}${marssoninaNudge}
           <dl class="apple-risk-onset-dl">
             <dt>${displayText(infectionLabel)}</dt><dd class="apple-risk-onset-value">${displayText(item.estimatedInfectionDate)}</dd>
             ${wetDetail || ""}
@@ -613,12 +677,6 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    root.querySelectorAll("[data-open-risk-settings]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        openSettingsModal();
-      });
-    });
   }
 
   function render(dashboard) {
@@ -825,6 +883,13 @@ document.addEventListener("DOMContentLoaded", () => {
   if (portalLoc && Model.loadLocation().source === "demo") {
     Model.saveSharedLocation(portalLoc.lat, portalLoc.lon, portalLoc.label);
   }
+
+  root?.addEventListener("click", (e) => {
+    if (e.target.closest("[data-open-risk-settings]")) {
+      e.preventDefault();
+      openSettingsModal();
+    }
+  });
 
   modal?.addEventListener("click", (e) => {
     if (e.target.id === "apple-risk-green-tip-clear") {
