@@ -120,9 +120,16 @@ const WorkMemoUI = (() => {
       .replace(/"/g, "&quot;");
   }
 
+  function fetchPortalApi(url, init) {
+    if (typeof window.PortalApiQueue?.fetchPortal === "function") {
+      return window.PortalApiQueue.fetchPortal(url, init);
+    }
+    return fetch(url, init);
+  }
+
   async function ensureGoogleClientId() {
     if (clientId) return clientId;
-    const response = await fetch(GOOGLE_CONFIG_API);
+    const response = await fetchPortalApi(GOOGLE_CONFIG_API);
     let data;
     try {
       data = await response.json();
@@ -721,16 +728,23 @@ const WorkMemoUI = (() => {
     bindEvents();
 
     if (authState) {
-      loadRows()
-        .then(() => {
-          clearStatus();
-          render();
-        })
-        .catch(() => {
-          saveAuthState(null);
-          setStatus("Google 連携の有効期限が切れました。再度連携してください。", true);
-          render();
-        });
+      const startLoad = () => {
+        loadRows()
+          .then(() => {
+            clearStatus();
+            render();
+          })
+          .catch(() => {
+            saveAuthState(null);
+            setStatus("Google 連携の有効期限が切れました。再度連携してください。", true);
+            render();
+          });
+      };
+      if (typeof document !== "undefined") {
+        document.addEventListener("orchard-portal-ready", startLoad, { once: true });
+      } else {
+        startLoad();
+      }
     }
   }
 

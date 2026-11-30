@@ -156,7 +156,11 @@ const OrchardNewsUI = (() => {
         params.set("prefecture", coords.prefecture);
       }
       const query = params.toString() ? `?${params.toString()}` : "";
-      const response = await fetch(`/portal/api/news${query}`);
+      const newsUrl = `/portal/api/news${query}`;
+      const response =
+        typeof window.PortalApiQueue?.fetchPortal === "function"
+          ? await window.PortalApiQueue.fetchPortal(newsUrl)
+          : await fetch(newsUrl);
       const data = await response.json();
       if (!response.ok || !data.success) {
         throw new Error(data.error || "news failed");

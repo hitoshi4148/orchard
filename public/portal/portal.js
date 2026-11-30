@@ -60,8 +60,9 @@ const API_RETRYABLE_STATUSES = new Set([502, 503, 504, 520, 524, 525]);
 const API_MAX_INFRA_RETRIES = 5;
 const API_RETRY_BASE_MS = 2000;
 const DASHBOARD_API_MAX_RETRIES = 2;
-const ORCHARD_NEWS_LOAD_DELAY_MS = 2500;
-const ORCHARD_NEWS_COLLECT_DELAY_MS = 6000;
+const LIGHT_WEATHER_API_MAX_RETRIES = 1;
+const ORCHARD_NEWS_LOAD_DELAY_MS = 2000;
+const ORCHARD_NEWS_COLLECT_GAP_MS = 8000;
 const NEWS_COLLECT_API = "/portal/api/news/collect";
 const DASHBOARD_API_TIMEOUT_MS = 45000;
 let portalDataLoadSeq = 0;
@@ -113,6 +114,14 @@ function resolvePortalApiUrl(url) {
   return url;
 }
 
+function portalFetch(url, init) {
+  const resolved = resolvePortalApiUrl(url);
+  if (typeof window.PortalApiQueue?.fetchPortal === "function") {
+    return window.PortalApiQueue.fetchPortal(resolved, init);
+  }
+  return fetch(resolved, init);
+}
+
 function buildApiJsonError(status, text) {
   if (text.includes("error code: 1102")) {
     return new Error(
@@ -130,7 +139,7 @@ function buildApiJsonError(status, text) {
       hint = `果樹園しごとは ${ORCHARD_PAGES_ORIGIN}/portal/lab/ で開いてください（turf-tools.jp には果樹用ラボがありません）。病害リスクは ${ORCHARD_PAGES_ORIGIN}/portal/risk/ です。`;
     } else if (isOrchardHost()) {
       hint =
-        "サーバーが一時的に HTML を返しました。数十秒後に再読み込みしてください。続く場合は地点（緯度・経度）を設定し直すか、ニュース読み込み後に再度お試しください。";
+        "サーバーが一時的に HTML を返しました。数十秒待ってからページを再読み込みしてください。続く場合は地点（緯度・経度）を設定し直してください。";
     } else {
       hint = `サーバーが HTML を返しました。実験ラボは ${ORCHARD_PAGES_ORIGIN}/portal/lab/ 、病害リスクは ${ORCHARD_PAGES_ORIGIN}/portal/risk/ を利用してください。`;
     }
@@ -163,7 +172,7 @@ async function fetchApiJson(url, init = {}) {
     let response;
     let text;
     try {
-      response = await fetch(resolvePortalApiUrl(url), {
+      response = await portalFetch(url, {
         ...fetchInit,
         signal: controller?.signal,
       });
@@ -832,7 +841,7 @@ function portalUsesLightWeatherApis() {
 async function fetchLightPortalWeatherBundle(lat, lon) {
   const q = new URLSearchParams({ lat, lon });
   const fetchOpts = {
-    maxRetries: DASHBOARD_API_MAX_RETRIES,
+    maxRetries: LIGHT_WEATHER_API_MAX_RETRIES,
     timeoutMs: DASHBOARD_API_TIMEOUT_MS,
   };
   const weather = await fetchApiJson(`${WEATHER_API}?${q}`, fetchOpts);
@@ -878,6 +887,7 @@ function buildDashboardNeedParam() {
 
 async function loadPortalData() {
   const loadSeq = ++portalDataLoadSeq;
+  orchardNewsPipelineToken += 1;
   const settings = loadSettings();
   let location = loadOrchardLocation();
   const { lat, lon } = normalizeLocationFields(location.lat, location.lon);
@@ -949,7 +959,7 @@ async function loadPortalData() {
     need: buildDashboardNeedParam(),
   });
 
-  const gddPromise = SHOW_PORTAL_INSIGHTS ? refreshAllGdd(settings) : Promise.resolve();
+  let gddPromise = Promise.resolve();
 
   try {
     const data = portalUsesLightWeatherApis()
@@ -967,14 +977,6 @@ async function loadPortalData() {
       throw new Error(data.error || "データの取得に失敗しました");
     }
 
-    const namedLocation = await ensureLocationName({ ...location });
-    if (loadSeq === portalDataLoadSeq) {
-      updatePortalTitle();
-      if (SHOW_ORCHARD_NEWS) {
-        scheduleOrchardNewsAfterWeatherOk(namedLocation);
-      }
-    }
-
     if (SHOW_WEATHER) {
       renderWeatherWidget(
         data.weather.hourly,
@@ -987,12 +989,21 @@ async function loadPortalData() {
         tomorrow: data.diseaseRisk.tomorrow,
         dayAfterTomorrow: data.diseaseRisk.dayAfterTomorrow,
       });
+      gddPromise = refreshAllGdd(settings);
     }
     if (SHOW_GROWTH_POTENTIAL) {
       renderGpChart(data.growthPotential);
     }
     if (data.sprayForecast) {
       cacheSprayForecast(location.lat, location.lon, data.sprayForecast);
+    }
+
+    const namedLocation = await ensureLocationName({ ...location });
+    if (loadSeq === portalDataLoadSeq) {
+      updatePortalTitle();
+      if (SHOW_ORCHARD_NEWS) {
+        runOrchardNewsPipeline(namedLocation);
+      }
     }
   } catch (err) {
     if (SHOW_WEATHER) {
@@ -1983,44 +1994,50 @@ function orchardNewsLoadParams(location = loadOrchardLocation()) {
 
 function refreshOrchardNews(location = loadOrchardLocation()) {
   if (!SHOW_ORCHARD_NEWS || !window.OrchardNewsUI) {
-    return;
-  }
-  OrchardNewsUI.load(orchardNewsLoadParams(location));
-}
-
-let orchardNewsCollectTimer = null;
-
-function triggerOrchardNewsCollect(location = loadOrchardLocation()) {
-  const prefecture = String(location.prefecture ?? "").trim();
-  if (!prefecture) {
     return Promise.resolve();
   }
-  const body = JSON.stringify({ prefecture });
-  return fetch(NEWS_COLLECT_API, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body,
-  })
-    .then((response) => response.json())
-    .then((data) => {
-      if (data?.success) {
-        refreshOrchardNews(loadOrchardLocation());
-      }
-    })
-    .catch(() => {});
+  return OrchardNewsUI.load(orchardNewsLoadParams(location));
 }
 
-function scheduleOrchardNewsAfterWeatherOk(location) {
-  window.setTimeout(() => {
-    refreshOrchardNews(location);
-    if (orchardNewsCollectTimer !== null) {
-      window.clearTimeout(orchardNewsCollectTimer);
+let orchardNewsPipelineToken = 0;
+
+async function triggerOrchardNewsCollect(location = loadOrchardLocation()) {
+  const prefecture = String(location.prefecture ?? "").trim();
+  if (!prefecture) {
+    return;
+  }
+  const body = JSON.stringify({ prefecture });
+  try {
+    const response = await portalFetch(NEWS_COLLECT_API, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+    });
+    const data = await response.json();
+    if (data?.success) {
+      await refreshOrchardNews(loadOrchardLocation());
     }
-    orchardNewsCollectTimer = window.setTimeout(() => {
-      triggerOrchardNewsCollect(loadOrchardLocation());
-      orchardNewsCollectTimer = null;
-    }, ORCHARD_NEWS_COLLECT_DELAY_MS);
-  }, ORCHARD_NEWS_LOAD_DELAY_MS);
+  } catch {
+    // ignore — 予測収集は補助処理
+  }
+}
+
+async function runOrchardNewsPipeline(location) {
+  const token = ++orchardNewsPipelineToken;
+  try {
+    await sleep(ORCHARD_NEWS_LOAD_DELAY_MS);
+    if (token !== orchardNewsPipelineToken) {
+      return;
+    }
+    await refreshOrchardNews(location);
+    await sleep(ORCHARD_NEWS_COLLECT_GAP_MS);
+    if (token !== orchardNewsPipelineToken) {
+      return;
+    }
+    await triggerOrchardNewsCollect(location);
+  } catch {
+    // ignore
+  }
 }
 
 function setPortalBlockVisibility(elementId, show) {
