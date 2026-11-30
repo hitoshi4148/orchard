@@ -545,18 +545,21 @@ section h2 {
 
 .weather-section {
     position: relative;
-    background: #f8f9fa;
+    background: #fff;
+    border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 16px;
     margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .fruit-disease-risk-nav {
-    background: linear-gradient(135deg, #ecfdf5 0%, #ffffff 55%);
+    background: #fff;
     border: 1px solid #86efac;
     border-radius: 12px;
     padding: 14px 16px;
     margin-bottom: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .fruit-disease-risk-nav-title {
@@ -3026,9 +3029,11 @@ footer p {
     min-height: 0;
     height: 100%;
     overflow: hidden;
-    background: #f8f9fa;
+    background: #fff;
+    border: 1px solid #e5e7eb;
     border-radius: 12px;
     padding: 12px;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .portal-news-panel .disease-risk-title,
@@ -3329,4 +3334,19 @@ footer p {
     .portal-news-item.is-open .portal-news-summary {
         display: block;
     }
+}
+
+/* 病害リスク予報 — Lab と同じ外枠（グラデ背景 + 白カード） */
+body.portal-page-risk {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    min-height: 100vh;
+    padding: 10px;
+    color: #1f2937;
+}
+
+body.portal-page-risk .risk-footer {
+    background: transparent;
+    border-top: 1px solid #f0f0f0;
+    margin-top: 20px;
+    padding-top: 16px;
 }

@@ -1,14 +1,18 @@
 /* りんご・日本なし病害リスク予報（別 URL・共通 CSS） */
 .apple-risk-page {
   --apple-green: #15803d;
-  --apple-green-soft: #ecfdf5;
+  --apple-green-soft: #f0fdf4;
   --apple-green-border: #86efac;
   --apple-text: #1f2937;
+  --apple-muted: #4b5563;
   --apple-fine-size: 0.72rem;
   --apple-point-size: 1.12rem;
   max-width: 960px;
   margin: 0 auto;
-  padding: 12px 16px 32px;
+  padding: 8px 24px 22px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
   color: var(--apple-text);
   font-size: 1rem;
   line-height: 1.55;
@@ -29,11 +33,12 @@
 }
 
 .apple-risk-header {
-  background: linear-gradient(135deg, #ecfdf5 0%, #f0fdf4 55%, #ffffff 100%);
-  border: 1px solid var(--apple-green-border);
+  background: #fff;
+  border: 1px solid #e5e7eb;
   border-radius: 12px;
   padding: 16px 18px;
   margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
 }
 
 .apple-risk-header h1 {
@@ -87,40 +92,38 @@
 
 .apple-risk-settings-nudge {
   margin: 0 0 10px;
-  padding: 8px 10px;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  background: #fffbeb;
-  border: 1px solid #fcd34d;
+  padding: 10px 12px;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #d97706;
   border-radius: 8px;
-  color: #78350f;
+  color: var(--apple-muted);
 }
 
 .apple-risk-phenology-footnotes {
   margin: 12px 0 0;
   padding: 10px 12px;
-  font-size: 0.82rem;
-  line-height: 1.45;
-  background: #fffbeb;
-  border: 1px solid #fde68a;
+  font-size: 0.86rem;
+  line-height: 1.5;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #d97706;
   border-radius: 8px;
+  color: var(--apple-muted);
 }
 
 .apple-risk-phenology-footnotes-title {
   margin: 0 0 6px;
-  font-weight: 600;
-  font-size: 0.85rem;
-  color: #92400e;
+  font-weight: 700;
+  font-size: 0.88rem;
+  color: #1f2937;
 }
 
 .apple-risk-phenology-footnotes ul {
   margin: 0 0 8px;
   padding-left: 1.2rem;
-}
-
-.apple-risk-onset-card--unset {
-  border-color: #fcd34d;
-  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 48%);
 }
 
 .apple-risk-crop-tabs {
@@ -231,7 +234,7 @@
   border-radius: 8px;
   padding: 8px 12px;
   margin-bottom: 8px;
-  background: #fafafa;
+  background: #fff;
 }
 
 .apple-risk-rationale-block summary {
@@ -361,14 +364,16 @@
   font-weight: 600;
   padding: 2px 8px;
   border-radius: 4px;
-  background: #fef3c7;
+  background: #fff;
+  border: 1px solid #fcd34d;
   color: #92400e;
   vertical-align: middle;
 }
 
 .apple-risk-onset-card--unset {
-  border-color: #fcd34d;
-  background: #fffbeb;
+  border: 1px dashed #d1d5db;
+  border-left: 4px solid #f59e0b;
+  background: #fff;
 }
 
 .apple-risk-meta strong {
@@ -451,6 +456,7 @@
   padding: 12px;
   text-align: center;
   border: 1px solid #e5e7eb;
+  background: #fff;
 }
 
 .apple-risk-summary-card .card-day {
@@ -471,20 +477,23 @@
 }
 
 .risk-low {
-  background: #ecfdf5;
+  background: #fff;
   border-color: #86efac;
+  border-width: 2px;
   color: #166534;
 }
 
 .risk-caution {
-  background: #fefce8;
+  background: #fff;
   border-color: #fde047;
+  border-width: 2px;
   color: #a16207;
 }
 
 .risk-high {
-  background: #fef2f2;
+  background: #fff;
   border-color: #fca5a5;
+  border-width: 2px;
   color: #b91c1c;
 }
 
@@ -508,9 +517,10 @@
 }
 
 .apple-risk-table th {
-  background: var(--apple-green-soft);
+  background: #fff;
   color: #14532d;
-  font-weight: 600;
+  font-weight: 700;
+  border-bottom: 2px solid var(--apple-green-border);
 }
 
 .apple-risk-table td:first-child,
@@ -555,7 +565,7 @@
   border: 1px solid #e5e7eb;
   font-size: 0.78rem;
   text-align: center;
-  background: #f9fafb;
+  background: #fff;
   color: #6b7280;
 }
 
@@ -597,7 +607,8 @@ button.apple-risk-stage {
 .apple-risk-weather-head {
   font-weight: 700;
   color: #14532d;
-  background: var(--apple-green-soft);
+  background: #fff;
+  border: 1px solid #e5e7eb;
   border-radius: 6px;
   padding: 6px 4px;
   text-align: center;
@@ -624,6 +635,7 @@ button.apple-risk-stage {
   border: 1px solid #e5e7eb;
   border-radius: 10px;
   padding: 12px;
+  background: #fff;
 }
 
 .apple-risk-onset-title {
@@ -697,8 +709,9 @@ button.apple-risk-stage {
 .apple-risk-rationale {
   margin: 0;
   padding: 8px 10px;
-  background: #f9fafb;
-  border-left: 3px solid var(--apple-green);
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid var(--apple-green);
   border-radius: 0 8px 8px 0;
   line-height: 1.45;
 }
