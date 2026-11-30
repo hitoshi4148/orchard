@@ -431,8 +431,26 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <p class="apple-risk-fine-print apple-risk-bloom-help">花が開き始めた日を入れてください（褐斑の詳しい予測に使います）。群馬では例年4月下旬が目安です。</p>
       </div>
-      <p class="apple-risk-fine-print apple-risk-bloom-help">日付は選び終えてカレンダーを閉じるか Enter で反映されます（月や日の↑↓の途中ではまだ保存しません）。</p>
+      <p class="apple-risk-fine-print apple-risk-bloom-help">日付を選んだら下の「保存」で反映されます。</p>
     </div>`;
+  }
+
+  function renderPhenologyMetaChip(dashboard) {
+    if (dashboard.cropId === "apple") {
+      const gt = dashboard.greenTipApple || Model.loadGreenTipApple() || "";
+      const bl = dashboard.bloomStartApple || Model.loadBloomStartApple() || "";
+      const gtLabel = gt || "未設定";
+      const blLabel = bl || "未設定";
+      return `<span class="apple-risk-phenology-meta"><strong>予測の前提:</strong> 緑期 ${escapeHtml(gtLabel)} · 開花 ${escapeHtml(blLabel)} <button type="button" class="apple-risk-inline-settings" data-open-risk-settings>⚙ 設定</button></span>`;
+    }
+    if (dashboard.cropId === "nashi") {
+      const host = dashboard.gymnosporangiumHostNearby;
+      let hostLabel = "未設定（気象のみ）";
+      if (host === true) hostLabel = "ビャクシンあり";
+      if (host === false) hostLabel = "ビャクシンなし";
+      return `<span class="apple-risk-phenology-meta"><strong>赤星:</strong> ${escapeHtml(hostLabel)} <button type="button" class="apple-risk-inline-settings" data-open-risk-settings>⚙ 設定</button></span>`;
+    }
+    return "";
   }
 
   function renderStages(dashboard) {
@@ -533,7 +551,12 @@ document.addEventListener("DOMContentLoaded", () => {
         ${renderStatusBanner(dashboard)}
         <div class="apple-risk-meta">
           ${renderVarietySelect(dashboard)}
-          <span><strong>地点:</strong> ${escapeHtml(loc.label || `${loc.prefecture} ${loc.municipality}`)}</span>
+          ${
+            typeof OrchardRiskLocationUI !== "undefined"
+              ? OrchardRiskLocationUI.metaLocationHtml()
+              : `<span><strong>地点:</strong> ${escapeHtml(loc.label || `${loc.prefecture} ${loc.municipality}`)}</span>`
+          }
+          ${renderPhenologyMetaChip(dashboard)}
           <span><strong>栽培方式:</strong> ${escapeHtml(cultivationLabel)}</span>
           <span class="apple-risk-stage-emphasis"><strong>現在の生育ステージ:</strong> ${escapeHtml(stage)}</span>
           <span><strong>更新:</strong> ${escapeHtml(dashboard.updatedAt)}（JST）</span>
@@ -548,8 +571,6 @@ document.addEventListener("DOMContentLoaded", () => {
           <h2 id="stage-heading" class="apple-risk-header-stages-title">生育ステージ</h2>
           <p class="apple-risk-fine-print apple-risk-header-stages-lead">いまの時期に合わせて選びます（品種ごとに記憶します）。</p>
           <div class="apple-risk-stages" id="apple-risk-stages">${renderStages(dashboard)}</div>
-          ${renderBloomStartField(dashboard)}
-          ${renderGymnosporangiumHostField(dashboard)}
         </div>
       </header>
 
@@ -610,47 +631,10 @@ document.addEventListener("DOMContentLoaded", () => {
       });
     });
 
-    const bloomInput = document.getElementById("apple-risk-bloom-start");
-    bindNativeDateInputCommit(bloomInput, (value) => {
-      if (isRefreshInFlight()) return;
-      Model.saveBloomStartApple(value);
-      schedulePhenologyRefresh(dashboard.cropId);
-    });
-    document.getElementById("apple-risk-bloom-clear")?.addEventListener("click", () => {
-      if (bloomInput) {
-        bloomInput.value = "";
-      }
-      Model.clearBloomStartApple();
-      refreshDashboard(dashboard.cropId);
-    });
-    const greenTipInput = document.getElementById("apple-risk-green-tip");
-    bindNativeDateInputCommit(greenTipInput, (value) => {
-      if (isRefreshInFlight()) return;
-      Model.saveGreenTipApple(value);
-      schedulePhenologyRefresh(dashboard.cropId);
-    });
-    document.getElementById("apple-risk-green-tip-clear")?.addEventListener("click", () => {
-      if (greenTipInput) {
-        greenTipInput.value = "";
-      }
-      Model.clearGreenTipApple();
-      refreshDashboard(dashboard.cropId);
-    });
-    root.querySelectorAll('input[name="apple-risk-gymno-host"]').forEach((input) => {
-      input.addEventListener("change", () => {
-        if (!input.checked || isRefreshInFlight()) return;
-        const v = input.value;
-        if (v === "1") Model.saveGymnosporangiumHostNashi(true);
-        else if (v === "0") Model.saveGymnosporangiumHostNashi(false);
-        else Model.saveGymnosporangiumHostNashi(null);
-        refreshDashboard(dashboard.cropId);
-      });
-    });
-    root.querySelectorAll('input[name="apple-risk-scab-inoculum"]').forEach((input) => {
-      input.addEventListener("change", () => {
-        if (!input.checked || isRefreshInFlight()) return;
-        Model.saveScabInoculumApple(input.value);
-        refreshDashboard(dashboard.cropId);
+    root.querySelectorAll("[data-open-risk-settings]").forEach((btn) => {
+      btn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openSettingsModal();
       });
     });
   }
@@ -774,30 +758,51 @@ document.addEventListener("DOMContentLoaded", () => {
     ).join("");
   }
 
-  function fillGunmaLocationPresets() {
-    const host = document.getElementById("pome-gunma-presets");
-    if (!host || !Array.isArray(Model.GUNMA_LOCATION_PRESETS)) return;
-    host.innerHTML = Model.GUNMA_LOCATION_PRESETS.map(
-      (p) =>
-        `<button type="button" class="apple-risk-btn" data-gunma-preset="${escapeHtml(p.id)}" data-lat="${p.lat}" data-lon="${p.lon}">${displayText(p.label)}</button>`
-    ).join("");
-    host.querySelectorAll("[data-gunma-preset]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.getElementById("pome-lat").value = btn.getAttribute("data-lat") || "";
-        document.getElementById("pome-lon").value = btn.getAttribute("data-lon") || "";
-      });
-    });
+  function fillModalPhenology(dashboard) {
+    const host = document.getElementById("apple-risk-modal-phenology");
+    if (!host) return;
+    if (pageCropId() === "apple") {
+      host.innerHTML = renderBloomStartField(dashboard);
+    } else {
+      host.innerHTML = renderGymnosporangiumHostField(dashboard);
+    }
+  }
+
+  function savePhenologyFromModal() {
+    if (pageCropId() === "apple") {
+      const gtInput = document.getElementById("apple-risk-green-tip");
+      if (gtInput) {
+        const v = gtInput.value.trim();
+        if (v) Model.saveGreenTipApple(v);
+        else Model.clearGreenTipApple();
+      }
+      const bloomInput = document.getElementById("apple-risk-bloom-start");
+      if (bloomInput) {
+        const v = bloomInput.value.trim();
+        if (v) Model.saveBloomStartApple(v);
+        else Model.clearBloomStartApple();
+      }
+      const scab = modal?.querySelector('input[name="apple-risk-scab-inoculum"]:checked');
+      if (scab) Model.saveScabInoculumApple(scab.value);
+    } else {
+      const gym = modal?.querySelector('input[name="apple-risk-gymno-host"]:checked');
+      if (gym) {
+        const v = gym.value;
+        if (v === "1") Model.saveGymnosporangiumHostNashi(true);
+        else if (v === "0") Model.saveGymnosporangiumHostNashi(false);
+        else Model.saveGymnosporangiumHostNashi(null);
+      }
+    }
   }
 
   function openSettingsModal() {
-    const loc =
-      typeof OrchardLocationCookie !== "undefined"
-        ? OrchardLocationCookie.load()
-        : { lat: "", lon: "" };
     const pome = Model.loadPomeSettings();
-    document.getElementById("pome-lat").value = loc.lat || "";
-    document.getElementById("pome-lon").value = loc.lon || "";
-    fillGunmaLocationPresets();
+    const locHost = document.getElementById("orchard-risk-location-settings");
+    if (locHost && typeof OrchardRiskLocationUI !== "undefined") {
+      locHost.innerHTML = OrchardRiskLocationUI.settingsBlockHtml();
+    }
+    const dash = lastRenderedDashboard || Model.buildDashboard(pageCropId());
+    fillModalPhenology(dash);
     const appleSelect = document.getElementById("pome-apple-variety");
     const nashiSelect = document.getElementById("pome-nashi-variety");
     if (appleSelect) {
@@ -814,31 +819,7 @@ document.addEventListener("DOMContentLoaded", () => {
     modal?.classList.add("hidden");
   }
 
-  async function fetchLocationName(lat, lon) {
-    const res = await fetch(
-      `/portal/api/geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
-    );
-    const json = await res.json();
-    if (!json.success) {
-      return "";
-    }
-    return json.name || "";
-  }
-
-  async function saveSettingsFromModal() {
-    const lat = document.getElementById("pome-lat").value.trim();
-    const lon = document.getElementById("pome-lon").value.trim();
-    if (!lat || !lon) {
-      alert("緯度と経度を入力してください。");
-      return;
-    }
-    let locationName = "";
-    try {
-      locationName = await fetchLocationName(lat, lon);
-    } catch {
-      locationName = "";
-    }
-    Model.saveSharedLocation(lat, lon, locationName);
+  function saveSettingsFromModal() {
     const cultivationId =
       document.querySelector('input[name="pomeCultivation"]:checked')?.value ||
       Model.POME_CULTIVATION[0]?.id ||
@@ -853,6 +834,7 @@ document.addEventListener("DOMContentLoaded", () => {
       pomePatch.nashiVariety = nashiSelect.value;
     }
     Model.savePomeSettings(pomePatch);
+    savePhenologyFromModal();
     closeSettingsModal();
     refreshDashboard(pageCropId());
   }
@@ -862,15 +844,15 @@ document.addEventListener("DOMContentLoaded", () => {
     Model.saveSharedLocation(portalLoc.lat, portalLoc.lon, portalLoc.label);
   }
 
-  document.getElementById("pome-get-location")?.addEventListener("click", () => {
-    if (!navigator.geolocation) {
-      alert("このブラウザは位置情報に対応していません。");
-      return;
+  modal?.addEventListener("click", (e) => {
+    if (e.target.id === "apple-risk-green-tip-clear") {
+      const input = document.getElementById("apple-risk-green-tip");
+      if (input) input.value = "";
     }
-    navigator.geolocation.getCurrentPosition((pos) => {
-      document.getElementById("pome-lat").value = pos.coords.latitude.toFixed(4);
-      document.getElementById("pome-lon").value = pos.coords.longitude.toFixed(4);
-    });
+    if (e.target.id === "apple-risk-bloom-clear") {
+      const input = document.getElementById("apple-risk-bloom-start");
+      if (input) input.value = "";
+    }
   });
 
   if (stageSelect) {

@@ -65,6 +65,26 @@
   text-decoration: underline;
 }
 
+.apple-risk-phenology-meta {
+  display: inline-block;
+  font-size: 0.88rem;
+}
+
+.apple-risk-inline-settings {
+  margin-left: 4px;
+  padding: 2px 8px;
+  font-size: 0.82rem;
+  border: 1px solid #86efac;
+  border-radius: 6px;
+  background: #fff;
+  color: #166534;
+  cursor: pointer;
+}
+
+.apple-risk-modal-phenology {
+  margin: 8px 0 12px;
+}
+
 .apple-risk-crop-tabs {
   display: flex;
   flex-wrap: wrap;

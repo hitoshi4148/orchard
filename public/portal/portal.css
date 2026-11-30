@@ -267,6 +267,46 @@ body.modal-open {
     min-width: 0;
 }
 
+.orchard-risk-loc-fieldset {
+    border: 1px solid #d1fae5;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin: 0 0 14px;
+    background: #f9fffb;
+}
+
+.orchard-risk-loc-legend {
+    font-weight: 600;
+    font-size: 0.9rem;
+    padding: 0 4px;
+}
+
+.orchard-risk-loc-label {
+    margin: 0 0 6px;
+    font-size: 0.95rem;
+}
+
+.orchard-risk-loc-warn {
+    margin: 0 0 8px;
+    font-size: 0.82rem;
+    color: #b45309;
+}
+
+.orchard-risk-lab-link {
+    color: #166534;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+.orchard-risk-lab-link:hover {
+    text-decoration: underline;
+}
+
+.orchard-risk-loc-meta a {
+    color: #166534;
+    font-weight: 600;
+}
+
 .ai-advisor-section {
     margin-bottom: 16px;
 }

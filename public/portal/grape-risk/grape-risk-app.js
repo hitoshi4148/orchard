@@ -364,7 +364,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ${cultNote}
         <div class="grape-risk-meta">
           <span class="grape-risk-demo-badge">${displayText(state.dataSourceLabel)}</span>
-          <span><strong>地点:</strong> ${escapeHtml(state.settings.locationLabel)}</span>
+          ${
+            typeof OrchardRiskLocationUI !== "undefined"
+              ? OrchardRiskLocationUI.metaLocationHtml()
+              : `<span><strong>地点:</strong> ${escapeHtml(state.settings.locationLabel)}</span>`
+          }
           <span><strong>品種:</strong> ${escapeHtml(state.settings.variety)}${
             state.isLive && state.varietyFactor != null && state.varietyFactor !== 1
               ? `（基準係数 ×${Number(state.varietyFactor).toFixed(2)}）`
@@ -443,12 +447,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function openGrapeSettingsModal() {
     const s = GrapeRiskModel.loadSettings();
-    const loc =
-      typeof OrchardLocationCookie !== "undefined"
-        ? OrchardLocationCookie.load()
-        : { lat: "", lon: "" };
-    document.getElementById("grape-lat").value = loc.lat || "";
-    document.getElementById("grape-lon").value = loc.lon || "";
+    const locHost = document.getElementById("orchard-risk-location-settings");
+    if (locHost && typeof OrchardRiskLocationUI !== "undefined") {
+      locHost.innerHTML = OrchardRiskLocationUI.settingsBlockHtml();
+    }
     const varietyEl = document.getElementById("grape-variety");
     varietyEl.innerHTML = GrapeRiskModel.VARIETIES.map(
       (v) =>
@@ -471,24 +473,7 @@ document.addEventListener("DOMContentLoaded", () => {
     settingsModal?.classList.add("hidden");
   }
 
-  async function saveGrapeSettings() {
-    const lat = document.getElementById("grape-lat").value.trim();
-    const lon = document.getElementById("grape-lon").value.trim();
-    if (!lat || !lon) {
-      alert("緯度と経度を入力してください。");
-      return;
-    }
-    let locationName = "";
-    try {
-      const res = await fetch(
-        `/portal/api/geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
-      );
-      const json = await res.json();
-      locationName = json.success ? json.name || "" : "";
-    } catch {
-      locationName = "";
-    }
-    GrapeRiskModel.saveSharedLocation(lat, lon, locationName);
+  function saveGrapeSettings() {
     GrapeRiskModel.saveSettings({
       variety: document.getElementById("grape-variety").value,
       cultivationId:
@@ -510,13 +495,5 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("grape-settings-save")?.addEventListener("click", saveGrapeSettings);
   document.getElementById("grape-settings-cancel")?.addEventListener("click", closeGrapeSettingsModal);
   settingsBackdrop?.addEventListener("click", closeGrapeSettingsModal);
-  document.getElementById("grape-get-location")?.addEventListener("click", () => {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      document.getElementById("grape-lat").value = pos.coords.latitude.toFixed(4);
-      document.getElementById("grape-lon").value = pos.coords.longitude.toFixed(4);
-    });
-  });
-
   render();
 });

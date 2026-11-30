@@ -38,23 +38,15 @@
     <div id="apple-risk-modal-backdrop" class="apple-risk-modal-backdrop"></div>
     <div class="apple-risk-modal-panel">
       <h2 id="settings-modal-title" style="margin:0 0 8px;font-size:1.05rem;color:#14532d">設定</h2>
-      <p style="margin:0 0 12px;font-size:0.82rem;color:#6b7280">地点は果樹園しごとと同じ Cookie に保存されます。品種・栽培方式はこの端末に保存されます。</p>
-      <fieldset style="border:0;padding:0;margin:0 0 12px">
-        <legend style="font-weight:600;font-size:0.9rem;margin-bottom:6px">場所</legend>
-        <p class="apple-risk-wet-est" style="margin:0 0 8px">群馬の代表地点（タップで緯度経度を入力）</p>
-        <div id="pome-gunma-presets" class="apple-risk-gunma-presets" role="group" aria-label="群馬の代表地点"></div>
-        <label for="pome-lat">緯度</label>
-        <input type="text" id="pome-lat" inputmode="decimal" placeholder="例: 36.39（前橋）">
-        <label for="pome-lon">経度</label>
-        <input type="text" id="pome-lon" inputmode="decimal" placeholder="例: 139.06">
-        <button type="button" class="apple-risk-btn apple-risk-btn--locate" id="pome-get-location">現在地を取得</button>
-      </fieldset>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:#6b7280">品種・赤星の前提・栽培方式はこの端末に保存されます。地点は果樹園しごと（Lab）でのみ変更できます。</p>
+      <div id="orchard-risk-location-settings"></div>
       <label for="pome-nashi-variety">日本なし品種</label>
       <select id="pome-nashi-variety"></select>
       <fieldset style="border:0;padding:0;margin:12px 0">
         <legend style="font-weight:600;font-size:0.9rem;margin-bottom:6px">栽培方式</legend>
         <div id="pome-cultivation-radios" class="apple-risk-cultivation-radios"></div>
       </fieldset>
+      <div id="apple-risk-modal-phenology" class="apple-risk-modal-phenology"></div>
       <div class="apple-risk-modal-actions">
         <button type="button" class="apple-risk-btn" id="apple-risk-modal-cancel">キャンセル</button>
         <button type="button" class="apple-risk-btn" style="background:#15803d;color:#fff;border-color:#15803d" id="apple-risk-modal-save">保存</button>
@@ -63,11 +55,12 @@
   </div>
 
   <script src="../../orchard-location-cookie.js?v=20251110set5"></script>
+  <script src="../../orchard-risk-location-ui.js?v=20251130settings2"></script>
   <script src="../../orchard-phenology-cookie.js?v=20251111ryokki"></script>
   <script src="../pome-risk-page-bootstrap.js?v=20251130split1"></script>
   <script src="../../orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="../disease-sample-photos.js?v=20251111pomephotos"></script>
   <script src="../apple-risk-model.js?v=20251130split1"></script>
-  <script src="../apple-risk-app.js?v=20251130split1"></script>
+  <script src="../apple-risk-app.js?v=20251130settings2"></script>
 </body>
 </html>

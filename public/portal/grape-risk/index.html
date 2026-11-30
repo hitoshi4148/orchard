@@ -56,23 +56,9 @@
 
       <h2 id="grape-settings-title" style="margin:0 0 8px;font-size:1.05rem;color:#14532d">設定</h2>
 
-      <p style="margin:0 0 12px;font-size:0.82rem;color:#6b7280">地点は果樹園しごとと同じ Cookie に保存されます。品種・栽培方式はこの端末に保存されます。雨よけは感染危険の気象に簡易補正します（6日天気表は生予報のまま）。</p>
+      <p style="margin:0 0 12px;font-size:0.82rem;color:#6b7280">品種・栽培方式はこの端末に保存されます。地点は果樹園しごと（Lab）でのみ変更できます。雨よけは感染危険の気象に簡易補正します（6日天気表は生予報のまま）。</p>
 
-      <fieldset style="border:0;padding:0;margin:0 0 12px">
-
-        <legend style="font-weight:600;font-size:0.9rem;margin-bottom:6px">場所</legend>
-
-        <label for="grape-lat">緯度</label>
-
-        <input type="text" id="grape-lat" inputmode="decimal" placeholder="例: 35.5353">
-
-        <label for="grape-lon">経度</label>
-
-        <input type="text" id="grape-lon" inputmode="decimal" placeholder="例: 139.4931">
-
-        <button type="button" class="grape-risk-btn grape-risk-btn--locate" id="grape-get-location">現在地を取得</button>
-
-      </fieldset>
+      <div id="orchard-risk-location-settings"></div>
 
       <label for="grape-variety">ぶどう品種</label>
 
@@ -107,11 +93,12 @@
 
 
   <script src="/portal/orchard-location-cookie.js?v=20251111api"></script>
+  <script src="/portal/orchard-risk-location-ui.js?v=20251130settings2"></script>
   <script src="/portal/orchard-risk-client.js?v=20251112peachload"></script>
   <script src="/portal/orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="../risk/disease-sample-photos.js?v=20251111pomephotos"></script>
   <script src="grape-risk-model.js?v=20251112peachload"></script>
-  <script src="grape-risk-app.js?v=20251112peachload"></script>
+  <script src="grape-risk-app.js?v=20251130settings2"></script>
 
 </body>
 

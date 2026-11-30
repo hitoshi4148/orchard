@@ -33,8 +33,7 @@ public/portal/risk/
 - `sibling` — 相互リンク
 - `settingsVariety` — 予約（将来の設定整理用）
 
-## 後続フェーズ（未実装）
+## 後続フェーズ
 
-2. 地点編集を Lab のみに
-3. 物候・宿主などを⚙へ集約
-4. 未設定促し UI
+- **フェーズ2（実装済）:** `docs/pome-risk-settings-phase2.md`
+- **フェーズ4（未実装）:** 未設定促し UI

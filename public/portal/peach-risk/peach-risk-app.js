@@ -418,7 +418,11 @@ document.addEventListener("DOMContentLoaded", () => {
         ${priorYearNote}
         <div class="peach-risk-meta">
           <span class="peach-risk-demo-badge">${displayText(state.dataSourceLabel)}</span>
-          <span><strong>地点:</strong> ${escapeHtml(state.settings.locationLabel)}</span>
+          ${
+            typeof OrchardRiskLocationUI !== "undefined"
+              ? OrchardRiskLocationUI.metaLocationHtml()
+              : `<span><strong>地点:</strong> ${escapeHtml(state.settings.locationLabel)}</span>`
+          }
           <span><strong>品種:</strong> ${escapeHtml(state.settings.variety)}${
             state.isLive && state.varietyFactor != null && state.varietyFactor !== 1
               ? `（基準係数 ×${Number(state.varietyFactor).toFixed(2)}）`
@@ -499,12 +503,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function openPeachSettingsModal() {
     const s = PeachRiskModel.loadSettings();
-    const loc =
-      typeof OrchardLocationCookie !== "undefined"
-        ? OrchardLocationCookie.load()
-        : { lat: "", lon: "" };
-    document.getElementById("peach-lat").value = loc.lat || "";
-    document.getElementById("peach-lon").value = loc.lon || "";
+    const locHost = document.getElementById("orchard-risk-location-settings");
+    if (locHost && typeof OrchardRiskLocationUI !== "undefined") {
+      locHost.innerHTML = OrchardRiskLocationUI.settingsBlockHtml();
+    }
     document.getElementById("peach-variety").innerHTML = PeachRiskModel.VARIETIES.map(
       (v) =>
         `<option value="${escapeHtml(v)}"${v === s.variety ? " selected" : ""}>${displayText(v)}</option>`
@@ -539,24 +541,7 @@ document.addEventListener("DOMContentLoaded", () => {
     settingsModal?.classList.add("hidden");
   }
 
-  async function savePeachSettings() {
-    const lat = document.getElementById("peach-lat").value.trim();
-    const lon = document.getElementById("peach-lon").value.trim();
-    if (!lat || !lon) {
-      alert("緯度と経度を入力してください。");
-      return;
-    }
-    let locationName = "";
-    try {
-      const res = await fetch(
-        `/portal/api/geocode?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
-      );
-      const json = await res.json();
-      locationName = json.success ? json.name || "" : "";
-    } catch {
-      locationName = "";
-    }
-    PeachRiskModel.saveSharedLocation(lat, lon, locationName);
+  function savePeachSettings() {
     const prev = PeachRiskModel.loadSettings();
     PeachRiskModel.saveSettings({
       variety: document.getElementById("peach-variety").value,
@@ -580,13 +565,6 @@ document.addEventListener("DOMContentLoaded", () => {
   document.getElementById("peach-settings-save")?.addEventListener("click", savePeachSettings);
   document.getElementById("peach-settings-cancel")?.addEventListener("click", closePeachSettingsModal);
   settingsBackdrop?.addEventListener("click", closePeachSettingsModal);
-  document.getElementById("peach-get-location")?.addEventListener("click", () => {
-    if (!navigator.geolocation) return;
-    navigator.geolocation.getCurrentPosition((pos) => {
-      document.getElementById("peach-lat").value = pos.coords.latitude.toFixed(4);
-      document.getElementById("peach-lon").value = pos.coords.longitude.toFixed(4);
-    });
-  });
 
   render();
 });
