@@ -621,7 +621,7 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         <div class="apple-risk-header-stages" aria-labelledby="stage-heading">
           <h2 id="stage-heading" class="apple-risk-header-stages-title">生育ステージ</h2>
-          <p class="apple-risk-fine-print apple-risk-header-stages-lead">いまの時期に合わせて選びます（品種ごとに記憶します）。</p>
+          <p class="apple-risk-fine-print apple-risk-header-stages-lead">いまの時期に合わせて、生育ステージを選択してください。選び直すと、下の感染・発病の目安が更新されます。</p>
           <div class="apple-risk-stages" id="apple-risk-stages">${renderStages(dashboard)}</div>
         </div>
       </header>
