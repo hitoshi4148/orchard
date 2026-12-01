@@ -94,7 +94,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return `<p class="apple-risk-settings-nudge" role="status">${displayText(message)} <button type="button" class="apple-risk-inline-settings" data-open-risk-settings>⚙ 設定を開く</button></p>`;
   }
 
-  const APPLE_TITLE_MARK_SRC = "/portal/risk/icons/apple-mark.svg";
+  const APPLE_TITLE_MARK_SRC = "/portal/risk/icons/apple-mark.svg?v=20251201red";
 
   function renderPageTitleHeading(titleText) {
     const title = escapeHtml(titleText);
