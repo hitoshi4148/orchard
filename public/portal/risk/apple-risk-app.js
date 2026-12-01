@@ -12,24 +12,16 @@ document.addEventListener("DOMContentLoaded", () => {
     return PAGE.cropId === "nashi" ? "nashi" : "apple";
   }
 
+  const Chrome = window.OrchardRiskChrome;
+  const escapeHtml = Chrome.escapeHtml;
+  const displayText = Chrome.displayText;
+
   const root = document.getElementById("apple-risk-root");
   const modal = document.getElementById("apple-risk-settings-modal");
   const modalBackdrop = document.getElementById("apple-risk-modal-backdrop");
   const modalCancel = document.getElementById("apple-risk-modal-cancel");
   const modalSave = document.getElementById("apple-risk-modal-save");
   const stageSelect = document.getElementById("apple-risk-stage-select");
-
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text ?? "";
-    return div.innerHTML;
-  }
-
-  function displayText(text) {
-    return typeof OrchardTermGlossary !== "undefined"
-      ? OrchardTermGlossary.enrich(text ?? "")
-      : escapeHtml(text);
-  }
 
   /** `change` は月選択・↑↓でも発火するため、blur / Enter 時だけ保存する */
   function bindNativeDateInputCommit(input, onCommit) {
@@ -64,13 +56,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderRiskPill(levelKey) {
-    const meta = Model.RISK[levelKey];
-    return `<span class="apple-risk-pill risk-${levelKey === "caution" ? "caution" : levelKey}">${meta.label}</span>`;
+    return Chrome.riskPill(levelKey, Model.RISK);
   }
 
   function renderOverallCard(dayLabel, levelKey) {
     const meta = Model.RISK[levelKey];
-    const riskClass = levelKey === "caution" ? "caution" : levelKey;
+    const riskClass = Chrome.riskCssClass(levelKey);
     return `<div class="apple-risk-summary-card risk-${riskClass}">
       <div class="card-day">${displayText(dayLabel)}</div>
       <div class="card-level">${meta.label}</div>
@@ -94,23 +85,8 @@ document.addEventListener("DOMContentLoaded", () => {
     return `<p class="apple-risk-settings-nudge" role="status">${displayText(message)} <button type="button" class="apple-risk-inline-settings" data-open-risk-settings>⚙ 設定を開く</button></p>`;
   }
 
-  const POME_TITLE_EMOJI = {
-    apple: "🍎",
-    nashi: "🍐",
-  };
-
   function renderPageTitleHeading(titleText) {
-    const title = escapeHtml(titleText);
-    const emoji = POME_TITLE_EMOJI[pageCropId()];
-    if (!emoji) {
-      return `<h1>${title}</h1>`;
-    }
-    return `<div class="orchard-risk-title-band">
-      <div class="orchard-risk-title-row">
-        <span class="orchard-risk-crop-mark orchard-risk-crop-mark--emoji" aria-hidden="true">${emoji}</span>
-        <h1>${title}</h1>
-      </div>
-    </div>`;
+    return Chrome.renderTitleHeading(titleText, pageCropId());
   }
 
   function renderInfectionPhenologyFootnotes(dashboard) {
@@ -247,13 +223,14 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function renderStatusBanner(dashboard) {
-    if (dashboard.liveFetchInProgress && !dashboard.fetchError) {
-      return `<p class="apple-risk-fetch-warn" role="status">気象データを更新しています…（下記は直前の表示または参考例です）</p>`;
-    }
-    if (dashboard.fetchError) {
-      return `<p class="apple-risk-fetch-error" role="alert">気象データを取得できませんでした: ${escapeHtml(dashboard.fetchError)}（下記はデモ表示にフォールバック）</p>`;
-    }
-    let banner = "";
+    let banner = Chrome.renderStatusBanners({
+      fetchError:
+        dashboard.fetchError && !dashboard.liveFetchInProgress
+          ? `気象データを取得できませんでした: ${dashboard.fetchError}`
+          : "",
+      liveFetchInProgress: dashboard.liveFetchInProgress && !dashboard.fetchError,
+      fallbackNote: "（下記は参考表示にフォールバック）",
+    });
     if (dashboard.marssoninaDetailPending && dashboard.marssoninaDetailError) {
       banner += `<p class="apple-risk-fetch-warn" role="status">褐斑の一次感染・GDD 詳細は取得できませんでした（${escapeHtml(dashboard.marssoninaDetailError)}）。6日表とその他病害は気象連携の表示です。</p>`;
     }
@@ -267,7 +244,7 @@ document.addEventListener("DOMContentLoaded", () => {
           item.confidence === "高"
             ? "risk-high"
             : item.confidence === "中"
-              ? "risk-caution"
+              ? "risk-medium"
               : "risk-low";
         const isScabGreenTipUnset =
           item.diseaseId === "apple:scab" &&
@@ -296,7 +273,7 @@ document.addEventListener("DOMContentLoaded", () => {
           isMarssoninaPartialRef
             ? ""
             : item.isDemo
-              ? '<span class="apple-risk-demo-badge">デモ表示</span> '
+              ? Chrome.demoBadge() + " "
               : "";
         const scabNudge = isScabGreenTipUnset
           ? renderPhenologySettingsNudge(
@@ -596,20 +573,14 @@ document.addEventListener("DOMContentLoaded", () => {
       "—";
     const cultivationLabel = Model.pomeCultivationLabel(dashboard.cultivationId);
     root.innerHTML = `
-      <header class="apple-risk-header">
-        <div class="orchard-risk-header-bar">
-          <div class="orchard-risk-header-bar__intro">
-            ${renderPageTitleHeading(PAGE.title || `${dashboard.cropLabel}病害リスク予報`)}
-            ${
-              PAGE.subtitle
-                ? `<p class="apple-risk-subtitle">${displayText(PAGE.subtitle)}</p>`
-                : ""
-            }
-          </div>
-          <button type="button" class="settings-btn" id="apple-risk-settings-btn" aria-label="設定">⚙ 設定</button>
-        </div>
+      <header class="orchard-risk-header apple-risk-header">
+        ${Chrome.renderHeaderBar({
+          title: PAGE.title || `${dashboard.cropLabel}病害リスク予報`,
+          cropId: pageCropId(),
+          settingsBtnId: "apple-risk-settings-btn",
+        })}
         ${renderStatusBanner(dashboard)}
-        <div class="apple-risk-meta">
+        <div class="orchard-risk-meta apple-risk-meta">
           ${renderVarietyDisplay(dashboard)}
           ${
             typeof OrchardRiskLocationUI !== "undefined"
@@ -637,19 +608,22 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </header>
 
-      <section class="apple-risk-section" aria-labelledby="infection-heading">
-        <h2 id="infection-heading">感染リスク予報（今後5日）</h2>
-        <p class="apple-risk-section-lead orchard-infection-lead">これから5日間、感染のリスクが高いかどうかを色で示します。表の<strong class="apple-risk-em">病害名</strong>を押すと、罹病果実の写真とくわしい説明が下に出ます。</p>
+      ${Chrome.renderSection({
+        id: "infection-heading",
+        title: "感染リスク予報（今後5日）",
+        lead: `これから5日間、感染のリスクが高いかどうかを色で示します。表の<strong class="apple-risk-em">病害名</strong>を押すと、罹病果実の写真とくわしい説明が下に出ます。`,
+        leadClass: "orchard-infection-lead",
+        body: `
         <div class="apple-risk-cards">
           ${renderOverallCard("本日", dashboard.overall.today)}
           ${renderOverallCard("3日先", dashboard.overall.day3)}
           ${renderOverallCard("5日先", dashboard.overall.day5)}
         </div>
         ${renderInfectionTable(dashboard)}
-        <div id="apple-risk-disease-details" style="margin-top:12px"></div>
-      </section>
+        <div id="apple-risk-disease-details" style="margin-top:12px"></div>`,
+      })}
 
-      <section class="apple-risk-section" aria-labelledby="onset-heading">
+      <section class="orchard-risk-section apple-risk-section" aria-labelledby="onset-heading">
         <h2 id="onset-heading">発病の目安</h2>
         <p class="apple-risk-section-lead">${displayText(onsetLeadText(dashboard))}</p>
         <div class="apple-risk-onset-list">${renderOnset(dashboard)}</div>

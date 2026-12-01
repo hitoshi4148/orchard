@@ -3369,6 +3369,7 @@ body.portal-page-risk .risk-footer {
     pointer-events: none;
 }
 
+.orchard-risk-page--apple .orchard-risk-title-band::after,
 .apple-risk-page--apple .orchard-risk-title-band::after {
     background: linear-gradient(
         90deg,
@@ -3378,6 +3379,7 @@ body.portal-page-risk .risk-footer {
     );
 }
 
+.orchard-risk-page--nashi .orchard-risk-title-band::after,
 .apple-risk-page--nashi .orchard-risk-title-band::after {
     background: linear-gradient(
         90deg,
@@ -3387,6 +3389,7 @@ body.portal-page-risk .risk-footer {
     );
 }
 
+.orchard-risk-page--peach .orchard-risk-title-band::after,
 .peach-risk-page--crop .orchard-risk-title-band::after {
     background: linear-gradient(
         90deg,
@@ -3396,10 +3399,20 @@ body.portal-page-risk .risk-footer {
     );
 }
 
+.orchard-risk-page--grape .orchard-risk-title-band::after,
 .grape-risk-page--crop .orchard-risk-title-band::after {
     background: linear-gradient(
         90deg,
         rgba(124, 58, 237, 0.16) 0%,
+        rgba(21, 128, 61, 0.1) 50%,
+        rgba(21, 128, 61, 0.04) 100%
+    );
+}
+
+.orchard-risk-page--kiwi .orchard-risk-title-band::after {
+    background: linear-gradient(
+        90deg,
+        rgba(101, 163, 13, 0.2) 0%,
         rgba(21, 128, 61, 0.1) 50%,
         rgba(21, 128, 61, 0.04) 100%
     );

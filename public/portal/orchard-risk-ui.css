@@ -1,0 +1,470 @@
+/* 果樹病害リスク — 共通 UI シェル（作物別 CSS は固有ウィジェットのみ） */
+
+.orchard-risk-page {
+  --orchard-risk-green: #15803d;
+  --orchard-risk-green-soft: #f0fdf4;
+  --orchard-risk-green-border: #86efac;
+  --orchard-risk-text: #1f2937;
+  --orchard-risk-muted: #4b5563;
+  --orchard-risk-fine-size: 0.72rem;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 8px 24px 22px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  color: var(--orchard-risk-text);
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.orchard-risk-back {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+}
+
+.orchard-risk-back a {
+  color: #166534;
+  text-decoration: none;
+}
+
+.orchard-risk-back a:hover {
+  text-decoration: underline;
+}
+
+.orchard-risk-header {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.orchard-risk-header h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.25rem, 4vw, 1.55rem);
+  color: #14532d;
+  font-weight: 800;
+}
+
+.orchard-risk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.84rem;
+  color: var(--orchard-risk-muted);
+}
+
+.orchard-risk-meta strong {
+  color: #374151;
+}
+
+.orchard-risk-header-stages {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #f3f4f6;
+}
+
+.orchard-risk-header-stages-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  color: #14532d;
+}
+
+.orchard-risk-header-stages-lead {
+  margin: 0 0 10px;
+  font-size: var(--orchard-risk-fine-size);
+  color: #6b7280;
+  line-height: 1.45;
+}
+
+.orchard-risk-section {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.orchard-risk-section__title {
+  margin: 0 0 8px;
+  font-size: 1.22rem;
+  color: #14532d;
+  font-weight: 800;
+}
+
+.orchard-risk-section__lead {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.orchard-risk-section__lead.orchard-infection-lead {
+  font-size: 0.82rem;
+  color: #4b5563;
+}
+
+.orchard-risk-muted,
+.orchard-risk-fine-print {
+  font-size: 0.82rem;
+  color: #6b7280;
+  line-height: 1.45;
+}
+
+.orchard-risk-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.risk-low {
+  background: #ecfdf5;
+  color: #047857;
+  border: 1px solid #6ee7b7;
+}
+
+.risk-medium,
+.risk-caution {
+  background: #fffbeb;
+  color: #b45309;
+  border: 1px solid #fcd34d;
+}
+
+.risk-high {
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fca5a5;
+}
+
+.orchard-risk-demo-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.orchard-risk-banner {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+}
+
+.orchard-risk-banner--error {
+  background: #fef2f2;
+  color: #991b1b;
+  border-color: #fecaca;
+}
+
+.orchard-risk-banner--wait {
+  color: #92400e;
+  background: #fffbeb;
+  border-color: #fcd34d;
+}
+
+.orchard-risk-note {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  color: #374151;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #f97316;
+  border-radius: 8px;
+}
+
+.orchard-risk-btn {
+  padding: 8px 14px;
+  border-radius: 8px;
+  border: 1px solid #d1d5db;
+  background: #fff;
+  font-size: 0.9rem;
+  cursor: pointer;
+}
+
+.orchard-risk-btn--primary {
+  background: var(--orchard-risk-green);
+  color: #fff;
+  border-color: var(--orchard-risk-green);
+}
+
+.orchard-risk-btn:hover {
+  background: var(--orchard-risk-green-soft);
+}
+
+.orchard-risk-btn--primary:hover {
+  opacity: 0.92;
+}
+
+/* 設定モーダル */
+.orchard-risk-modal.hidden {
+  display: none;
+}
+
+.orchard-risk-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.orchard-risk-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.orchard-risk-modal-panel {
+  position: relative;
+  width: min(100%, 420px);
+  max-height: min(92vh, 640px);
+  background: #fff;
+  border-radius: 12px;
+  padding: 0;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.orchard-risk-modal-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 14px 16px 8px;
+  -webkit-overflow-scrolling: touch;
+}
+
+.orchard-risk-modal-title {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+  color: #14532d;
+}
+
+.orchard-risk-modal-lead {
+  margin: 0 0 10px;
+  font-size: 0.72rem;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.orchard-risk-modal-fieldset {
+  border: 0;
+  padding: 0;
+  margin: 10px 0;
+}
+
+.orchard-risk-modal-legend {
+  font-weight: 600;
+  font-size: 0.85rem;
+  margin-bottom: 6px;
+}
+
+.orchard-risk-modal-panel label {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.orchard-risk-modal-panel input:not([type="radio"]):not([type="checkbox"]),
+.orchard-risk-modal-panel select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.orchard-risk-cultivation-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.orchard-risk-cultivation-radios .orchard-risk-cultivation-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 8px;
+  font-weight: 400;
+  font-size: 0.9rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.orchard-risk-cultivation-radios .orchard-risk-cultivation-option input[type="radio"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  flex-shrink: 0;
+}
+
+.orchard-risk-modal-actions {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 10px 16px 14px;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  border-top: 1px solid #e5e7eb;
+  background: #fff;
+}
+
+.orchard-risk-modal-panel .orchard-risk-btn--locate {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  background: var(--orchard-risk-green-soft);
+  border-color: var(--orchard-risk-green);
+  color: #14532d;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* 後方互換: 旧クラス名を共通シェルにエイリアス */
+.apple-risk-page,
+.peach-risk-page,
+.grape-risk-page,
+.orchard-risk-page {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 8px 24px 22px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  color: #1f2937;
+  font-size: 1rem;
+  line-height: 1.55;
+}
+
+.apple-risk-back,
+.peach-risk-back,
+.grape-risk-back {
+  margin: 0 0 12px;
+  font-size: 0.88rem;
+}
+
+.apple-risk-header,
+.peach-risk-header,
+.grape-risk-header,
+.orchard-risk-header {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.apple-risk-section,
+.peach-risk-panel,
+.grape-risk-panel,
+.orchard-risk-section {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.apple-risk-section h2,
+.peach-risk-panel-title,
+.grape-risk-panel-title,
+.orchard-risk-section__title {
+  margin: 0 0 8px;
+  font-size: 1.22rem;
+  color: #14532d;
+  font-weight: 800;
+}
+
+.apple-risk-section-lead,
+.peach-risk-lead,
+.grape-risk-lead,
+.orchard-risk-section__lead {
+  margin: 0 0 12px;
+  font-size: 0.9rem;
+  color: #4b5563;
+  line-height: 1.5;
+}
+
+.apple-risk-meta,
+.peach-risk-meta,
+.grape-risk-meta,
+.orchard-risk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.84rem;
+  color: #4b5563;
+}
+
+.apple-risk-pill,
+.peach-risk-pill,
+.grape-risk-pill,
+.orchard-risk-pill {
+  display: inline-block;
+  padding: 2px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.apple-risk-demo-badge,
+.peach-risk-demo-badge,
+.grape-risk-demo-badge,
+.orchard-risk-demo-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.peach-muted,
+.grape-muted,
+.orchard-risk-muted {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.apple-risk-modal,
+.peach-risk-modal,
+.grape-risk-modal,
+.orchard-risk-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.apple-risk-modal.hidden,
+.peach-risk-modal.hidden,
+.grape-risk-modal.hidden,
+.orchard-risk-modal.hidden {
+  display: none;
+}

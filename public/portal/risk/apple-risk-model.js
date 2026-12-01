@@ -73,7 +73,7 @@ const OrchardRiskModel = (() => {
 
   const RISK = {
     low: { label: "低", className: "risk-low" },
-    caution: { label: "注意", className: "risk-caution" },
+    caution: { label: "中", className: "risk-medium" },
     high: { label: "高", className: "risk-high" },
   };
 

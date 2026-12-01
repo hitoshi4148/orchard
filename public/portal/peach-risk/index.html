@@ -16,19 +16,28 @@
 
   <link rel="icon" type="image/png" href="/portal/portal-title-logo.png">
 
-  <link rel="stylesheet" href="../portal.css?v=20251201footernav4">
+  <link rel="stylesheet" href="../portal.css?v=20251201unifiedui1">
+
+  <link rel="stylesheet" href="../orchard-risk-ui.css?v=20251201unifiedui1">
 
   <link rel="stylesheet" href="../orchard-term-glossary.css?v=20251112ascospore">
 
-  <link rel="stylesheet" href="peach-risk.css?v=20251201infrisk">
+  <link rel="stylesheet" href="peach-risk.css?v=20251201unifiedui1">
+
+  <script>
+    window.ORCHARD_RISK_PAGE = {
+      cropId: "peach",
+      title: "もも病害リスク予報",
+    };
+  </script>
 
 </head>
 
 <body class="portal-page-risk">
 
-  <div class="peach-risk-page peach-risk-page--crop">
+  <div class="orchard-risk-page orchard-risk-page--peach peach-risk-page peach-risk-page--crop">
 
-    <p class="peach-risk-back"><a href="/portal/lab/">← 果樹園しごと（実験）</a></p>
+    <p class="orchard-risk-back peach-risk-back"><a href="/portal/lab/">← 果樹園しごと（実験）</a></p>
 
     <div id="peach-risk-root" aria-live="polite"></div>
 
@@ -104,13 +113,14 @@
 
 
 
+  <script src="/portal/orchard-risk-chrome.js?v=20251201unifiedui1"></script>
   <script src="/portal/orchard-location-cookie.js?v=20251111api"></script>
   <script src="/portal/orchard-risk-location-ui.js?v=20251130settings2"></script>
   <script src="/portal/orchard-risk-client.js?v=20251112refexample"></script>
   <script src="/portal/orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="../risk/disease-sample-photos.js?v=20251111pomephotos"></script>
   <script src="peach-risk-model.js?v=20251112refexample"></script>
-  <script src="peach-risk-app.js?v=20251201cropemoji"></script>
+  <script src="peach-risk-app.js?v=20251201unifiedui1"></script>
 
 </body>
 

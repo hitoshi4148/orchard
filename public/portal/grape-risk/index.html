@@ -16,19 +16,28 @@
 
   <link rel="icon" type="image/png" href="/portal/portal-title-logo.png">
 
-  <link rel="stylesheet" href="../portal.css?v=20251201footernav4">
+  <link rel="stylesheet" href="../portal.css?v=20251201unifiedui1">
+
+  <link rel="stylesheet" href="../orchard-risk-ui.css?v=20251201unifiedui1">
 
   <link rel="stylesheet" href="../orchard-term-glossary.css?v=20251112ascospore">
 
-  <link rel="stylesheet" href="grape-risk.css?v=20251201infrisk">
+  <link rel="stylesheet" href="grape-risk.css?v=20251201unifiedui1">
+
+  <script>
+    window.ORCHARD_RISK_PAGE = {
+      cropId: "grape",
+      title: "ぶどう病害リスク予報",
+    };
+  </script>
 
 </head>
 
 <body class="portal-page-risk">
 
-  <div class="grape-risk-page grape-risk-page--crop">
+  <div class="orchard-risk-page orchard-risk-page--grape grape-risk-page grape-risk-page--crop">
 
-    <p class="grape-risk-back"><a href="/portal/lab/">← 果樹園しごと（実験）</a></p>
+    <p class="orchard-risk-back grape-risk-back"><a href="/portal/lab/">← 果樹園しごと（実験）</a></p>
 
 
 
@@ -98,13 +107,14 @@
 
 
 
+  <script src="/portal/orchard-risk-chrome.js?v=20251201unifiedui1"></script>
   <script src="/portal/orchard-location-cookie.js?v=20251111api"></script>
   <script src="/portal/orchard-risk-location-ui.js?v=20251130settings2"></script>
   <script src="/portal/orchard-risk-client.js?v=20251112peachload"></script>
   <script src="/portal/orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="../risk/disease-sample-photos.js?v=20251111pomephotos"></script>
   <script src="grape-risk-model.js?v=20251112peachload"></script>
-  <script src="grape-risk-app.js?v=20251201cropemoji"></script>
+  <script src="grape-risk-app.js?v=20251201unifiedui1"></script>
 
 </body>
 

@@ -12,4 +12,5 @@
     });
 
   window.OrchardPomeRiskPage = PAGE;
+  window.ORCHARD_RISK_PAGE = PAGE;
 })();

@@ -1,4 +1,10 @@
 document.addEventListener("DOMContentLoaded", () => {
+  const Chrome = window.OrchardRiskChrome;
+  const PAGE = Chrome.pageConfig();
+  const escapeHtml = Chrome.escapeHtml;
+  const displayText = Chrome.displayText;
+  const demoSuffix = Chrome.sectionTitleSuffix;
+
   const root = document.getElementById("peach-risk-root");
   let selectedDiseaseId = PeachRiskModel.DISEASE_ORDER[0];
   const chartToggles = {
@@ -9,22 +15,8 @@ document.addEventListener("DOMContentLoaded", () => {
     wind: true,
   };
 
-  function escapeHtml(text) {
-    const div = document.createElement("div");
-    div.textContent = text ?? "";
-    return div.innerHTML;
-  }
-
-  function displayText(text) {
-    return typeof OrchardTermGlossary !== "undefined"
-      ? OrchardTermGlossary.enrich(text ?? "")
-      : escapeHtml(text);
-  }
-
   function riskPill(level) {
-    const meta = PeachRiskModel.RISK[level];
-    if (!meta) return "";
-    return `<span class="peach-risk-pill ${meta.className}">${meta.label}</span>`;
+    return Chrome.riskPill(level, PeachRiskModel.RISK);
   }
 
   function renderCurrentTable(state) {
@@ -40,8 +32,8 @@ document.addEventListener("DOMContentLoaded", () => {
       )
       .join("");
 
-    return `<section class="peach-risk-panel peach-risk-panel--focus" aria-labelledby="current-heading">
-      <h2 id="current-heading" class="peach-risk-panel-title">病害別リスク一覧${state.isLive ? "" : "（参考例）"}</h2>
+    return `<section class="orchard-risk-section peach-risk-panel peach-risk-panel--focus" aria-labelledby="current-heading">
+      <h2 id="current-heading" class="peach-risk-panel-title">病害別リスク一覧${state.isLive ? "" : "（参考表示）"}</h2>
       <p class="peach-risk-lead">病害名を選択すると詳細・5日感染予報の気象根拠を確認できます。</p>
       <div class="peach-risk-table-wrap">
         <table class="peach-risk-table">
@@ -60,7 +52,7 @@ document.addEventListener("DOMContentLoaded", () => {
         ? OrchardDiseaseSamplePhotos.renderHtml(d.id)
         : "";
     return `<article class="peach-risk-detail">
-      <h3>${displayText(d.name)}${state.isLive ? "" : ' <span class="peach-risk-demo-badge">参考例</span>'}</h3>
+      <h3>${displayText(d.name)}${state.isLive ? "" : ` ${Chrome.demoBadge()}`}</h3>
       <p>${displayText(d.summary)}</p>
       ${samplePhoto}
       <dl class="peach-risk-dl">
@@ -97,8 +89,8 @@ document.addEventListener("DOMContentLoaded", () => {
         ? `<li class="peach-wind-emphasis"><strong>風速・風向:</strong> ${displayText(det.windNote || "—")}</li>`
         : `<li><strong>風速・風向:</strong> ${displayText(det.windNote || "—")}</li>`;
 
-    return `<section class="peach-risk-panel peach-risk-panel--focus" aria-labelledby="infection-heading">
-      <h2 id="infection-heading" class="peach-risk-panel-title">感染リスク予報（今後5日${state.isLive ? "" : "・参考例"}）</h2>
+    return `<section class="orchard-risk-section peach-risk-panel peach-risk-panel--focus" aria-labelledby="infection-heading">
+      <h2 id="infection-heading" class="peach-risk-panel-title">感染リスク予報（今後5日${state.isLive ? "" : "・参考表示"}）</h2>
       <p class="peach-risk-lead orchard-infection-lead">これから5日間、感染のリスクが高いかどうかを色で示します。表の病害名を押すと、下に判定の目安が出ます。</p>
       <div class="peach-heat-legend" aria-hidden="true">
         <span><i class="dot risk-low"></i>低</span>
@@ -128,7 +120,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function onsetCardBadge(state, item) {
     if (!state.isLive) {
-      return ' <span class="peach-risk-demo-badge">参考例</span>';
+      return ` ${Chrome.demoBadge()}`;
     }
     if (item.insufficient) {
       return item.isDemo
@@ -189,7 +181,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return `<span class="peach-timeline-seg${on ? " has-event" : ""}">${day % 5 === 0 ? day : ""}</span>`;
     }).join("");
 
-    return `<section class="peach-risk-panel peach-risk-panel--focus" aria-labelledby="onset-heading">
+    return `<section class="orchard-risk-section peach-risk-panel peach-risk-panel--focus" aria-labelledby="onset-heading">
       <h2 id="onset-heading" class="peach-risk-panel-title">発病予測（簡易${state.isLive ? "・気象連動" : "・表示例"}）</h2>
       <p class="peach-risk-lead">${state.isLive ? "API の発病予測（感染危険ピーク日＋文献ベースの潜伏期／簡易 GDD）。数値は警戒目安です。" : "地点未設定時は発病予測のみ表示例です（感染危険も参考例）。潜伏期・積算温度などは病害別に独立管理予定。"}</p>
       <div class="peach-onset-grid">${cards}</div>
@@ -220,8 +212,8 @@ document.addEventListener("DOMContentLoaded", () => {
       )
       .join("");
 
-    return `<section class="peach-risk-panel" aria-labelledby="stage-guide-heading">
-      <h2 id="stage-guide-heading" class="peach-risk-panel-title">生育ステージと病害の関係（目安・参考例）</h2>
+    return `<section class="orchard-risk-section peach-risk-panel" aria-labelledby="stage-guide-heading">
+      <h2 id="stage-guide-heading" class="peach-risk-panel-title">生育ステージと病害の関係（目安・参考表示）</h2>
       <p class="peach-risk-lead">地域・品種・栽培方式で調整できる構造を想定した初期ガイドです。</p>
       <div class="peach-risk-table-wrap">
         <table class="peach-risk-table">
@@ -301,8 +293,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const toggleChk = (key, label) =>
       `<label class="peach-chart-toggle"><input type="checkbox" data-chart-toggle="${key}"${chartToggles[key] ? " checked" : ""}> ${displayText(label)}</label>`;
 
-    return `<section class="peach-risk-panel" aria-labelledby="weather-heading">
-      <h2 id="weather-heading" class="peach-risk-panel-title">気象データの推移（時間別・参考例）</h2>
+    return `<section class="orchard-risk-section peach-risk-panel" aria-labelledby="weather-heading">
+      <h2 id="weather-heading" class="peach-risk-panel-title">気象データの推移（時間別・参考表示）</h2>
       <p class="peach-risk-lead">表示項目を切り替えて感染危険との関係を確認できます（仮波形）。</p>
       <div class="peach-chart-toggles" id="peach-chart-toggles">
         ${toggleChk("temp", "気温")}
@@ -328,8 +320,8 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderTips(state) {
     const items = state.tips.map((t) => `<li>${displayText(t)}</li>`).join("");
-    return `<section class="peach-risk-panel" aria-labelledby="tips-heading">
-      <h2 id="tips-heading" class="peach-risk-panel-title">今日の管理ポイント${state.isLive ? "" : "（参考例）"}</h2>
+    return `<section class="orchard-risk-section peach-risk-panel" aria-labelledby="tips-heading">
+      <h2 id="tips-heading" class="peach-risk-panel-title">今日の管理ポイント${state.isLive ? "" : "（参考表示）"}</h2>
       <ul class="peach-tips-list">${items}</ul>
       <p class="peach-muted">設定: ${escapeHtml(state.settings.locationLabel)}／${escapeHtml(state.settings.variety)}／${escapeHtml(state.cultivationLabel)}</p>
     </section>`;
@@ -396,33 +388,26 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function paintState(state) {
     lastPaintedState = state;
-    const errBanner = state.fetchError
-      ? `<p class="peach-risk-error" role="alert">${displayText(state.fetchError)}（参考例表示にフォールバック）</p>`
-      : state.liveFetchInProgress
-        ? `<p class="peach-risk-error" role="status" style="color:#92400e;background:#fffbeb;border-color:#fcd34d">気象データを更新しています…（下記は直前の表示または参考例です）</p>`
-        : "";
+    const errBanner = Chrome.renderStatusBanners({
+      fetchError: state.fetchError ? displayText(state.fetchError) : "",
+      liveFetchInProgress: state.liveFetchInProgress,
+      fallbackNote: "（参考表示にフォールバック）",
+    });
     const priorYearNote =
       state.isLive && state.priorYearInfectionNote
-        ? `<p class="peach-prior-year-note" role="status">${displayText(state.priorYearInfectionNote)}</p>`
+        ? `<p class="orchard-risk-note peach-prior-year-note" role="status">${displayText(state.priorYearInfectionNote)}</p>`
         : "";
     root.innerHTML = `
-      <header class="peach-risk-header">
-        <div class="orchard-risk-header-bar">
-          <div class="orchard-risk-header-bar__intro">
-            <div class="orchard-risk-title-band">
-              <div class="orchard-risk-title-row">
-                <span class="orchard-risk-crop-mark orchard-risk-crop-mark--emoji" aria-hidden="true">🍑</span>
-                <h1>もも病害リスク予報</h1>
-              </div>
-            </div>
-            <p class="peach-risk-subtitle">気象データから、ももの病害発生リスクを予測</p>
-          </div>
-          <button type="button" class="settings-btn" id="peach-risk-settings-btn" aria-label="設定">⚙ 設定</button>
-        </div>
+      <header class="orchard-risk-header peach-risk-header">
+        ${Chrome.renderHeaderBar({
+          title: PAGE.title || "もも病害リスク予報",
+          cropId: "peach",
+          settingsBtnId: "peach-risk-settings-btn",
+        })}
         ${errBanner}
         ${priorYearNote}
-        <div class="peach-risk-meta">
-          <span class="peach-risk-demo-badge">${displayText(state.dataSourceLabel)}</span>
+        <div class="orchard-risk-meta peach-risk-meta">
+          <span class="orchard-risk-demo-badge">${displayText(state.dataSourceLabel)}</span>
           ${
             typeof OrchardRiskLocationUI !== "undefined"
               ? OrchardRiskLocationUI.metaLocationHtml()
@@ -440,11 +425,11 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
         ${renderGrowthStages(state)}
       </header>
-      ${renderCurrentTable(state)}
       ${renderHeatmap(state)}
       ${renderOnset(state)}
-      ${renderStageGuide(state)}
       ${renderWeatherChart(state)}
+      ${renderCurrentTable(state)}
+      ${renderStageGuide(state)}
       ${renderTips(state)}
     `;
 
