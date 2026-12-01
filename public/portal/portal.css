@@ -3018,7 +3018,7 @@ footer p {
     gap: 8px;
     margin-bottom: 12px;
     align-items: stretch;
-    height: min(70vh, 520px);
+    height: min(calc(70vh * 2 / 3), calc(520px * 2 / 3));
 }
 
 .portal-news-panel,
@@ -3228,7 +3228,7 @@ footer p {
 
     .portal-news-row.orchard-news-row .portal-news-panel,
     .portal-news-row.orchard-news-row .portal-sns-panel {
-        height: min(70vh, 420px);
+        height: min(calc(70vh * 2 / 3), calc(420px * 2 / 3));
     }
 }
 
