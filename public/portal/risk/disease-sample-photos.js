@@ -41,6 +41,16 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage:
         "https://commons.wikimedia.org/wiki/File:Bitter_rot_on_a_Honeycrisp_apple.jpg",
     },
+    "apple:valsa_canker": {
+      src: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Apple_canker_aka_Nectria_galligena_on_apple_tree_in_Ubberston%2C_Cumbria%2C_England_2.jpg",
+      alt: "りんご樹幹のかんじょく・腐敗",
+      caption:
+        "枝幹・主幹の腐敗斑・かんじょくの例（腐らん病類の症状参考。図は Nectria 系のかんじょく）。",
+      credit: "Rodhullandemu",
+      license: "CC BY-SA 4.0",
+      commonsPage:
+        "https://commons.wikimedia.org/wiki/File:Apple_canker_aka_Nectria_galligena_on_apple_tree_in_Ubberston,_Cumbria,_England_2.jpg",
+    },
     "apple:blotch": {
       src: "https://upload.wikimedia.org/wikipedia/commons/5/55/Apple_scab_2017_D.jpg",
       localSrc: "/portal/risk/images/diseases/apple-blotch.jpg",
@@ -86,6 +96,16 @@ const OrchardDiseaseSamplePhotos = (() => {
       credit: "Bill Kasman",
       license: "CC0",
       commonsPage: "https://commons.wikimedia.org/wiki/File:Diseased_apple.jpg",
+    },
+    "nashi:valsa_canker": {
+      src: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Apple_canker_aka_Nectria_galligena_on_apple_tree_in_Ubberston%2C_Cumbria%2C_England_2.jpg",
+      alt: "梨樹幹のかんじょく・腐敗",
+      caption:
+        "主幹・枝の腐敗・樹皮の陥没（腐らん病の症状参考）。剪定痕からの侵入に注意。",
+      credit: "Rodhullandemu",
+      license: "CC BY-SA 4.0",
+      commonsPage:
+        "https://commons.wikimedia.org/wiki/File:Apple_canker_aka_Nectria_galligena_on_apple_tree_in_Ubberston,_Cumbria,_England_2.jpg",
     },
     "nashi:anthracnose": {
       src: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bitter_rot_on_a_Honeycrisp_apple.jpg",

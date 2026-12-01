@@ -195,6 +195,29 @@ const OrchardRiskModel = (() => {
         note: "降雨飛散×季節（Botryosphaeria 系）。発病は6日感染ピークからの簡易目安",
       },
     },
+    "apple:valsa_canker": {
+      id: "apple:valsa_canker",
+      cropId: "apple",
+      name: "腐らん病（腐爛病）",
+      pathogen: "Valsa ceratosperma",
+      mainSeason: "晩秋〜早春（剪定期）",
+      infectionTempC: "5〜22℃",
+      wetHours: "降雨・高湿（傷口周辺）",
+      summary:
+        "枝幹や主幹の腐敗・かんじょく。剪定痕などから侵入し、春季に症状が目立つことがあります。",
+      watchPoint:
+        "剪定直後の雨の日は、切り口の保護と排水・通風を確認してください。11月〜6月は胞子飛散盛期です。",
+      infectionFactors: [
+        "剪定・暴風による傷口",
+        "降雨に伴う胞子飛散",
+        "低温〜涼冷時の湿潤",
+      ],
+      onsetModel: {
+        type: "seasonal",
+        implemented: true,
+        note: "Valsa 気象モデル（胞子飛散×季節）。発病は感染ピークからの簡易目安",
+      },
+    },
     "nashi:scab": {
       id: "nashi:scab",
       cropId: "nashi",
@@ -285,6 +308,25 @@ const OrchardRiskModel = (() => {
         note: "果実期暖湿（季節モデル）",
       },
     },
+    "nashi:valsa_canker": {
+      id: "nashi:valsa_canker",
+      cropId: "nashi",
+      name: "腐らん病（腐爛病）",
+      pathogen: "Valsa ceratosperma",
+      mainSeason: "晩秋〜早春（剪定・更新期）",
+      infectionTempC: "5〜22℃",
+      wetHours: "降雨・高湿（傷口周辺）",
+      summary:
+        "枝幹の腐敗・かんじょく。剪定痕から侵入し、樹勢低下の原因になります。",
+      watchPoint:
+        "剪定後の雨の日は切り口処理を。なしも11月〜6月は胞子飛散が盛期です。",
+      infectionFactors: ["剪定痕・折損", "降雨時の胞子飛散", "低温期の湿り"],
+      onsetModel: {
+        type: "seasonal",
+        implemented: true,
+        note: "Valsa 気象モデル。発病は感染ピークからの簡易目安",
+      },
+    },
   };
 
   const DISEASE_IDS_BY_CROP = {
@@ -294,6 +336,7 @@ const OrchardRiskModel = (() => {
       "apple:alternaria",
       "apple:anthracnose",
       "apple:blotch",
+      "apple:valsa_canker",
     ],
     nashi: [
       "nashi:scab",
@@ -301,6 +344,7 @@ const OrchardRiskModel = (() => {
       "nashi:blotch",
       "nashi:black_spot",
       "nashi:anthracnose",
+      "nashi:valsa_canker",
     ],
   };
 
@@ -311,6 +355,7 @@ const OrchardRiskModel = (() => {
       "apple:alternaria": ["low", "low", "low", "caution", "caution", "low"],
       "apple:anthracnose": ["low", "low", "low", "low", "caution", "caution"],
       "apple:blotch": ["low", "low", "low", "low", "low", "caution"],
+      "apple:valsa_canker": ["caution", "caution", "low", "low", "low", "low"],
     },
     nashi: {
       "nashi:scab": ["caution", "caution", "high", "high", "caution", "low"],
@@ -318,6 +363,7 @@ const OrchardRiskModel = (() => {
       "nashi:blotch": ["low", "low", "low", "low", "caution", "caution"],
       "nashi:black_spot": ["low", "caution", "caution", "high", "high", "high"],
       "nashi:anthracnose": ["low", "low", "low", "caution", "caution", "low"],
+      "nashi:valsa_canker": ["caution", "low", "caution", "low", "low", "low"],
     },
   };
 
@@ -329,12 +375,16 @@ const OrchardRiskModel = (() => {
     "apple:alternaria": "当面は乾燥寄りで、斑点落葉病のリスクは低めです。（デモ表示）",
     "apple:anthracnose": "5日先に果実期の湿潤が増す予想です。（デモ表示）",
     "apple:blotch": "収穫期前の滞湿に注意。（デモ表示）",
+    "apple:valsa_canker":
+      "剪定期前後の降雨と涼冷湿は、枝幹腐らん病の傷口感染に注意。（デモ表示）",
     "nashi:scab":
       "展葉期の濡れが続くと、日本なし黒星病（V. nashicola）の感染危険が上がります。りんご黒星病とは別判定です。（デモ表示）",
     "nashi:red_spot": "落葉由来の初侵染と春の湿りが重なる時期に注意。（デモ表示）",
     "nashi:blotch": "熟期の降雨が増えると輪紋病リスクが上がります。（デモ表示）",
     "nashi:black_spot": "高温多湿が続く日は黒斑病に注意。（デモ表示）",
     "nashi:anthracnose": "果実肥大期の降雨が鍵。（デモ表示）",
+    "nashi:valsa_canker":
+      "剪定・更新の傷口と冬雨が重なると腐らん病の感染目安が上がります。（デモ表示）",
   };
 
   const MOCK_ONSET = {
@@ -379,6 +429,14 @@ const OrchardRiskModel = (() => {
         confidence: "低",
         note: "デモ表示",
       },
+      {
+        diseaseId: "apple:valsa_canker",
+        estimatedInfectionDate: "2025-12-08",
+        gddSinceInfectionDayC: null,
+        predictedOnsetWindow: "2026-03 〜 04（症状目安）",
+        confidence: "中",
+        note: "デモ表示 — 枝幹症状は感染からタイムラグあり",
+      },
     ],
     nashi: [
       {
@@ -419,6 +477,14 @@ const OrchardRiskModel = (() => {
         gddSinceInfectionDayC: null,
         predictedOnsetWindow: "2026-09-22 前後",
         confidence: "低",
+        note: "デモ表示",
+      },
+      {
+        diseaseId: "nashi:valsa_canker",
+        estimatedInfectionDate: "2025-11-20",
+        gddSinceInfectionDayC: null,
+        predictedOnsetWindow: "2026-02 〜 03（症状目安）",
+        confidence: "中",
         note: "デモ表示",
       },
     ],

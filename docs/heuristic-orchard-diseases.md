@@ -30,6 +30,7 @@
 | 作物 | モジュール | 内容 |
 |------|------------|------|
 | りんご・なしの上記 | `diseases/apple-secondary.ts` / `nashi-secondary.ts` | 輪紋は `apple-ring-rot` 季節モデル、他は季節補正付き |
+| apple:valsa_canker / nashi:valsa_canker | `diseases/pome-valsa-canker.ts` | `valsa-canker.ts`（腐らん病・枝幹）。ヒューリスティック表外 |
 | ぶどう5病 | `diseases/grape-*.ts`（レジストリ `grape-models.ts`） | 設計: `docs/orchard-disease-models/`。べと病は専用ロジック |
 | もも5病 | `diseases/peach-*.ts`（レジストリ `peach-models.ts`） | 同上。ももいさか病は専用ロジック |
 

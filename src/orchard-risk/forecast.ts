@@ -69,6 +69,10 @@ import {
   calcNashiBlackSpot,
   calcNashiBlotch,
 } from "./diseases/nashi-secondary";
+import {
+  calcAppleValsaCanker,
+  calcNashiValsaCanker,
+} from "./diseases/pome-valsa-canker";
 import { calcGrapeDisease } from "./diseases/grape-models";
 import { calcPeachDisease } from "./diseases/peach-models";
 import { resolveAppleScabBiofix } from "./apple-scab-ascospore-gdd";
@@ -142,12 +146,16 @@ function calculateForDisease(
       return calcAppleAnthracnose(input);
     case "apple:blotch":
       return calcAppleBlotch(input);
+    case "apple:valsa_canker":
+      return calcAppleValsaCanker(input);
     case "nashi:blotch":
       return calcNashiBlotch(input);
     case "nashi:black_spot":
       return calcNashiBlackSpot(input);
     case "nashi:anthracnose":
       return calcNashiAnthracnose(input);
+    case "nashi:valsa_canker":
+      return calcNashiValsaCanker(input);
     case "grape:downy_mildew":
     case "grape:black_rot":
     case "grape:late_rot":
