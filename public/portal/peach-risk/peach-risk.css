@@ -184,8 +184,7 @@
 }
 
 .peach-risk-disease-row:hover,
-.peach-risk-disease-row.is-selected,
-.peach-heat-row.is-selected {
+.peach-heat-row:hover {
   background: #f0fdf4;
 }
 

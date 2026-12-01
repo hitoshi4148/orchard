@@ -191,8 +191,7 @@
 }
 
 .grape-risk-disease-row:hover,
-.grape-risk-disease-row.is-selected,
-.grape-heat-row.is-selected {
+.grape-heat-row:hover {
   background: #f0fdf4;
 }
 
