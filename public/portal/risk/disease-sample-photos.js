@@ -42,14 +42,14 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Bitter_rot_on_a_Honeycrisp_apple.jpg",
     },
     "apple:valsa_canker": {
-      src: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Apple_canker_aka_Nectria_galligena_on_apple_tree_in_Ubberston%2C_Cumbria%2C_England_2.jpg",
-      alt: "りんご樹幹のかんじょく・腐敗",
+      src: "https://upload.wikimedia.org/wikipedia/commons/2/28/Ruhland%2C_Grenzstr._3%2C_Apfelbaum%2C_Baumkrebs_am_Stamm%2C_Nachwinter%2C_01.jpg",
+      alt: "栽培りんご（Malus domestica）主幹のかんじょく",
       caption:
-        "枝幹・主幹の腐敗斑・かんじょくの例（腐らん病類の症状参考。図は Nectria 系のかんじょく）。",
-      credit: "Rodhullandemu",
+        "主幹の樹皮陥没・腐敗（腐らん病の枝幹症状の参考）。写真はドイツの栽培りんごの幹かんじょくで、Commons 上は Botryosphaeria stevensii と記載されています（*Valsa ceratosperma* ではありませんが、幹部かんじょくの見え方の参考です）。",
+      credit: "Wilhelm Zimmerling PAR",
       license: "CC BY-SA 4.0",
       commonsPage:
-        "https://commons.wikimedia.org/wiki/File:Apple_canker_aka_Nectria_galligena_on_apple_tree_in_Ubberston,_Cumbria,_England_2.jpg",
+        "https://commons.wikimedia.org/wiki/File:Ruhland,_Grenzstr._3,_Apfelbaum,_Baumkrebs_am_Stamm,_Nachwinter,_01.jpg",
     },
     "apple:blotch": {
       src: "https://upload.wikimedia.org/wikipedia/commons/5/55/Apple_scab_2017_D.jpg",
@@ -98,14 +98,14 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Diseased_apple.jpg",
     },
     "nashi:valsa_canker": {
-      src: "https://upload.wikimedia.org/wikipedia/commons/8/8c/Apple_canker_aka_Nectria_galligena_on_apple_tree_in_Ubberston%2C_Cumbria%2C_England_2.jpg",
-      alt: "梨樹幹のかんじょく・腐敗",
+      src: "https://upload.wikimedia.org/wikipedia/commons/2/28/Ruhland%2C_Grenzstr._3%2C_Apfelbaum%2C_Baumkrebs_am_Stamm%2C_Nachwinter%2C_01.jpg",
+      alt: "主幹のかんじょく（枝幹症状の参考）",
       caption:
-        "主幹・枝の腐敗・樹皮の陥没（腐らん病の症状参考）。剪定痕からの侵入に注意。",
-      credit: "Rodhullandemu",
+        "主幹・枝の樹皮陥没・腐敗（なし腐らん病の枝幹症状の参考）。梨の *Valsa ceratosperma* 罹病写真が Commons 上に乏しいため、栽培りんごの幹かんじょくの例を示します（病原は写真記載どおりりんごの Baumkrebs 菌で、剪定痕など傷口からの侵入に注意）。",
+      credit: "Wilhelm Zimmerling PAR",
       license: "CC BY-SA 4.0",
       commonsPage:
-        "https://commons.wikimedia.org/wiki/File:Apple_canker_aka_Nectria_galligena_on_apple_tree_in_Ubberston,_Cumbria,_England_2.jpg",
+        "https://commons.wikimedia.org/wiki/File:Ruhland,_Grenzstr._3,_Apfelbaum,_Baumkrebs_am_Stamm,_Nachwinter,_01.jpg",
     },
     "nashi:anthracnose": {
       src: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bitter_rot_on_a_Honeycrisp_apple.jpg",
