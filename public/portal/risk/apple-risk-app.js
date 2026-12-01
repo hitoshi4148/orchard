@@ -101,7 +101,13 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderPageTitleHeading(titleText) {
     const title = escapeHtml(titleText);
-    const emoji = POME_TITLE_EMOJI[pageCropId()];
+    const crop = pageCropId();
+    if (crop === "apple") {
+      return `<div class="orchard-risk-title-band orchard-risk-title-band--plain-h1">
+        <h1>${title}</h1>
+      </div>`;
+    }
+    const emoji = POME_TITLE_EMOJI[crop];
     if (!emoji) {
       return `<h1>${title}</h1>`;
     }
