@@ -5,8 +5,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.ORCHARD_POME_RISK_PAGE || {
       cropId: "apple",
       title: "りんご病害リスク予報",
-      subtitle:
-        "天気のデータから「感染しそうな日」と「発病しそうな時期」をお知らせします",
       sibling: { href: "/portal/risk/nashi/", label: "日本なしの病害リスク予報へ" },
       settingsVariety: "apple",
     };
@@ -244,9 +242,6 @@ document.addEventListener("DOMContentLoaded", () => {
       return `<p class="apple-risk-fetch-error" role="alert">気象データを取得できませんでした: ${escapeHtml(dashboard.fetchError)}（下記はデモ表示にフォールバック）</p>`;
     }
     let banner = "";
-    if (dashboard.dataSource === "live") {
-      banner = `<p class="apple-risk-fetch-ok">気象データ連携: ${displayText(dashboard.dataSourceLabel)}</p>`;
-    }
     if (dashboard.marssoninaDetailPending && dashboard.marssoninaDetailError) {
       banner += `<p class="apple-risk-fetch-warn" role="status">褐斑の一次感染・GDD 詳細は取得できませんでした（${escapeHtml(dashboard.marssoninaDetailError)}）。6日表とその他病害は気象連携の表示です。</p>`;
     }
@@ -593,10 +588,11 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="orchard-risk-header-bar">
           <div class="orchard-risk-header-bar__intro">
             <h1>${escapeHtml(PAGE.title || dashboard.cropLabel + "病害リスク予報")}</h1>
-            <p class="apple-risk-subtitle">${displayText(
-              PAGE.subtitle ||
-                "天気のデータから「感染しそうな日」と「発病しそうな時期」をお知らせします"
-            )}</p>
+            ${
+              PAGE.subtitle
+                ? `<p class="apple-risk-subtitle">${displayText(PAGE.subtitle)}</p>`
+                : ""
+            }
             ${renderSiblingNav()}
           </div>
           <button type="button" class="settings-btn" id="apple-risk-settings-btn" aria-label="設定">⚙ 設定</button>
@@ -612,13 +608,16 @@ document.addEventListener("DOMContentLoaded", () => {
           ${renderPhenologyMetaChip(dashboard)}
           <span><strong>栽培方式:</strong> ${escapeHtml(cultivationLabel)}</span>
           <span class="apple-risk-stage-emphasis"><strong>現在の生育ステージ:</strong> ${escapeHtml(stage)}</span>
-          <span><strong>更新:</strong> ${escapeHtml(dashboard.updatedAt)}（JST）</span>
+          <span><strong>更新:</strong> ${escapeHtml(dashboard.updatedAt)}（JST）${
+            dashboard.dataSourceLabel
+              ? ` · ${escapeHtml(dashboard.dataSourceLabel)}`
+              : ""
+          }</span>
           ${
             dashboard.dataSource === "live" && dashboard.varietyFactor != null && dashboard.varietyFactor !== 1
               ? `<span><strong>品種係数（基準）:</strong> ×${Number(dashboard.varietyFactor).toFixed(2)}</span>`
               : ""
           }
-          <span class="apple-risk-demo-badge">${displayText(dashboard.dataSourceLabel)}</span>
         </div>
         <div class="apple-risk-header-stages" aria-labelledby="stage-heading">
           <h2 id="stage-heading" class="apple-risk-header-stages-title">生育ステージ</h2>
