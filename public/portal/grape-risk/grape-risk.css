@@ -171,15 +171,15 @@
   font-size: 0.85rem;
 }
 
-.grape-risk-table th,
-.grape-risk-table td {
+.grape-risk-table:not(.orchard-risk-infection-table) th,
+.grape-risk-table:not(.orchard-risk-infection-table) td {
   border: 1px solid #e5e7eb;
   padding: 8px 10px;
   text-align: left;
   vertical-align: top;
 }
 
-.grape-risk-table th {
+.grape-risk-table:not(.orchard-risk-infection-table) thead th {
   background: #fff;
   color: #14532d;
   font-weight: 700;
@@ -197,8 +197,10 @@
 }
 
 .grape-disease-link {
-  color: #166534;
-  font-weight: 600;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .grape-risk-pill {
@@ -280,11 +282,6 @@
 }
 
 .grape-heat-disease-btn {
-  border: none;
-  background: none;
-  color: #166534;
-  font-weight: 600;
-  cursor: pointer;
   font-size: inherit;
   text-align: left;
   padding: 0;

@@ -123,13 +123,13 @@ document.addEventListener("DOMContentLoaded", () => {
         .map((d) => `<td>${renderRiskPill(d.level)}</td>`)
         .join("");
       rows += `<tr>
-        <td><button type="button" class="disease-link" data-disease-id="${disease.id}">${displayText(disease.name)}</button></td>
+        <td><button type="button" class="orchard-risk-disease-link disease-link" data-disease-id="${disease.id}">${displayText(disease.name)}</button></td>
         ${cells}
       </tr>`;
     }
     const headerCells = dayLabels.map((l) => `<th>${displayText(l)}</th>`).join("");
-    return `<div class="apple-risk-table-wrap">
-      <table class="apple-risk-table">
+    return `<div class="orchard-risk-table-wrap apple-risk-table-wrap">
+      <table class="orchard-risk-infection-table apple-risk-table">
         <thead><tr><th>病害名</th>${headerCells}</tr></thead>
         <tbody>${rows}</tbody>
       </table>

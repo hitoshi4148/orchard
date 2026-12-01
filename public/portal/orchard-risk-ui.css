@@ -468,3 +468,100 @@
 .orchard-risk-modal.hidden {
   display: none;
 }
+
+/* 感染リスク表（4作物共通 — りんご表を基準） */
+.orchard-risk-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.orchard-risk-infection-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+  min-width: 520px;
+}
+
+.orchard-risk-infection-table th,
+.orchard-risk-infection-table td {
+  border: 1px solid #e5e7eb;
+  padding: 8px 6px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.orchard-risk-infection-table thead th {
+  background: #fff;
+  color: #14532d;
+  font-weight: 700;
+  border-bottom: 2px solid var(--orchard-risk-green-border);
+}
+
+.orchard-risk-infection-table tbody th {
+  background: #fff;
+  color: inherit;
+  font-weight: inherit;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.orchard-risk-infection-table td:first-child,
+.orchard-risk-infection-table thead th:first-child {
+  text-align: left;
+  white-space: nowrap;
+}
+
+.orchard-risk-disease-link {
+  background: none;
+  border: none;
+  padding: 4px 2px;
+  font: inherit;
+  color: #166534;
+  font-weight: 800;
+  font-size: 1.05rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.orchard-risk-disease-link:hover {
+  color: #14532d;
+}
+
+.orchard-risk-infection-table .orchard-risk-pill {
+  display: inline-block;
+  min-width: 2.8em;
+  padding: 5px 10px;
+  border-radius: 6px;
+  font-weight: 800;
+  font-size: 0.9rem;
+  background: #fff;
+  border-width: 2px;
+  border-style: solid;
+}
+
+.orchard-risk-infection-table .orchard-risk-pill.risk-low {
+  border-color: #86efac;
+  color: #166534;
+}
+
+.orchard-risk-infection-table .orchard-risk-pill.risk-medium,
+.orchard-risk-infection-table .orchard-risk-pill.risk-caution {
+  border-color: #fde047;
+  color: #a16207;
+}
+
+.orchard-risk-infection-table .orchard-risk-pill.risk-high {
+  border-color: #fca5a5;
+  color: #b91c1c;
+}
+
+.orchard-risk-infection-row.is-selected {
+  background: #f0fdf4;
+}
+
+.apple-risk-table-wrap,
+.peach-risk-table-wrap,
+.grape-risk-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}

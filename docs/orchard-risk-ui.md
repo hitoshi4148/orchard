@@ -7,7 +7,7 @@
 | 役割 | パス |
 |------|------|
 | 共通描画・文言 | `public/portal/orchard-risk-chrome.js` |
-| 共通スタイル（ページ枠・セクション・ピル・モーダル） | `public/portal/orchard-risk-ui.css` |
+| 共通スタイル（ページ枠・セクション・ピル・モーダル・感染表） | `public/portal/orchard-risk-ui.css`（`.orchard-risk-infection-table`） |
 | タイトル絵文字・アクセント帯 | `public/portal/portal.css`（`.orchard-risk-page--*`） |
 | 作物固有ウィジェット | `apple-risk.css` / `peach-risk.css` / `grape-risk.css` |
 | 作物ロジック | `*-risk-model.js` + `*-risk-app.js` |

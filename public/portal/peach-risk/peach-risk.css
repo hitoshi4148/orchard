@@ -164,15 +164,15 @@
   font-size: 0.82rem;
 }
 
-.peach-risk-table th,
-.peach-risk-table td {
+.peach-risk-table:not(.orchard-risk-infection-table) th,
+.peach-risk-table:not(.orchard-risk-infection-table) td {
   border: 1px solid #e5e7eb;
   padding: 8px;
   text-align: left;
   vertical-align: top;
 }
 
-.peach-risk-table th {
+.peach-risk-table:not(.orchard-risk-infection-table) thead th {
   background: #fff;
   color: #14532d;
   font-weight: 700;
@@ -190,8 +190,10 @@
 }
 
 .peach-disease-link {
-  color: #166534;
-  font-weight: 600;
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  cursor: pointer;
 }
 
 .peach-risk-pill {
@@ -270,11 +272,6 @@
 }
 
 .peach-heat-disease-btn {
-  border: none;
-  background: none;
-  color: #166534;
-  font-weight: 600;
-  cursor: pointer;
   padding: 0;
 }
 

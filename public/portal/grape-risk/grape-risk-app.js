@@ -15,8 +15,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderCurrentTable(state) {
     const rows = state.currentRisks
       .map(
-        (d) => `<tr class="grape-risk-disease-row${d.id === state.selectedDiseaseId ? " is-selected" : ""}" data-disease-id="${d.id}" tabindex="0" role="button">
-        <th scope="row"><span class="grape-disease-link">${displayText(d.name)}</span></th>
+        (d) => `<tr class="grape-risk-disease-row orchard-risk-infection-row${d.id === state.selectedDiseaseId ? " is-selected" : ""}" data-disease-id="${d.id}" tabindex="0" role="button">
+        <td><span class="orchard-risk-disease-link grape-disease-link">${displayText(d.name)}</span></td>
         <td>${riskPill(d.level)}</td>
         <td>${displayText(d.reason)}</td>
         <td class="grape-muted">${displayText(d.watchConditions)}</td>
@@ -62,13 +62,13 @@ document.addEventListener("DOMContentLoaded", () => {
         const cells = row.days
           .map(
             (d) =>
-              `<td class="grape-heat-cell ${GrapeRiskModel.RISK[d.level].className}" title="${escapeHtml(row.name)} ${escapeHtml(d.label)}: ${GrapeRiskModel.RISK[d.level].label}"><span class="grape-heat-level-label">${displayText(GrapeRiskModel.RISK[d.level].label)}</span></td>`
+              `<td title="${escapeHtml(row.name)} ${escapeHtml(d.label)}: ${GrapeRiskModel.RISK[d.level].label}">${riskPill(d.level)}</td>`
           )
           .join("");
         const sel =
           row.diseaseId === state.selectedDiseaseId ? " is-selected" : "";
-        return `<tr class="grape-heat-row${sel}" data-disease-id="${row.diseaseId}">
-          <th scope="row"><button type="button" class="grape-heat-disease-btn" data-disease-id="${row.diseaseId}">${displayText(row.name)}</button></th>
+        return `<tr class="grape-heat-row orchard-risk-infection-row${sel}" data-disease-id="${row.diseaseId}">
+          <td><button type="button" class="orchard-risk-disease-link grape-heat-disease-btn" data-disease-id="${row.diseaseId}">${displayText(row.name)}</button></td>
           ${cells}
         </tr>`;
       })
@@ -86,9 +86,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <span><i class="dot risk-high"></i>高</span>
       </div>
       <p class="grape-risk-hint">各マスに「低・中・高」を表示しています。選択病害の判定理由は下記テキストでも確認できます。</p>
-      <div class="grape-risk-table-wrap">
-        <table class="grape-risk-table grape-heat-table">
-          <thead><tr><th>病害</th>${header}</tr></thead>
+      <div class="orchard-risk-table-wrap grape-risk-table-wrap">
+        <table class="orchard-risk-infection-table grape-risk-table grape-heat-table">
+          <thead><tr><th>病害名</th>${header}</tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>

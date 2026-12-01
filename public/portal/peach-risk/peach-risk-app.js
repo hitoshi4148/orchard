@@ -22,8 +22,8 @@ document.addEventListener("DOMContentLoaded", () => {
   function renderCurrentTable(state) {
     const rows = state.currentRisks
       .map(
-        (d) => `<tr class="peach-risk-disease-row${d.id === state.selectedDiseaseId ? " is-selected" : ""}" data-disease-id="${d.id}" tabindex="0" role="button">
-        <th scope="row"><span class="peach-disease-link">${displayText(d.name)}</span></th>
+        (d) => `<tr class="peach-risk-disease-row orchard-risk-infection-row${d.id === state.selectedDiseaseId ? " is-selected" : ""}" data-disease-id="${d.id}" tabindex="0" role="button">
+        <td><span class="orchard-risk-disease-link peach-disease-link">${displayText(d.name)}</span></td>
         <td>${riskPill(d.level)}</td>
         <td>${displayText(d.reason)}</td>
         <td class="peach-muted">${displayText(d.watchConditions)}</td>
@@ -71,12 +71,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const cells = row.days
           .map(
             (d) =>
-              `<td class="peach-heat-cell ${PeachRiskModel.RISK[d.level].className}" title="${escapeHtml(row.name)} ${escapeHtml(d.label)}: ${PeachRiskModel.RISK[d.level].label}"><span class="peach-heat-level-label">${displayText(PeachRiskModel.RISK[d.level].label)}</span></td>`
+              `<td title="${escapeHtml(row.name)} ${escapeHtml(d.label)}: ${PeachRiskModel.RISK[d.level].label}">${riskPill(d.level)}</td>`
           )
           .join("");
         const sel = row.diseaseId === state.selectedDiseaseId ? " is-selected" : "";
-        return `<tr class="peach-heat-row${sel}" data-disease-id="${row.diseaseId}">
-          <th scope="row"><button type="button" class="peach-heat-disease-btn" data-disease-id="${row.diseaseId}">${displayText(row.name)}</button></th>
+        return `<tr class="peach-heat-row orchard-risk-infection-row${sel}" data-disease-id="${row.diseaseId}">
+          <td><button type="button" class="orchard-risk-disease-link peach-heat-disease-btn" data-disease-id="${row.diseaseId}">${displayText(row.name)}</button></td>
           ${cells}
         </tr>`;
       })
@@ -97,9 +97,9 @@ document.addEventListener("DOMContentLoaded", () => {
         <span><i class="dot risk-medium"></i>中</span>
         <span><i class="dot risk-high"></i>高</span>
       </div>
-      <div class="peach-risk-table-wrap">
-        <table class="peach-risk-table peach-heat-table">
-          <thead><tr><th>病害</th>${header}</tr></thead>
+      <div class="orchard-risk-table-wrap peach-risk-table-wrap">
+        <table class="orchard-risk-infection-table peach-risk-table peach-heat-table">
+          <thead><tr><th>病害名</th>${header}</tr></thead>
           <tbody>${rows}</tbody>
         </table>
       </div>
