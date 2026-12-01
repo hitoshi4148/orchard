@@ -5,7 +5,6 @@ document.addEventListener("DOMContentLoaded", () => {
     window.ORCHARD_POME_RISK_PAGE || {
       cropId: "apple",
       title: "りんご病害リスク予報",
-      sibling: { href: "/portal/risk/nashi/", label: "日本なしの病害リスク予報へ" },
       settingsVariety: "apple",
     };
 
@@ -114,12 +113,6 @@ document.addEventListener("DOMContentLoaded", () => {
       <ul>${items.join("")}</ul>
       ${renderPhenologySettingsNudge("⚙ から緑期日・開花始期を入力すると、該当する予測が有効になります。")}
     </div>`;
-  }
-
-  function renderSiblingNav() {
-    const s = PAGE.sibling;
-    if (!s?.href || !s?.label) return "";
-    return `<p class="apple-risk-sibling-nav"><a href="${escapeHtml(s.href)}">${displayText(s.label)}</a></p>`;
   }
 
   function renderVarietyDisplay(dashboard) {
@@ -593,7 +586,6 @@ document.addEventListener("DOMContentLoaded", () => {
                 ? `<p class="apple-risk-subtitle">${displayText(PAGE.subtitle)}</p>`
                 : ""
             }
-            ${renderSiblingNav()}
           </div>
           <button type="button" class="settings-btn" id="apple-risk-settings-btn" aria-label="設定">⚙ 設定</button>
         </div>

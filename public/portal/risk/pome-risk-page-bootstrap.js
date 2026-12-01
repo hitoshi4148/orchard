@@ -8,7 +8,6 @@
       cropId: "apple",
       title: "りんご病害リスク予報",
       footerVersion: "りんご病害リスク UI v0.5.0",
-      sibling: { href: "/portal/risk/nashi/", label: "日本なしの病害リスク予報へ" },
       settingsVariety: "apple",
     });
 

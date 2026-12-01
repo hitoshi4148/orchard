@@ -9,13 +9,12 @@
   <link rel="icon" type="image/png" href="/portal/portal-title-logo.png">
   <link rel="stylesheet" href="../../portal.css?v=20251130riskui">
   <link rel="stylesheet" href="../../orchard-term-glossary.css?v=20251112ascospore">
-  <link rel="stylesheet" href="../apple-risk.css?v=20251201infrisk">
+  <link rel="stylesheet" href="../apple-risk.css?v=20251201footernav">
   <script>
     window.ORCHARD_POME_RISK_PAGE = {
       cropId: "nashi",
       title: "日本なし病害リスク予報",
       footerVersion: "日本なし病害リスク UI v0.5.0",
-      sibling: { href: "/portal/risk/", label: "りんごの病害リスク予報へ" },
       settingsVariety: "nashi",
     };
   </script>
@@ -27,6 +26,15 @@
     <div id="apple-risk-root" aria-live="polite"></div>
 
     <footer class="risk-footer" style="margin-top:24px;text-align:center;font-size:0.8rem;color:#6b7280">
+      <nav class="orchard-risk-footer-nav" aria-label="他の果樹の病害リスク予報">
+        <p class="orchard-risk-footer-nav-title">他の果樹の病害リスク予報</p>
+        <ul class="orchard-risk-footer-nav-list">
+          <li><a href="/portal/risk/">りんご</a></li>
+          <li><span aria-current="page">日本なし</span></li>
+          <li><a href="/portal/grape-risk/">ぶどう</a></li>
+          <li><a href="/portal/peach-risk/">もも</a></li>
+        </ul>
+      </nav>
       <p>気象データ: MET Norway（予報）+ NASA POWER（履歴・GDD） ｜ なし黒星（Duthie）・赤星ほか簡易モデル（根拠文参照）</p>
       <p class="footer-version">日本なし病害リスク UI v0.5.0</p>
     </footer>
@@ -61,6 +69,6 @@
   <script src="../../orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="../disease-sample-photos.js?v=20251111pomephotos"></script>
   <script src="../apple-risk-model.js?v=20251130split1"></script>
-  <script src="../apple-risk-app.js?v=20251201infrisk"></script>
+  <script src="../apple-risk-app.js?v=20251201footernav"></script>
 </body>
 </html>
