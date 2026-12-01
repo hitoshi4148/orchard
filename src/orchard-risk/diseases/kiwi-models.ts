@@ -17,9 +17,8 @@ function seasonal(diseaseId: string): KiwiCalc {
 
 const KIWI_CALCULATORS: Record<string, KiwiCalc> = {
   "kiwi:bacterial_canker": seasonal("kiwi:bacterial_canker"),
+  "kiwi:fruit_soft_rot": seasonal("kiwi:fruit_soft_rot"),
   "kiwi:gray_mold": seasonal("kiwi:gray_mold"),
-  "kiwi:sclerotinia": seasonal("kiwi:sclerotinia"),
-  "kiwi:leaf_blight": seasonal("kiwi:leaf_blight"),
   "kiwi:phytophthora": seasonal("kiwi:phytophthora"),
 };
 

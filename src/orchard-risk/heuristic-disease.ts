@@ -151,13 +151,22 @@ export const ORCHARD_HEURISTIC_BY_ID: Record<string, HeuristicDiseaseParams> = {
     reference: "炭疽類 — 多雨・暖湿期の果実・葉（簡易）。",
   },
   "kiwi:bacterial_canker": {
-    diseaseLabel: "キウイ細菌性潰瘍病",
+    diseaseLabel: "キウイかいよう病",
     tempMin: 16,
     tempMax: 26,
     wetHoursHigh: 6,
     wetHoursCaution: 3,
     reference:
-      "Pseudomonas syringae pv. actinidiae 系 — 春の降雨・霧で芽・新梢から侵入しやすい（要覧ベースの温湿×濡れ警戒）。",
+      "Pseudomonas syringae pv. actinidiae（Psa）— 春の降雨・霧で芽・新梢・傷口から侵入しやすい（要覧ベースの温湿×濡れ警戒）。",
+  },
+  "kiwi:fruit_soft_rot": {
+    diseaseLabel: "キウイ果実軟腐病",
+    tempMin: 18,
+    tempMax: 28,
+    wetHoursHigh: 6,
+    wetHoursCaution: 3,
+    reference:
+      "Botryosphaeria dothidea 等 — 落花後〜果実肥大期（とくに6–7月）の降雨飛散による果実感染の警戒用（簡易）。",
   },
   "kiwi:gray_mold": {
     diseaseLabel: "キウイ灰色かび病",
@@ -167,24 +176,6 @@ export const ORCHARD_HEURISTIC_BY_ID: Record<string, HeuristicDiseaseParams> = {
     wetHoursCaution: 4,
     reference:
       "Botrytis cinerea — 開花期〜幼果期の涼冷湿（15–22℃）の警戒用（簡易）。",
-  },
-  "kiwi:sclerotinia": {
-    diseaseLabel: "キウイ核菌病",
-    tempMin: 14,
-    tempMax: 20,
-    wetHoursHigh: 10,
-    wetHoursCaution: 5,
-    reference:
-      "Sclerotinia sclerotiorum — 開花〜幼果の長時間濡れ・涼冷期（花腐れ）の簡易スコア。",
-  },
-  "kiwi:leaf_blight": {
-    diseaseLabel: "キウイ葉枯病",
-    tempMin: 22,
-    tempMax: 30,
-    wetHoursHigh: 6,
-    wetHoursCaution: 3,
-    reference:
-      "Pseudomonas / 葉枯類 — 夏期の高温多湿と冠内湿度の代理指標（簡易）。",
   },
   "kiwi:phytophthora": {
     diseaseLabel: "キウイ疫病",

@@ -11,14 +11,13 @@ export function kiwiSeasonFactor(diseaseId: string, month: number): number {
       if (month >= 3 && month <= 9) return 1.0;
       return 0.5;
     case "kiwi:gray_mold":
-    case "kiwi:sclerotinia":
       if (month >= 4 && month <= 5) return 1.25;
       if (month >= 3 && month <= 6) return 1.05;
       return 0.45;
-    case "kiwi:leaf_blight":
-      if (month >= 6 && month <= 9) return 1.1;
-      if (month >= 5 && month <= 10) return 1.0;
-      return 0.55;
+    case "kiwi:fruit_soft_rot":
+      if (month >= 6 && month <= 7) return 1.25;
+      if (month >= 5 && month <= 9) return 1.05;
+      return 0.5;
     case "kiwi:phytophthora":
       if (month >= 6 && month <= 8) return 1.15;
       if (month >= 5 && month <= 9) return 1.0;

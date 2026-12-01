@@ -33,9 +33,8 @@ export const DISEASE_IDS_BY_CROP: Record<OrchardCropId, string[]> = {
   ],
   kiwi: [
     "kiwi:bacterial_canker",
+    "kiwi:fruit_soft_rot",
     "kiwi:gray_mold",
-    "kiwi:sclerotinia",
-    "kiwi:leaf_blight",
     "kiwi:phytophthora",
   ],
 };
@@ -64,9 +63,8 @@ export const MODEL_STATUS: Record<string, ModelStatus> = {
   "peach:leaf_curl": "seasonal",
   "peach:anthracnose": "seasonal",
   "kiwi:bacterial_canker": "seasonal",
+  "kiwi:fruit_soft_rot": "seasonal",
   "kiwi:gray_mold": "seasonal",
-  "kiwi:sclerotinia": "seasonal",
-  "kiwi:leaf_blight": "seasonal",
   "kiwi:phytophthora": "seasonal",
 };
 
@@ -93,9 +91,8 @@ export const DISEASE_DISPLAY_NAME: Record<string, string> = {
   "peach:scab": "黒星病",
   "peach:leaf_curl": "ももいさか病",
   "peach:anthracnose": "炭疽病",
-  "kiwi:bacterial_canker": "細菌性潰瘍病（ウドミ病）",
+  "kiwi:bacterial_canker": "かいよう病（細菌性潰瘍）",
+  "kiwi:fruit_soft_rot": "果実軟腐病",
   "kiwi:gray_mold": "灰色かび病",
-  "kiwi:sclerotinia": "核菌病（花腐れ）",
-  "kiwi:leaf_blight": "葉枯病",
   "kiwi:phytophthora": "疫病（根腐・潰瘍）",
 };

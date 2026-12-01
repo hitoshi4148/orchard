@@ -175,9 +175,8 @@ function calculateForDisease(
         growthStageId: appleScabCtx.growthStageId,
       });
     case "kiwi:bacterial_canker":
+    case "kiwi:fruit_soft_rot":
     case "kiwi:gray_mold":
-    case "kiwi:sclerotinia":
-    case "kiwi:leaf_blight":
     case "kiwi:phytophthora":
       return calcKiwiDisease(diseaseId, input, {
         growthStageId: appleScabCtx.growthStageId,

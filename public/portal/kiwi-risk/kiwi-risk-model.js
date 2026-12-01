@@ -40,12 +40,21 @@ const KiwiRiskModel = (() => {
   const DISEASES = {
     "kiwi:bacterial_canker": {
       id: "kiwi:bacterial_canker",
-      name: "細菌性潰瘍病（ウドミ病）",
-      pathogen: "Pseudomonas syringae pv. actinidiae など",
+      name: "かいよう病（細菌性潰瘍）",
+      pathogen: "Pseudomonas syringae pv. actinidiae（Psa）",
       watchConditions: "春の降雨・霧・新梢・傷口",
       stageRelation: "展葉〜開花前が侵入の中心",
       summary:
-        "新梢・枝幹の潰瘍と局所的な枯死。降雨期の侵入に注意（簡易警戒モデル・参考例）。",
+        "葉斑・新梢枯死・枝幹の樹液漏出。春の降雨期の侵入に注意（簡易警戒モデル・参考例）。",
+    },
+    "kiwi:fruit_soft_rot": {
+      id: "kiwi:fruit_soft_rot",
+      name: "果実軟腐病",
+      pathogen: "Botryosphaeria dothidea など",
+      watchConditions: "果実肥大期の降雨・冠内湿度",
+      stageRelation: "落花後〜収穫前（6–7月が重点）",
+      summary:
+        "果実の軟化腐敗（樹上・貯蔵）。梅雨〜夏季の降雨飛散に注意（参考例）。",
     },
     "kiwi:gray_mold": {
       id: "kiwi:gray_mold",
@@ -54,22 +63,6 @@ const KiwiRiskModel = (() => {
       watchConditions: "開花期〜幼果の涼冷湿",
       stageRelation: "開花〜幼果期",
       summary: "花房・幼果・傷口の灰色カビ。開花前後の長雨に注意（参考例）。",
-    },
-    "kiwi:sclerotinia": {
-      id: "kiwi:sclerotinia",
-      name: "核菌病（花腐れ）",
-      pathogen: "Sclerotinia sclerotiorum",
-      watchConditions: "開花〜幼果の長時間濡れ",
-      stageRelation: "開花期中心",
-      summary: "花・若い組織の水浸状腐敗。冷たい長雨に注意（参考例）。",
-    },
-    "kiwi:leaf_blight": {
-      id: "kiwi:leaf_blight",
-      name: "葉枯病",
-      pathogen: "Pseudomonas syringae pv. actinidiae など（葉斑系）",
-      watchConditions: "夏期の高温多湿・冠内湿度",
-      stageRelation: "展葉〜果実肥大期",
-      summary: "葉の褐斑・枯れ。湿潤が続く夏に注意（参考例）。",
     },
     "kiwi:phytophthora": {
       id: "kiwi:phytophthora",
@@ -83,9 +76,8 @@ const KiwiRiskModel = (() => {
 
   const DISEASE_ORDER = [
     "kiwi:bacterial_canker",
+    "kiwi:fruit_soft_rot",
     "kiwi:gray_mold",
-    "kiwi:sclerotinia",
-    "kiwi:leaf_blight",
     "kiwi:phytophthora",
   ];
 
@@ -95,23 +87,23 @@ const KiwiRiskModel = (() => {
   const STAGE_DISEASE_GUIDE = [
     {
       stage: "萌芽・展葉期",
-      diseases: ["細菌性潰瘍病", "葉枯病"],
+      diseases: ["かいよう病"],
       note: "春の降雨・新梢の侵入に注意（参考例）",
     },
     {
       stage: "開花期",
-      diseases: ["灰色かび病", "核菌病"],
+      diseases: ["かいよう病", "灰色かび病"],
       note: "花房の長雨・濡れ（参考例）",
     },
     {
       stage: "幼果〜肥大期",
-      diseases: ["灰色かび病", "葉枯病", "疫病"],
+      diseases: ["果実軟腐病", "灰色かび病", "疫病"],
       note: "湿潤と冠内湿度（参考例）",
     },
     {
       stage: "収穫期",
-      diseases: ["葉枯病", "疫病"],
-      note: "排水・過湿の管理イメージ（参考例）",
+      diseases: ["果実軟腐病", "疫病"],
+      note: "収穫前の降雨・排水（参考例）",
     },
   ];
 
@@ -119,11 +111,11 @@ const KiwiRiskModel = (() => {
     { month: 1, label: "1月", focus: "越冬・剪定" },
     { month: 2, label: "2月", focus: "剪定後の傷口" },
     { month: 3, label: "3月", focus: "萌芽" },
-    { month: 4, label: "4月", focus: "ウドミ病・展葉" },
-    { month: 5, label: "5月", focus: "開花・花腐病" },
-    { month: 6, label: "6月", focus: "幼果・かび病" },
-    { month: 7, label: "7月", focus: "葉枯・疫病" },
-    { month: 8, label: "8月", focus: "葉枯・過湿" },
+    { month: 4, label: "4月", focus: "かいよう病・展葉" },
+    { month: 5, label: "5月", focus: "開花・かいよう・かび" },
+    { month: 6, label: "6月", focus: "果実軟腐・かび病" },
+    { month: 7, label: "7月", focus: "果実軟腐・疫病" },
+    { month: 8, label: "8月", focus: "軟腐・過湿" },
     { month: 9, label: "9月", focus: "収穫前" },
     { month: 10, label: "10月", focus: "収穫" },
     { month: 11, label: "11月", focus: "落葉" },
@@ -150,20 +142,15 @@ const KiwiRiskModel = (() => {
       reason: "春の降雨予想（参考例）",
       stageNote: "新梢期に注意（仮）",
     },
+    "kiwi:fruit_soft_rot": {
+      level: "medium",
+      reason: "果実肥大期の降雨予想（参考例）",
+      stageNote: "6–7月に上昇しうる（仮）",
+    },
     "kiwi:gray_mold": {
       level: "medium",
       reason: "開花期の多湿（参考例）",
       stageNote: "開花期と現在ステージが一致（仮）",
-    },
-    "kiwi:sclerotinia": {
-      level: "medium",
-      reason: "涼冷湿の継続（参考例）",
-      stageNote: "開花期（仮）",
-    },
-    "kiwi:leaf_blight": {
-      level: "low",
-      reason: "夏季以外の表示例（仮）",
-      stageNote: "夏期に上昇しうる（仮）",
     },
     "kiwi:phytophthora": {
       level: "low",
@@ -174,9 +161,8 @@ const KiwiRiskModel = (() => {
 
   const MOCK_INFECTION_GRID = {
     "kiwi:bacterial_canker": ["high", "high", "medium", "medium", "low", "low"],
+    "kiwi:fruit_soft_rot": ["low", "low", "medium", "high", "high", "medium"],
     "kiwi:gray_mold": ["medium", "high", "medium", "low", "low", "medium"],
-    "kiwi:sclerotinia": ["medium", "high", "high", "medium", "low", "low"],
-    "kiwi:leaf_blight": ["low", "low", "medium", "medium", "high", "medium"],
     "kiwi:phytophthora": ["low", "low", "low", "medium", "medium", "high"],
   };
 
@@ -188,7 +174,16 @@ const KiwiRiskModel = (() => {
       humidityNote: "湿度 82〜92%",
       wetNote: "推定葉面濡れ 7 h/日",
       windNote: "弱風（仮）",
-      rationale: "【仮】春の降雨期のウドミ病警戒の参考表示。",
+      rationale: "【仮】春の降雨期のかいよう病警戒の参考表示。",
+    },
+    "kiwi:fruit_soft_rot": {
+      highDays: "3–4日先",
+      tempNote: "22〜26℃",
+      precipNote: "8 mm",
+      humidityNote: "85%",
+      wetNote: "濡れ 6 h",
+      windNote: "弱風",
+      rationale: "【仮】果実肥大期の果実軟腐病参考例。",
     },
     "kiwi:gray_mold": {
       highDays: "1日先",
@@ -198,24 +193,6 @@ const KiwiRiskModel = (() => {
       wetNote: "濡れ 8 h",
       windNote: "東 3 m/s",
       rationale: "【仮】開花期の灰色かび病参考例。",
-    },
-    "kiwi:sclerotinia": {
-      highDays: "本日",
-      tempNote: "14〜18℃",
-      precipNote: "6 mm",
-      humidityNote: "90%",
-      wetNote: "濡れ 12 h",
-      windNote: "静穏",
-      rationale: "【仮】花腐れ型核菌病の参考例。",
-    },
-    "kiwi:leaf_blight": {
-      highDays: "4日先",
-      tempNote: "26〜30℃",
-      precipNote: "4 mm",
-      humidityNote: "78%",
-      wetNote: "濡れ 5 h",
-      windNote: "弱風",
-      rationale: "【仮】夏期葉枯病の参考例。",
     },
     "kiwi:phytophthora": {
       highDays: "5日先",
@@ -238,27 +215,19 @@ const KiwiRiskModel = (() => {
       insufficient: false,
     },
     {
+      diseaseId: "kiwi:fruit_soft_rot",
+      infectionWindow: "2026-06-20（仮）",
+      onsetWindow: "貯蔵期発病想定（仮）",
+      confidence: "低",
+      basis: "【仮】潜伏感染後の軟化イメージ。",
+      insufficient: false,
+    },
+    {
       diseaseId: "kiwi:gray_mold",
       infectionWindow: "2026-05-12（仮）",
       onsetWindow: "2026-05-18 前後（仮）",
       confidence: "低",
       basis: "【仮】開花期感染の参考。",
-      insufficient: false,
-    },
-    {
-      diseaseId: "kiwi:sclerotinia",
-      infectionWindow: "2026-05-08（仮）",
-      onsetWindow: "2026-05-15 前後（仮）",
-      confidence: "中",
-      basis: "【仮】花腐れの潜伏期参考。",
-      insufficient: false,
-    },
-    {
-      diseaseId: "kiwi:leaf_blight",
-      infectionWindow: "2026-07-01（仮）",
-      onsetWindow: "2026-07-10 前後（仮）",
-      confidence: "低",
-      basis: "【仮】夏期葉枯の参考。",
       insufficient: false,
     },
     {
@@ -300,9 +269,9 @@ const KiwiRiskModel = (() => {
   })();
 
   const MOCK_TIPS = [
-    "【仮】春の降雨が続く場合は細菌性潰瘍病（ウドミ病）の侵入に注意してください。",
-    "【仮】開花期の長雨は灰色かび病・核菌病の警戒目安です。",
-    "【仮】梅雨〜夏の過湿は疫病・葉枯病の参考条件です（防除指示ではありません）。",
+    "【仮】春の降雨が続く場合はかいよう病の侵入に注意してください。",
+    "【仮】開花期の長雨は灰色かび病の警戒目安です。",
+    "【仮】梅雨〜夏の降雨は果実軟腐病・疫病の参考条件です（防除指示ではありません）。",
   ];
 
   function loadSettings() {
