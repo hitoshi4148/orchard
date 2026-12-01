@@ -220,14 +220,13 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Pseudomonas_syringae_pv._actinidiae_Takikawa_et_al._1989.jpg",
     },
     "kiwi:fruit_soft_rot": {
-      src: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bitter_rot_on_a_Honeycrisp_apple.jpg",
-      alt: "果実の陥没型腐敗斑",
+      src: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Monilia_sp._on_apple.jpg",
+      alt: "果実の腐敗・果実ミュー（参考）",
       caption:
-        "果実の円形・陥没型の軟化腐敗（梅雨〜夏季の樹上感染、貯蔵で軟化）。キウイ果実の罹病写真が Commons 上に乏しいため、同様の果実腐敗斑の参考としてりんごのビターロット例を示します（キウイ果実軟腐の主因は Botryosphaeria dothidea 等）。",
-      credit: "Jesusistmeinhimmelunderde",
-      license: "CC BY-SA 4.0",
-      commonsPage:
-        "https://commons.wikimedia.org/wiki/File:Bitter_rot_on_a_Honeycrisp_apple.jpg",
+        "果実の軟化腐敗・ミュー化（梅雨〜夏季の樹上感染、貯蔵で内部軟化）。キウイ果実の Botryosphaeria 軟腐写真が Commons 上に乏しいため、糸状菌による果実腐敗の見え方の参考としてりんごの Monilia（褐腐）例を示します（キウイでは主因は Botryosphaeria dothidea 等）。りんご炭疽の参考写真（ビターロット）とは別画像です。",
+      credit: "Mnolf",
+      license: "CC BY-SA 2.0 / GFDL",
+      commonsPage: "https://commons.wikimedia.org/wiki/File:Monilia_sp._on_apple.jpg",
     },
     "kiwi:gray_mold": {
       src: "https://upload.wikimedia.org/wikipedia/commons/b/b0/Botrytis_on_grapes.png",
