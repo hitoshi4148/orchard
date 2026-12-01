@@ -11,6 +11,10 @@ import {
   calcPeachDisease,
   listPeachDiseaseModelIds,
 } from "./diseases/peach-models";
+import {
+  calcKiwiDisease,
+  listKiwiDiseaseModelIds,
+} from "./diseases/kiwi-models";
 
 function wetHourlyFixture(date: string, temp: number, precip = 0.4) {
   return Array.from({ length: 24 }, (_, h) => ({
@@ -22,10 +26,11 @@ function wetHourlyFixture(date: string, temp: number, precip = 0.4) {
 }
 
 describe("crop disease docs and modules", () => {
-  it("has a design memo for every grape and peach disease", () => {
+  it("has a design memo for every grape, peach, and kiwi disease", () => {
     const ids = [
       ...DISEASE_IDS_BY_CROP.grape,
       ...DISEASE_IDS_BY_CROP.peach,
+      ...DISEASE_IDS_BY_CROP.kiwi,
     ];
     for (const id of ids) {
       const path = orchardDiseaseModelDocPath(id);
@@ -36,6 +41,9 @@ describe("crop disease docs and modules", () => {
     ].sort());
     assert.deepEqual(listPeachDiseaseModelIds(), [
       ...DISEASE_IDS_BY_CROP.peach,
+    ].sort());
+    assert.deepEqual(listKiwiDiseaseModelIds(), [
+      ...DISEASE_IDS_BY_CROP.kiwi,
     ].sort());
   });
 
@@ -53,5 +61,11 @@ describe("crop disease docs and modules", () => {
       targetDateTime: "2026-05-10T18:00:00+09:00",
     });
     assert.match(peach.rationale, /設計: docs\/orchard-disease-models\//);
+    const kiwi = calcKiwiDisease("kiwi:bacterial_canker", {
+      hourly: hours,
+      daily: [],
+      targetDateTime: "2026-04-20T18:00:00+09:00",
+    });
+    assert.match(kiwi.rationale, /設計: docs\/orchard-disease-models\//);
   });
 });

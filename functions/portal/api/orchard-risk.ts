@@ -18,6 +18,7 @@ function parseCrop(value: string | null): OrchardCropId {
   if (value === "nashi") return "nashi";
   if (value === "grape") return "grape";
   if (value === "peach") return "peach";
+  if (value === "kiwi") return "kiwi";
   return "apple";
 }
 
@@ -182,7 +183,9 @@ async function buildOrchardRiskForecast(request: Request): Promise<Response> {
             ? "シャインマスカット"
             : crop === "peach"
               ? "川中島白桃"
-              : "ふじ"),
+              : crop === "kiwi"
+                ? "ヘイワード"
+                : "ふじ"),
       growthStage,
       crop === "apple" ? bloomStart : null,
       {

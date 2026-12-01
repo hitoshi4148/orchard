@@ -2,7 +2,7 @@ import type { ScabInoculumLevel } from "./parse-ascospore-inoculum";
 import type { PriorYearStatus } from "./parse-prior-year-status";
 import type { GrapeCultivationId } from "./parse-grape-cultivation";
 
-export type OrchardCropId = "apple" | "nashi" | "grape" | "peach";
+export type OrchardCropId = "apple" | "nashi" | "grape" | "peach" | "kiwi";
 
 export type RiskLevel = "low" | "caution" | "high";
 

@@ -10,12 +10,12 @@
     kiwi: "🥝",
   };
 
-  /** フッター横断ナビ（キウイは URL 確定後に有効化） */
   const CROP_NAV = [
     { id: "apple", href: "/portal/risk/", label: "りんご" },
     { id: "nashi", href: "/portal/risk/nashi/", label: "日本なし" },
     { id: "grape", href: "/portal/grape-risk/", label: "ぶどう" },
     { id: "peach", href: "/portal/peach-risk/", label: "もも" },
+    { id: "kiwi", href: "/portal/kiwi-risk/", label: "キウイ" },
   ];
 
   const COPY = {

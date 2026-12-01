@@ -1,0 +1,627 @@
+/* キウイ病害リスク予報（UI のみ） */
+.kiwi-risk-page {
+  --kiwi-green: #15803d;
+  --kiwi-green-soft: #f0fdf4;
+  --kiwi-green-border: #86efac;
+  --kiwi-text: #1f2937;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 8px 24px 22px;
+  background: #fff;
+  border-radius: 15px;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+  color: var(--kiwi-text);
+}
+
+.kiwi-risk-back a {
+  color: #166534;
+  text-decoration: none;
+  font-size: 0.88rem;
+}
+
+.kiwi-risk-back a:hover {
+  text-decoration: underline;
+}
+
+.kiwi-prior-year-note {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  font-size: 0.88rem;
+  color: #374151;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #f97316;
+  border-radius: 8px;
+}
+
+.kiwi-risk-header {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 16px 18px;
+  margin-bottom: 16px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.kiwi-risk-header h1 {
+  margin: 0 0 6px;
+  font-size: clamp(1.25rem, 4vw, 1.55rem);
+  color: #14532d;
+  font-weight: 800;
+}
+
+.kiwi-risk-subtitle {
+  margin: 0 0 12px;
+  font-size: 0.92rem;
+  color: #374151;
+}
+
+.kiwi-risk-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  font-size: 0.84rem;
+  color: #4b5563;
+}
+
+.kiwi-risk-demo-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #fef3c7;
+  color: #92400e;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.kiwi-risk-onset-live-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #d1fae5;
+  color: #065f46;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.kiwi-risk-onset-gdd-badge {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #dbeafe;
+  color: #1e40af;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.kiwi-risk-panel {
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-radius: 12px;
+  padding: 14px 16px;
+  margin-bottom: 14px;
+}
+
+.kiwi-risk-panel--focus {
+  border-color: var(--kiwi-green-border);
+}
+
+.kiwi-risk-panel-title {
+  margin: 0 0 8px;
+  font-size: 1.02rem;
+  color: #14532d;
+  font-weight: 700;
+}
+
+.kiwi-subheading {
+  margin: 14px 0 8px;
+  font-size: 0.92rem;
+  color: #14532d;
+}
+
+.kiwi-risk-lead,
+.kiwi-risk-hint,
+.kiwi-muted {
+  font-size: 0.82rem;
+  color: #6b7280;
+  line-height: 1.45;
+}
+
+.kiwi-risk-lead.orchard-infection-lead {
+  font-size: 0.75rem;
+  color: #4b5563;
+}
+
+.kiwi-risk-settings-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 10px;
+}
+
+.kiwi-risk-settings label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.kiwi-risk-settings input,
+.kiwi-risk-settings select {
+  border: 1px solid var(--kiwi-green-border);
+  border-radius: 8px;
+  padding: 6px 8px;
+  font-size: 0.85rem;
+}
+
+.kiwi-risk-table-wrap {
+  overflow-x: auto;
+}
+
+.kiwi-risk-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+}
+
+.kiwi-risk-table:not(.orchard-risk-infection-table) th,
+.kiwi-risk-table:not(.orchard-risk-infection-table) td {
+  border: 1px solid #e5e7eb;
+  padding: 8px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.kiwi-risk-table:not(.orchard-risk-infection-table) thead th {
+  background: #fff;
+  color: #14532d;
+  font-weight: 700;
+  border-bottom: 2px solid var(--kiwi-green-border);
+}
+
+.kiwi-risk-disease-row {
+  cursor: pointer;
+}
+
+.kiwi-risk-disease-row:hover,
+.kiwi-heat-row:hover {
+  background: #f0fdf4;
+}
+
+.kiwi-disease-link {
+  color: #166534;
+  font-weight: 600;
+  font-size: inherit;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.kiwi-risk-pill {
+  display: inline-block;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
+.risk-low {
+  background: #fff;
+  border: 1px solid #86efac;
+  color: #166534;
+}
+
+.risk-medium {
+  background: #fff;
+  border: 1px solid #fde047;
+  color: #854d0e;
+}
+
+.risk-high {
+  background: #fff;
+  border: 1px solid #fca5a5;
+  color: #991b1b;
+}
+
+.kiwi-risk-detail {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  background: #fff;
+}
+
+.kiwi-risk-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 12px;
+  font-size: 0.85rem;
+}
+
+.kiwi-risk-dl dt {
+  color: #6b7280;
+}
+
+.kiwi-risk-dl dd {
+  margin: 0;
+}
+
+.kiwi-heat-legend {
+  display: flex;
+  gap: 14px;
+  font-size: 0.82rem;
+  margin-bottom: 8px;
+}
+
+.kiwi-heat-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  margin-right: 4px;
+}
+
+.kiwi-heat-level-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.kiwi-heat-table .kiwi-heat-cell {
+  text-align: center;
+  min-width: 42px;
+}
+
+.kiwi-heat-disease-btn {
+  padding: 0;
+}
+
+.kiwi-infection-focus h3 {
+  font-size: 0.95rem;
+  color: #14532d;
+}
+
+.kiwi-focus-list {
+  margin: 8px 0;
+  padding-left: 1.1rem;
+  font-size: 0.86rem;
+}
+
+.kiwi-wind-emphasis {
+  background: #fff7ed;
+  border-left: 3px solid #f97316;
+  padding: 4px 8px;
+  margin-left: -8px;
+  list-style: none;
+}
+
+.kiwi-rationale {
+  font-size: 0.85rem;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #fbbf24;
+  padding: 8px 10px;
+  margin: 0;
+  border-radius: 0 8px 8px 0;
+}
+
+.kiwi-onset-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.kiwi-onset-card {
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+  padding: 10px;
+  background: #fff;
+}
+
+.kiwi-onset-card--na {
+  background: #fff;
+  border-style: dashed;
+  border-left: 4px solid #d1d5db;
+}
+
+.kiwi-onset-insufficient {
+  font-weight: 700;
+  color: #6b7280;
+}
+
+.kiwi-timeline-bar {
+  display: flex;
+  gap: 2px;
+  overflow-x: auto;
+}
+
+.kiwi-timeline-seg {
+  flex: 1 0 14px;
+  height: 28px;
+  background: #e5e7eb;
+  border-radius: 2px;
+  font-size: 0.6rem;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.kiwi-timeline-seg.has-event {
+  background: #fde68a;
+}
+
+.kiwi-annual-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: 6px;
+}
+
+.kiwi-annual-cell {
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 6px;
+  font-size: 0.75rem;
+  text-align: center;
+  background: #f9fafb;
+}
+
+.kiwi-annual-cell strong {
+  display: block;
+  color: #14532d;
+}
+
+.kiwi-chart-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 14px;
+  margin-bottom: 8px;
+  font-size: 0.8rem;
+}
+
+.kiwi-chart-toggle input {
+  margin-right: 4px;
+}
+
+.kiwi-chart-wrap {
+  overflow-x: auto;
+}
+
+.kiwi-chart {
+  width: 100%;
+  min-width: 320px;
+  max-width: 640px;
+}
+
+.kiwi-chart-precip {
+  fill: #6366f1;
+}
+
+.kiwi-chart-wet {
+  fill: #0891b2;
+}
+
+.kiwi-chart-tick {
+  font-size: 9px;
+  fill: #6b7280;
+}
+
+.kiwi-tips-list {
+  margin: 0 0 10px;
+  padding-left: 1.2rem;
+  font-size: 0.88rem;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+}
+
+.kiwi-risk-btn {
+  border: 1px solid var(--kiwi-green-border);
+  background: #fff;
+  color: var(--kiwi-green);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.kiwi-risk-btn:hover {
+  background: var(--kiwi-green-soft);
+}
+
+.kiwi-risk-modal.hidden {
+  display: none;
+}
+
+.kiwi-risk-modal {
+  --kiwi-green: #15803d;
+  --kiwi-green-soft: #ecfdf5;
+  --kiwi-green-border: #86efac;
+  position: fixed;
+  inset: 0;
+  z-index: 9000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+
+.kiwi-risk-modal-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.kiwi-risk-modal-panel {
+  position: relative;
+  width: min(100%, 420px);
+  background: #fff;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.15);
+}
+
+.kiwi-risk-modal-panel label {
+  display: block;
+  margin: 8px 0 4px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.kiwi-risk-modal-panel input:not([type="radio"]):not([type="checkbox"]),
+.kiwi-risk-modal-panel select {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  font-size: 0.9rem;
+  box-sizing: border-box;
+}
+
+.kiwi-risk-cultivation-radios {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kiwi-risk-cultivation-radios .kiwi-risk-cultivation-option {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  padding: 6px 8px;
+  font-weight: 400;
+  font-size: 0.9rem;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.kiwi-risk-cultivation-radios .kiwi-risk-cultivation-option input[type="radio"] {
+  width: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  flex-shrink: 0;
+}
+
+.kiwi-risk-modal-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 14px;
+  justify-content: flex-end;
+}
+
+.kiwi-risk-modal-panel .kiwi-risk-btn--locate {
+  display: block;
+  width: 100%;
+  margin-top: 8px;
+  background: var(--kiwi-green-soft);
+  border-color: var(--kiwi-green);
+  color: #14532d;
+  font-weight: 600;
+  text-align: center;
+}
+
+.kiwi-risk-modal-panel .kiwi-risk-btn--locate:hover {
+  background: #d1fae5;
+  border-color: #166534;
+}
+
+.kiwi-risk-modal-panel .kiwi-risk-btn--locate:focus-visible {
+  outline: 2px solid var(--kiwi-green);
+  outline-offset: 2px;
+}
+
+.kiwi-risk-modal-actions .kiwi-risk-btn--save {
+  background: #15803d;
+  color: #fff;
+  border-color: #15803d;
+}
+
+.kiwi-risk-modal-actions .kiwi-risk-btn--save:hover {
+  background: #166534;
+  border-color: #166534;
+}
+
+.orchard-disease-sample-photo {
+  margin: 0 0 14px;
+  text-align: center;
+}
+
+.orchard-disease-sample-photo img {
+  width: 100%;
+  max-width: 420px;
+  height: auto;
+  border-radius: 10px;
+  border: 1px solid #e5e7eb;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.orchard-disease-sample-caption {
+  display: block;
+  margin-top: 8px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #374151;
+}
+
+.orchard-disease-sample-credit {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: #6b7280;
+}
+
+.orchard-disease-sample-credit a {
+  color: #166534;
+}
+
+.kiwi-risk-header-stages {
+  margin-top: 14px;
+  padding-top: 14px;
+  border-top: 1px solid var(--kiwi-green-border);
+}
+
+.kiwi-risk-header-stages-title {
+  margin: 0 0 6px;
+  font-size: 1rem;
+  color: #14532d;
+  font-weight: 700;
+}
+
+.kiwi-risk-stages-lead {
+  margin: 0 0 10px;
+  font-size: 0.82rem;
+}
+
+.kiwi-risk-stages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button.kiwi-risk-stage {
+  flex: 1 1 88px;
+  min-width: 72px;
+  padding: 8px 6px;
+  border-radius: 8px;
+  border: 1px solid #e5e7eb;
+  font-size: 0.76rem;
+  text-align: center;
+  background: #f9fafb;
+  color: #6b7280;
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.kiwi-risk-stage.is-current {
+  background: var(--kiwi-green-soft);
+  border-color: var(--kiwi-green);
+  color: #14532d;
+  font-weight: 700;
+  box-shadow: 0 0 0 2px rgba(21, 128, 61, 0.15);
+}

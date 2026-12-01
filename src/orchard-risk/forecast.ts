@@ -75,6 +75,7 @@ import {
 } from "./diseases/pome-valsa-canker";
 import { calcGrapeDisease } from "./diseases/grape-models";
 import { calcPeachDisease } from "./diseases/peach-models";
+import { calcKiwiDisease } from "./diseases/kiwi-models";
 import { resolveAppleScabBiofix } from "./apple-scab-ascospore-gdd";
 import {
   ascosporePoolAtDate,
@@ -173,6 +174,14 @@ function calculateForDisease(
       return calcPeachDisease(diseaseId, input, {
         growthStageId: appleScabCtx.growthStageId,
       });
+    case "kiwi:bacterial_canker":
+    case "kiwi:gray_mold":
+    case "kiwi:sclerotinia":
+    case "kiwi:leaf_blight":
+    case "kiwi:phytophthora":
+      return calcKiwiDisease(diseaseId, input, {
+        growthStageId: appleScabCtx.growthStageId,
+      });
     default:
       return {
         percent: null,
@@ -246,7 +255,7 @@ function buildOnsetRows(
     const levels = infectionByDiseaseId[id];
     const status = MODEL_STATUS[id] ?? "demo";
     if (
-      (cropId === "grape" || cropId === "peach") &&
+      (cropId === "grape" || cropId === "peach" || cropId === "kiwi") &&
       (status === "seasonal" || status === "heuristic") &&
       levels?.length
     ) {
@@ -605,6 +614,7 @@ export async function fetchOrchardRiskForecast(
     nashi: "なし",
     grape: "ぶどう",
     peach: "もも",
+    kiwi: "キウイ",
   };
   const cropLabel = cropLabels[cropId];
   const demoNote =

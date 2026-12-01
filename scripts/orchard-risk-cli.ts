@@ -16,12 +16,19 @@ import { DISEASE_DISPLAY_NAME } from "../src/orchard-risk/catalog";
 import type { OrchardCropId } from "../src/orchard-risk/types";
 
 function parseCropArg(value: string | undefined): OrchardCropId {
-  if (value === "nashi" || value === "grape" || value === "peach") return value;
+  if (
+    value === "nashi" ||
+    value === "grape" ||
+    value === "peach" ||
+    value === "kiwi"
+  ) {
+    return value;
+  }
   return "apple";
 }
 
 function usage(): never {
-  console.error(`Usage: orchard-risk-cli --lat <num> --lon <num> [--crop apple|nashi|grape|peach] [--variety 名]
+  console.error(`Usage: orchard-risk-cli --lat <num> --lon <num> [--crop apple|nashi|grape|peach|kiwi] [--variety 名]
        [--growth_stage youngfruit] [--bloom YYYY-MM-DD] [--green-tip YYYY-MM-DD]
        [--gymnosporangium-host 0|1] [--scab-inoculum low|normal|high]
        [--no-marssonina-onset] [--out path.json] [--quiet]`);
@@ -51,7 +58,9 @@ async function main() {
         ? "シャインマスカット"
         : crop === "peach"
           ? "川中島白桃"
-          : "ふじ";
+          : crop === "kiwi"
+            ? "ヘイワード"
+            : "ふじ";
   const variety = arg("variety")?.trim() || defaultVariety;
   const growthStage = arg("growth_stage")?.trim() || "youngfruit";
   const bloom = arg("bloom")?.trim() || null;

@@ -7,10 +7,11 @@ import {
 } from "./onset-catalog";
 
 describe("onset catalog phase 3", () => {
-  it("covers all grape and peach diseases", () => {
+  it("covers all grape, peach, and kiwi diseases", () => {
     const ids = [
       ...DISEASE_IDS_BY_CROP.grape,
       ...DISEASE_IDS_BY_CROP.peach,
+      ...DISEASE_IDS_BY_CROP.kiwi,
     ];
     for (const id of ids) {
       assert.ok(

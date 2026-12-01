@@ -100,6 +100,45 @@ export const CROP_ONSET_CATALOG: Record<string, CropOnsetCatalogEntry> = {
     latencyDaysMax: 14,
     reference: "もも炭疽 — 暖湿期感染後 約7–14日（目安）。",
   },
+  "kiwi:bacterial_canker": {
+    diseaseId: "kiwi:bacterial_canker",
+    method: "latency_days",
+    latencyDaysMin: 10,
+    latencyDaysMax: 21,
+    reference:
+      "Psa（細菌性潰瘍）— 春の感染後 約1–3週で潰瘍症状（気象代理・文献レンジの目安）。",
+  },
+  "kiwi:gray_mold": {
+    diseaseId: "kiwi:gray_mold",
+    method: "latency_or_gdd",
+    latencyDaysMin: 5,
+    latencyDaysMax: 10,
+    gddBaseC: 0,
+    gddThresholdDayC: 40,
+    reference: "Botrytis — 開花〜幼果の涼冷湿感染後 約5–10日（簡易）。",
+  },
+  "kiwi:sclerotinia": {
+    diseaseId: "kiwi:sclerotinia",
+    method: "latency_days",
+    latencyDaysMin: 7,
+    latencyDaysMax: 14,
+    reference: "Sclerotinia — 花腐レ型。長時間濡れ後 約1–2週（目安）。",
+  },
+  "kiwi:leaf_blight": {
+    diseaseId: "kiwi:leaf_blight",
+    method: "latency_days",
+    latencyDaysMin: 7,
+    latencyDaysMax: 12,
+    reference: "葉枯類 — 夏期感染後 約7–12日で斑・枯れの目安。",
+  },
+  "kiwi:phytophthora": {
+    diseaseId: "kiwi:phytophthora",
+    method: "latency_days",
+    latencyDaysMin: 14,
+    latencyDaysMax: 28,
+    reference:
+      "Phytophthora — 根域湿害後の根腐・幹腐は潜伏期が長い（約2–4週の保守的目安）。",
+  },
 };
 
 export function getCropOnsetCatalogEntry(

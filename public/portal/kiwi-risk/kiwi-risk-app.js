@@ -1,0 +1,561 @@
+document.addEventListener("DOMContentLoaded", () => {
+  const Chrome = window.OrchardRiskChrome;
+  const PAGE = Chrome.pageConfig();
+  const escapeHtml = Chrome.escapeHtml;
+  const displayText = Chrome.displayText;
+  const demoSuffix = Chrome.sectionTitleSuffix;
+
+  const root = document.getElementById("kiwi-risk-root");
+  let selectedDiseaseId = KiwiRiskModel.DISEASE_ORDER[0];
+  const chartToggles = {
+    temp: true,
+    humidity: true,
+    precip: true,
+    wet: true,
+    wind: true,
+  };
+
+  function riskPill(level) {
+    return Chrome.riskPill(level, KiwiRiskModel.RISK);
+  }
+
+  function renderCurrentTable(state) {
+    const rows = state.currentRisks
+      .map(
+        (d) => `<tr class="kiwi-risk-disease-row orchard-risk-infection-row${d.id === state.selectedDiseaseId ? " is-selected" : ""}" data-disease-id="${d.id}" tabindex="0" role="button">
+        <td><span class="kiwi-disease-link">${displayText(d.name)}</span></td>
+        <td>${riskPill(d.level)}</td>
+        <td>${displayText(d.reason)}</td>
+        <td class="kiwi-muted">${displayText(d.watchConditions)}</td>
+        <td class="kiwi-muted">${displayText(d.stageNote)}</td>
+      </tr>`
+      )
+      .join("");
+
+    return `<section class="orchard-risk-section kiwi-risk-panel kiwi-risk-panel--focus" aria-labelledby="current-heading">
+      <h2 id="current-heading" class="kiwi-risk-panel-title">病害別リスク一覧${state.isLive ? "" : "（参考表示）"}</h2>
+      <p class="kiwi-risk-lead">病害名を選択すると詳細・5日感染予報の気象根拠を確認できます。</p>
+      <div class="kiwi-risk-table-wrap">
+        <table class="kiwi-risk-table">
+          <thead><tr><th>病害</th><th>判定</th><th>判定理由</th><th>気象条件</th><th>生育ステージとの関係</th></tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div id="kiwi-disease-detail"></div>
+    </section>`;
+  }
+
+  function renderDiseaseDetail(state) {
+    const d = state.selectedDisease;
+    const samplePhoto =
+      typeof OrchardDiseaseSamplePhotos !== "undefined"
+        ? OrchardDiseaseSamplePhotos.renderHtml(d.id)
+        : "";
+    return `<article class="kiwi-risk-detail">
+      <h3>${displayText(d.name)}${state.isLive ? "" : ` ${Chrome.demoBadge()}`}</h3>
+      <p>${displayText(d.summary)}</p>
+      ${samplePhoto}
+      <dl class="kiwi-risk-dl">
+        <dt>病原</dt><dd>${displayText(d.pathogen)}</dd>
+        <dt>感染に関係する気象</dt><dd>${displayText(d.watchConditions)}</dd>
+        <dt>注意すべき生育ステージ</dt><dd>${displayText(d.stageRelation)}</dd>
+      </dl>
+    </article>`;
+  }
+
+  function renderHeatmap(state) {
+    const days = KiwiRiskModel.getDayLabels();
+    const header = days.map((l) => `<th>${displayText(l)}</th>`).join("");
+    const rows = state.infectionMatrix
+      .map((row) => {
+        const cells = row.days
+          .map(
+            (d) =>
+              `<td title="${escapeHtml(row.name)} ${escapeHtml(d.label)}: ${KiwiRiskModel.RISK[d.level].label}">${riskPill(d.level)}</td>`
+          )
+          .join("");
+        const sel = row.diseaseId === state.selectedDiseaseId ? " is-selected" : "";
+        return `<tr class="kiwi-heat-row orchard-risk-infection-row${sel}" data-disease-id="${row.diseaseId}">
+          <td><button type="button" class="orchard-risk-disease-link kiwi-heat-disease-btn" data-disease-id="${row.diseaseId}">${displayText(row.name)}</button></td>
+          ${cells}
+        </tr>`;
+      })
+      .join("");
+
+    const det = state.selectedDetail;
+    const selName = state.selectedDisease.name;
+    const windBlock =
+      state.selectedDiseaseId === "kiwi:bacterial_shot_hole"
+        ? `<li class="kiwi-wind-emphasis"><strong>風速・風向:</strong> ${displayText(det.windNote || "—")}</li>`
+        : `<li><strong>風速・風向:</strong> ${displayText(det.windNote || "—")}</li>`;
+
+    return `<section class="orchard-risk-section kiwi-risk-panel kiwi-risk-panel--focus" aria-labelledby="infection-heading">
+      <h2 id="infection-heading" class="kiwi-risk-panel-title">感染リスク予報（今後5日${state.isLive ? "" : "・参考表示"}）</h2>
+      <p class="kiwi-risk-lead orchard-infection-lead">これから5日間、感染のリスクが高いかどうかを色で示します。表の病害名を押すと、下に判定の目安が出ます。</p>
+      <div class="kiwi-heat-legend" aria-hidden="true">
+        <span><i class="dot risk-low"></i>低</span>
+        <span><i class="dot risk-medium"></i>中</span>
+        <span><i class="dot risk-high"></i>高</span>
+      </div>
+      <div class="orchard-risk-table-wrap kiwi-risk-table-wrap">
+        <table class="orchard-risk-infection-table kiwi-risk-table kiwi-heat-table">
+          <thead><tr><th>病害名</th>${header}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+      <div class="kiwi-infection-focus">
+        <h3>選択中: ${displayText(selName)}</h3>
+        <p><strong>感染リスクが高まる日（仮）:</strong> ${displayText(det.highDays || "—")}</p>
+        <ul class="kiwi-focus-list">
+          <li><strong>気温:</strong> ${displayText(det.tempNote || "—")}</li>
+          <li><strong>降水量:</strong> ${displayText(det.precipNote || "—")}</li>
+          <li><strong>相対湿度:</strong> ${displayText(det.humidityNote || "—")}</li>
+          <li><strong>${displayText("推定葉面濡れ")}:</strong> ${displayText(det.wetNote || "—")}</li>
+          ${windBlock}
+        </ul>
+        <p class="kiwi-rationale">${displayText(det.rationale || "")}</p>
+      </div>
+    </section>`;
+  }
+
+  function onsetCardBadge(state, item) {
+    if (!state.isLive) {
+      return ` ${Chrome.demoBadge()}`;
+    }
+    if (item.insufficient) {
+      return item.isDemo
+        ? ' <span class="kiwi-risk-demo-badge">モデル未接続</span>'
+        : "";
+    }
+    if (item.liveData && !item.isDemo && item.modelStatus === "gdd") {
+      return ' <span class="kiwi-risk-onset-gdd-badge">GDD目安</span>';
+    }
+    if (item.liveData && !item.isDemo) {
+      return ' <span class="kiwi-risk-onset-live-badge">潜伏期目安</span>';
+    }
+    if (item.isDemo) {
+      return ' <span class="kiwi-risk-demo-badge">モデル未接続</span>';
+    }
+    return "";
+  }
+
+  function renderOnset(state) {
+    const infectionDt =
+      state.isLive && !state.onset?.every((o) => o.insufficient)
+        ? "感染危険ピーク（目安）"
+        : "感染が想定された時期";
+    const cards = state.onset
+      .map((item) => {
+        if (item.insufficient) {
+          return `<article class="kiwi-onset-card kiwi-onset-card--na">
+            <h3>${displayText(item.diseaseName)}${onsetCardBadge(state, item)}</h3>
+            <p class="kiwi-onset-insufficient">予測データ不足</p>
+            <p class="kiwi-muted">${displayText(item.basis)}</p>
+          </article>`;
+        }
+        const confLevel =
+          item.confidence === "高" ? "high" : item.confidence === "中" ? "medium" : "low";
+        const infectionLabel =
+          state.isLive && item.liveData ? "感染危険ピーク（目安）" : infectionDt;
+        return `<article class="kiwi-onset-card">
+          <h3>${displayText(item.diseaseName)}${onsetCardBadge(state, item)}</h3>
+          <dl class="kiwi-risk-dl kiwi-onset-dl">
+            <dt>${displayText(infectionLabel)}</dt><dd>${displayText(item.infectionWindow)}</dd>
+            <dt>発病予測時期</dt><dd>${displayText(item.onsetWindow)}</dd>
+            <dt>確度</dt><dd>${riskPill(confLevel)} <span class="kiwi-muted">（感染危険度とは別）</span></dd>
+            ${
+              item.gddSinceInfectionDayC != null
+                ? `<dt>簡易積算（感染日以降）</dt><dd>${displayText(String(item.gddSinceInfectionDayC))} 日℃</dd>`
+                : ""
+            }
+          </dl>
+          <p class="kiwi-rationale">${displayText(item.basis)}</p>
+        </article>`;
+      })
+      .join("");
+
+    const highlights = [2, 3, 7, 8, 12, 15, 16, 19];
+    const segs = Array.from({ length: state.onsetTimelineDays }, (_, i) => {
+      const day = i + 1;
+      const on = highlights.includes(day);
+      return `<span class="kiwi-timeline-seg${on ? " has-event" : ""}">${day % 5 === 0 ? day : ""}</span>`;
+    }).join("");
+
+    return `<section class="orchard-risk-section kiwi-risk-panel kiwi-risk-panel--focus" aria-labelledby="onset-heading">
+      <h2 id="onset-heading" class="kiwi-risk-panel-title">発病予測（簡易${state.isLive ? "・気象連動" : "・表示例"}）</h2>
+      <p class="kiwi-risk-lead">${state.isLive ? "API の発病予測（感染危険ピーク日＋文献ベースの潜伏期／簡易 GDD）。数値は警戒目安です。" : "地点未設定時は発病予測のみ表示例です（感染危険も参考例）。潜伏期・積算温度などは病害別に独立管理予定。"}</p>
+      <div class="kiwi-onset-grid">${cards}</div>
+      ${state.isLive ? "" : `<div class="kiwi-timeline" aria-label="20日間タイムライン（表示例）">
+        <div class="kiwi-timeline-bar">${segs}</div>
+        <p class="kiwi-muted">黄: 発病ウィンドウの重なりイメージ（表示例）</p>
+      </div>`}
+    </section>`;
+  }
+
+  function renderStageGuide(state) {
+    const guideRows = state.stageDiseaseGuide
+      .map(
+        (g) => `<tr>
+        <th scope="row">${displayText(g.stage)}</th>
+        <td>${displayText(g.diseases.join("、"))}</td>
+        <td class="kiwi-muted">${displayText(g.note)}</td>
+      </tr>`
+      )
+      .join("");
+
+    const calCells = state.annualCalendar
+      .map(
+        (m) => `<div class="kiwi-annual-cell">
+        <strong>${displayText(m.label)}</strong>
+        <span>${displayText(m.focus)}</span>
+      </div>`
+      )
+      .join("");
+
+    return `<section class="orchard-risk-section kiwi-risk-panel" aria-labelledby="stage-guide-heading">
+      <h2 id="stage-guide-heading" class="kiwi-risk-panel-title">生育ステージと病害の関係（目安・参考表示）</h2>
+      <p class="kiwi-risk-lead">地域・品種・栽培方式で調整できる構造を想定した初期ガイドです。</p>
+      <div class="kiwi-risk-table-wrap">
+        <table class="kiwi-risk-table">
+          <thead><tr><th>時期</th><th>注意病害</th><th>備考</th></tr></thead>
+          <tbody>${guideRows}</tbody>
+        </table>
+      </div>
+      <h3 class="kiwi-subheading">年間カレンダー（簡易）</h3>
+      <div class="kiwi-annual-grid">${calCells}</div>
+    </section>`;
+  }
+
+  function renderWeatherChart(state) {
+    const data = state.hourly;
+    const w = 640;
+    const h = 220;
+    const pad = { l: 40, r: 12, t: 16, b: 28 };
+    const innerW = w - pad.l - pad.r;
+    const innerH = h - pad.t - pad.b;
+
+    const temps = data.map((d) => d.temp);
+    const maxT = Math.max(...temps, 1);
+    const minT = Math.min(...temps, 0);
+    const maxWind = Math.max(...data.map((d) => d.windSpeed), 1);
+
+    function x(i) {
+      return pad.l + (i / (data.length - 1)) * innerW;
+    }
+    function yTemp(v) {
+      return pad.t + innerH - ((v - minT) / (maxT - minT || 1)) * innerH * 0.85;
+    }
+    function yHum(v) {
+      return pad.t + innerH - (v / 100) * innerH * 0.85;
+    }
+    function yWind(v) {
+      return pad.t + innerH - (v / maxWind) * innerH * 0.5;
+    }
+
+    const tempLine = chartToggles.temp
+      ? `<path d="${data.map((d, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${yTemp(d.temp).toFixed(1)}`).join(" ")}" fill="none" stroke="#15803d" stroke-width="2" />`
+      : "";
+    const humLine = chartToggles.humidity
+      ? `<path d="${data.map((d, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${yHum(d.humidity).toFixed(1)}`).join(" ")}" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3" />`
+      : "";
+    const windLine = chartToggles.wind
+      ? `<path d="${data.map((d, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${yWind(d.windSpeed).toFixed(1)}`).join(" ")}" fill="none" stroke="#b45309" stroke-width="1.5" />`
+      : "";
+
+    const precipBars = chartToggles.precip
+      ? data
+          .map((d, i) => {
+            if (d.precip <= 0) return "";
+            const barH = Math.min(45, d.precip * 12);
+            return `<rect class="kiwi-chart-precip" x="${x(i) - 4}" y="${pad.t + innerH - barH}" width="8" height="${barH}" />`;
+          })
+          .join("")
+      : "";
+
+    const wetBars = chartToggles.wet
+      ? data
+          .map((d, i) => {
+            if (d.leafWetHours <= 0) return "";
+            const barH = Math.min(28, d.leafWetHours * 18);
+            return `<rect class="kiwi-chart-wet" x="${x(i) - 2}" y="${pad.t + innerH - barH}" width="4" height="${barH}" />`;
+          })
+          .join("")
+      : "";
+
+    const ticks = [0, 12, 24, 36, 47]
+      .filter((i) => data[i])
+      .map(
+        (i) =>
+          `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" class="kiwi-chart-tick">${displayText(data[i].label)}</text>`
+      )
+      .join("");
+
+    const toggleChk = (key, label) =>
+      `<label class="kiwi-chart-toggle"><input type="checkbox" data-chart-toggle="${key}"${chartToggles[key] ? " checked" : ""}> ${displayText(label)}</label>`;
+
+    return `<section class="orchard-risk-section kiwi-risk-panel" aria-labelledby="weather-heading">
+      <h2 id="weather-heading" class="kiwi-risk-panel-title">気象データの推移（時間別・参考表示）</h2>
+      <p class="kiwi-risk-lead">表示項目を切り替えて感染危険との関係を確認できます（仮波形）。</p>
+      <div class="kiwi-chart-toggles" id="kiwi-chart-toggles">
+        ${toggleChk("temp", "気温")}
+        ${toggleChk("precip", "降水量")}
+        ${toggleChk("humidity", "湿度")}
+        ${toggleChk("wet", "推定葉面濡れ")}
+        ${toggleChk("wind", "風速")}
+      </div>
+      <div class="kiwi-chart-wrap">
+        <svg class="kiwi-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="気象参考例グラフ">
+          <rect x="${pad.l}" y="${pad.t}" width="${innerW}" height="${innerH}" fill="#f9fafb" stroke="#e5e7eb" />
+          ${precipBars}
+          ${wetBars}
+          ${tempLine}
+          ${humLine}
+          ${windLine}
+          ${ticks}
+        </svg>
+      </div>
+      <p class="kiwi-risk-hint">${displayText("※ 風向は表ではなく選択病害の感染フォーカス欄で確認（せん孔細菌病は強調表示）。葉面濡れは推定値です。")}</p>
+    </section>`;
+  }
+
+  function renderTips(state) {
+    const items = state.tips.map((t) => `<li>${displayText(t)}</li>`).join("");
+    return `<section class="orchard-risk-section kiwi-risk-panel" aria-labelledby="tips-heading">
+      <h2 id="tips-heading" class="kiwi-risk-panel-title">今日の管理ポイント${state.isLive ? "" : "（参考表示）"}</h2>
+      <ul class="kiwi-tips-list">${items}</ul>
+      <p class="kiwi-muted">設定: ${escapeHtml(state.settings.locationLabel)}／${escapeHtml(state.settings.variety)}／${escapeHtml(state.cultivationLabel)}</p>
+    </section>`;
+  }
+
+  function renderGrowthStages(state) {
+    const currentId = state.settings.growthStageId;
+    const buttons = KiwiRiskModel.GROWTH_STAGES.map((stage) => {
+      const current = stage.id === currentId;
+      return `<button type="button" class="kiwi-risk-stage${
+        current ? " is-current" : ""
+      }" data-stage-id="${escapeHtml(stage.id)}"${
+        current ? ' aria-current="step"' : ""
+      }>${displayText(stage.label)}</button>`;
+    }).join("");
+    return `<div class="kiwi-risk-header-stages" aria-labelledby="kiwi-stage-heading">
+      <h2 id="kiwi-stage-heading" class="kiwi-risk-header-stages-title">生育ステージ</h2>
+      <p class="kiwi-muted kiwi-risk-stages-lead">いまの時期に合わせて選ぶと、黒星・灰星・せん孔などの係数が変わります。選択を変えると予報を再取得します。</p>
+      <div class="kiwi-risk-stages" role="group" aria-label="生育ステージ">${buttons}</div>
+    </div>`;
+  }
+
+  function bindInteractions() {
+    root.querySelectorAll(".kiwi-risk-stage").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-stage-id");
+        if (!id) return;
+        KiwiRiskModel.saveGrowthStageId(id);
+        queueMicrotask(() => render());
+      });
+    });
+    function pickDisease(id) {
+      selectedDiseaseId = id;
+      queueMicrotask(() => render());
+    }
+
+    root.querySelectorAll("[data-disease-id]").forEach((el) => {
+      const id = el.getAttribute("data-disease-id");
+      el.addEventListener("click", (e) => {
+        if (el.classList.contains("kiwi-heat-disease-btn")) e.preventDefault();
+        pickDisease(id);
+      });
+      el.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          pickDisease(id);
+        }
+      });
+    });
+
+    document.getElementById("kiwi-chart-toggles")?.addEventListener("change", (e) => {
+      const key = e.target.getAttribute("data-chart-toggle");
+      if (!key) return;
+      chartToggles[key] = e.target.checked;
+      if (lastPaintedState) {
+        paintState(lastPaintedState);
+      }
+    });
+  }
+
+  let renderSeq = 0;
+  let renderAbort = null;
+  let lastPaintedState = null;
+
+  function paintState(state) {
+    lastPaintedState = state;
+    const errBanner = Chrome.renderStatusBanners({
+      fetchError: state.fetchError ? displayText(state.fetchError) : "",
+      liveFetchInProgress: state.liveFetchInProgress,
+      fallbackNote: "（参考表示にフォールバック）",
+    });
+    const priorYearNote =
+      state.isLive && state.priorYearInfectionNote
+        ? `<p class="orchard-risk-note kiwi-prior-year-note" role="status">${displayText(state.priorYearInfectionNote)}</p>`
+        : "";
+    root.innerHTML = `
+      <header class="orchard-risk-header kiwi-risk-header">
+        ${Chrome.renderHeaderBar({
+          title: PAGE.title || "キウイ病害リスク予報",
+          cropId: "kiwi",
+          settingsBtnId: "kiwi-risk-settings-btn",
+        })}
+        ${errBanner}
+        ${priorYearNote}
+        <div class="orchard-risk-meta kiwi-risk-meta">
+          <span class="orchard-risk-demo-badge">${displayText(state.dataSourceLabel)}</span>
+          ${
+            typeof OrchardRiskLocationUI !== "undefined"
+              ? OrchardRiskLocationUI.metaLocationHtml()
+              : `<span><strong>地点:</strong> ${escapeHtml(state.settings.locationLabel)}</span>`
+          }
+          <span><strong>品種:</strong> ${escapeHtml(state.settings.variety)}${
+            state.isLive && state.varietyFactor != null && state.varietyFactor !== 1
+              ? `（基準係数 ×${Number(state.varietyFactor).toFixed(2)}）`
+              : ""
+          }</span>
+          <span><strong>栽培方式:</strong> ${escapeHtml(state.cultivationLabel)}</span>
+          <span><strong>生育:</strong> ${escapeHtml(state.stageLabel)}</span>
+          <span><strong>昨年発生:</strong> ${escapeHtml(state.priorYearLabel)}</span>
+          <span><strong>更新:</strong> ${escapeHtml(state.updatedAt)}（表示時刻・JST）</span>
+        </div>
+        ${renderGrowthStages(state)}
+      </header>
+      ${renderHeatmap(state)}
+      ${renderOnset(state)}
+      ${renderWeatherChart(state)}
+      ${renderCurrentTable(state)}
+      ${renderStageGuide(state)}
+      ${renderTips(state)}
+    `;
+
+    const detailHost = root.querySelector("#kiwi-disease-detail");
+    if (detailHost) {
+      detailHost.innerHTML = renderDiseaseDetail(state);
+      OrchardDiseaseSamplePhotos?.bindFallback(detailHost);
+    }
+
+    bindInteractions();
+  }
+
+  async function render() {
+    const seq = ++renderSeq;
+    if (renderAbort) {
+      renderAbort.abort();
+    }
+    renderAbort = new AbortController();
+    const { signal } = renderAbort;
+
+    const placeholder =
+      lastPaintedState
+        ? { ...lastPaintedState, liveFetchInProgress: true }
+        : {
+            ...KiwiRiskModel.buildViewState(selectedDiseaseId),
+            liveFetchInProgress: true,
+          };
+    if (seq === renderSeq) {
+      try {
+        paintState(placeholder);
+      } catch {
+        root.innerHTML =
+          '<p class="kiwi-risk-lead">気象データを取得中...</p>';
+      }
+    }
+
+    try {
+      const state = await KiwiRiskModel.buildViewStateLive(
+        selectedDiseaseId,
+        { signal }
+      );
+      if (seq !== renderSeq) return;
+      paintState(state);
+    } catch (err) {
+      if (seq !== renderSeq || err?.name === "AbortError") return;
+      try {
+        paintState({
+          ...KiwiRiskModel.buildViewState(selectedDiseaseId),
+          fetchError: err instanceof Error ? err.message : String(err),
+        });
+      } catch (paintErr) {
+        root.innerHTML = `<p class="kiwi-risk-error" role="alert">${escapeHtml(
+          paintErr instanceof Error ? paintErr.message : String(paintErr)
+        )}</p>`;
+      }
+    }
+  }
+
+  const settingsModal = document.getElementById("kiwi-risk-settings-modal");
+  const settingsBackdrop = document.getElementById("kiwi-risk-modal-backdrop");
+
+  function openkiwiSettingsModal() {
+    const s = KiwiRiskModel.loadSettings();
+    const locHost = document.getElementById("orchard-risk-location-settings");
+    if (locHost && typeof OrchardRiskLocationUI !== "undefined") {
+      locHost.innerHTML = OrchardRiskLocationUI.settingsBlockHtml();
+    }
+    document.getElementById("kiwi-variety").innerHTML = KiwiRiskModel.VARIETIES.map(
+      (v) =>
+        `<option value="${escapeHtml(v)}"${v === s.variety ? " selected" : ""}>${displayText(v)}</option>`
+    ).join("");
+    document.getElementById("kiwi-cultivation-radios").innerHTML = (
+      KiwiRiskModel.CULTIVATION || []
+    )
+      .map(
+        (opt) =>
+          `<label class="kiwi-risk-cultivation-option"><input type="radio" name="kiwiCultivation" value="${escapeHtml(opt.id)}"${opt.id === s.cultivationId ? " checked" : ""}><span>${displayText(opt.label)}</span></label>`
+      )
+      .join("");
+    document.getElementById("kiwi-growth-stage").innerHTML =
+      KiwiRiskModel.GROWTH_STAGES.map(
+        (st) =>
+          `<option value="${escapeHtml(st.id)}"${st.id === s.growthStageId ? " selected" : ""}>${displayText(st.label)}</option>`
+      ).join("");
+    const priorYearEl = document.getElementById("kiwi-prior-year-radios");
+    if (priorYearEl) {
+      priorYearEl.innerHTML = (KiwiRiskModel.PRIOR_YEAR_STATUS || [])
+        .map((opt) => {
+          const checked =
+            opt.id === s.priorYearStatusId ||
+            (!s.priorYearStatusId && opt.id === "");
+          return `<label class="kiwi-risk-cultivation-option"><input type="radio" name="kiwiPriorYear" value="${escapeHtml(opt.id)}"${checked ? " checked" : ""}><span>${displayText(opt.label)}</span></label>`;
+        })
+        .join("");
+    }
+    settingsModal?.classList.remove("hidden");
+  }
+
+  function closekiwiSettingsModal() {
+    settingsModal?.classList.add("hidden");
+  }
+
+  function savekiwiSettings() {
+    const prev = KiwiRiskModel.loadSettings();
+    KiwiRiskModel.saveSettings({
+      variety: document.getElementById("kiwi-variety").value,
+      cultivationId:
+        document.querySelector('input[name="kiwiCultivation"]:checked')?.value ||
+        "unspecified",
+      growthStageId:
+        document.getElementById("kiwi-growth-stage")?.value || prev.growthStageId,
+      priorYearStatusId:
+        document.querySelector('input[name="kiwiPriorYear"]:checked')?.value ?? "",
+    });
+    closekiwiSettingsModal();
+    render();
+  }
+
+  document.addEventListener("click", (e) => {
+    if (e.target.id === "kiwi-risk-settings-btn") {
+      openkiwiSettingsModal();
+    }
+  });
+  document.getElementById("kiwi-settings-save")?.addEventListener("click", savekiwiSettings);
+  document.getElementById("kiwi-settings-cancel")?.addEventListener("click", closekiwiSettingsModal);
+  settingsBackdrop?.addEventListener("click", closekiwiSettingsModal);
+
+  render();
+});
