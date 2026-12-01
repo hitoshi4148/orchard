@@ -94,8 +94,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return `<p class="apple-risk-settings-nudge" role="status">${displayText(message)} <button type="button" class="apple-risk-inline-settings" data-open-risk-settings>⚙ 設定を開く</button></p>`;
   }
 
-  const APPLE_TITLE_MARK_SRC = "/portal/risk/icons/apple-mark.svg?v=20251201red";
-
   function renderPageTitleHeading(titleText) {
     const title = escapeHtml(titleText);
     if (pageCropId() !== "apple") {
@@ -103,15 +101,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     return `<div class="apple-risk-title-band">
       <div class="apple-risk-title-row">
-        <img
-          class="apple-risk-crop-mark"
-          src="${APPLE_TITLE_MARK_SRC}"
-          alt=""
-          width="36"
-          height="36"
-          decoding="async"
-          aria-hidden="true"
-        >
+        <span class="apple-risk-crop-mark apple-risk-crop-mark--emoji" aria-hidden="true">🍎</span>
         <h1>${title}</h1>
       </div>
     </div>`;

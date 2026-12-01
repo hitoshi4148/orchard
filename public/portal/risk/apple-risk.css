@@ -83,11 +83,12 @@
   min-width: 0;
 }
 
-.apple-risk-page--apple .apple-risk-crop-mark {
+.apple-risk-page--apple .apple-risk-crop-mark--emoji {
   flex-shrink: 0;
-  width: 36px;
-  height: 36px;
   display: block;
+  font-size: 2.15rem;
+  line-height: 1;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
 }
 
 .apple-risk-subtitle {
