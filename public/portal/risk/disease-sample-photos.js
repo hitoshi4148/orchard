@@ -209,6 +209,45 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage:
         "https://commons.wikimedia.org/wiki/File:Peach-_Monilinia_fruit_rot_(Brown_rot).jpg",
     },
+    "kiwi:bacterial_canker": {
+      src: "https://upload.wikimedia.org/wikipedia/commons/a/a6/Pseudomonas_syringae_pv._actinidiae_Takikawa_et_al._1989.jpg",
+      alt: "ヘイワード品種キウイの罹病葉（Psa）",
+      caption:
+        "春に葉へ不整形の褐色斑と黄色ハローが出ます。写真はニュージーランド産ヘイワードの Psa 罹病葉です（かいよう病の典型例）。",
+      credit: "Bevan Weir（New Zealand Fungarium PDD 103391）",
+      license: "CC BY 4.0",
+      commonsPage:
+        "https://commons.wikimedia.org/wiki/File:Pseudomonas_syringae_pv._actinidiae_Takikawa_et_al._1989.jpg",
+    },
+    "kiwi:fruit_soft_rot": {
+      src: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bitter_rot_on_a_Honeycrisp_apple.jpg",
+      alt: "果実の陥没型腐敗斑",
+      caption:
+        "果実の円形・陥没型の軟化腐敗（梅雨〜夏季の樹上感染、貯蔵で軟化）。キウイ果実の罹病写真が Commons 上に乏しいため、同様の果実腐敗斑の参考としてりんごのビターロット例を示します（キウイ果実軟腐の主因は Botryosphaeria dothidea 等）。",
+      credit: "Jesusistmeinhimmelunderde",
+      license: "CC BY-SA 4.0",
+      commonsPage:
+        "https://commons.wikimedia.org/wiki/File:Bitter_rot_on_a_Honeycrisp_apple.jpg",
+    },
+    "kiwi:gray_mold": {
+      src: "https://upload.wikimedia.org/wikipedia/commons/b/b0/Botrytis_on_grapes.png",
+      alt: "果粒の灰色かび",
+      caption:
+        "開花〜幼果・収穫前果実に灰色カビが発生します。写真はぶどう果粒の Botrytis cinerea 例（キウイでも花弁残留や傷口から同様の灰色カビが出ます）。",
+      credit: "Ninjatacoshell",
+      license: "CC BY-SA 3.0",
+      commonsPage: "https://commons.wikimedia.org/wiki/File:Botrytis_on_grapes.png",
+    },
+    "kiwi:phytophthora": {
+      src: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Rhododendron-Phytophthora_Root_Rot_%282%29.jpg",
+      alt: "根腐・褐変した根系",
+      caption:
+        "根域の過湿で根が褐変・腐敗し樹勢が低下します。キウイでも排水不良時に Phytophthora 系が根幹を侵します。写真はシャクナゲの根腐れ（Phytophthora）の参考例です。",
+      credit: "Jerzy Opioła",
+      license: "CC BY-SA 4.0",
+      commonsPage:
+        "https://commons.wikimedia.org/wiki/File:Rhododendron-Phytophthora_Root_Rot_(2).jpg",
+    },
   };
 
   function get(diseaseId) {
