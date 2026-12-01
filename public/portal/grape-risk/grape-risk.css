@@ -126,6 +126,11 @@
   line-height: 1.45;
 }
 
+.grape-risk-lead.orchard-infection-lead {
+  font-size: 0.78rem;
+  color: #4b5563;
+}
+
 .grape-risk-hint,
 .grape-muted {
   font-size: 0.8rem;

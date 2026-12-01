@@ -98,8 +98,8 @@ document.addEventListener("DOMContentLoaded", () => {
         : `<li><strong>風速・風向:</strong> ${displayText(det.windNote || "—")}</li>`;
 
     return `<section class="peach-risk-panel peach-risk-panel--focus" aria-labelledby="infection-heading">
-      <h2 id="infection-heading" class="peach-risk-panel-title">感染危険予報（今後5日間${state.isLive ? "" : "・参考例"}）</h2>
-      <p class="peach-risk-lead">${displayText("感染が新たに成立しうる危険度（発病予測とは別指標）。")}</p>
+      <h2 id="infection-heading" class="peach-risk-panel-title">感染リスク予報（今後5日${state.isLive ? "" : "・参考例"}）</h2>
+      <p class="peach-risk-lead orchard-infection-lead">これから5日間、感染のリスクが高いかどうかを色で示します。表の病害名を押すと、下に判定の目安が出ます。</p>
       <div class="peach-heat-legend" aria-hidden="true">
         <span><i class="dot risk-low"></i>低</span>
         <span><i class="dot risk-medium"></i>中</span>

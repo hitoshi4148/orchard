@@ -432,6 +432,11 @@
   color: #374151;
 }
 
+.apple-risk-section-lead.orchard-infection-lead {
+  font-size: 0.82rem;
+  color: #4b5563;
+}
+
 .apple-risk-em {
   font-size: 1.05em;
   color: #14532d;
@@ -460,8 +465,9 @@
 }
 
 .apple-risk-summary-card .card-day {
-  font-size: 0.78rem;
-  color: #6b7280;
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: #1f2937;
   margin-bottom: 6px;
 }
 

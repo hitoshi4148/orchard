@@ -100,12 +100,12 @@ document.addEventListener("DOMContentLoaded", () => {
     const items = [];
     if (isGreenTipUnsetForPrediction(dashboard)) {
       items.push(
-        `<li><strong>黒星病</strong> — 緑期日が未設定のため、下の発病目安の GDD 起点は表示できません。感染危険の色は気象のみの目安です。</li>`
+        `<li><strong>黒星病</strong> — 緑期日が未設定のため、下の発病目安の GDD 起点は表示できません。感染リスクの色は気象のみの目安です。</li>`
       );
     }
     if (isBloomUnsetForPrediction(dashboard)) {
       items.push(
-        `<li><strong>褐斑病</strong> — 開花始期が未設定のため、一次感染・GDD 発病予測は表示できません。感染危険の色は P2 濡れの目安です。</li>`
+        `<li><strong>褐斑病</strong> — 開花始期が未設定のため、一次感染・GDD 発病予測は表示できません。感染リスクの色は P2 濡れの目安です。</li>`
       );
     }
     if (!items.length) return "";
@@ -627,8 +627,8 @@ document.addEventListener("DOMContentLoaded", () => {
       </header>
 
       <section class="apple-risk-section" aria-labelledby="infection-heading">
-        <h2 id="infection-heading">感染危険予報（今後5日）</h2>
-        <p class="apple-risk-section-lead apple-risk-section-lead--plain">これから5日間、病害に<strong class="apple-risk-em">感染しやすいか</strong>を色で示します。表の<strong class="apple-risk-em">病害名</strong>を押すと、罹病果実の写真とくわしい説明が下に出ます。</p>
+        <h2 id="infection-heading">感染リスク予報（今後5日）</h2>
+        <p class="apple-risk-section-lead orchard-infection-lead">これから5日間、感染のリスクが高いかどうかを色で示します。表の<strong class="apple-risk-em">病害名</strong>を押すと、罹病果実の写真とくわしい説明が下に出ます。</p>
         <div class="apple-risk-cards">
           ${renderOverallCard("本日", dashboard.overall.today)}
           ${renderOverallCard("3日先", dashboard.overall.day3)}

@@ -86,8 +86,8 @@ document.addEventListener("DOMContentLoaded", () => {
     const selName = state.selectedDisease.name;
 
     return `<section class="grape-risk-panel grape-risk-panel--focus" aria-labelledby="infection-heading">
-      <h2 id="infection-heading" class="grape-risk-panel-title">感染危険予報（今後5日間${state.isLive ? "" : "・サンプル"}）</h2>
-      <p class="grape-risk-lead">感染が新たに成立しうる危険度の目安です（発病予測とは別）。</p>
+      <h2 id="infection-heading" class="grape-risk-panel-title">感染リスク予報（今後5日${state.isLive ? "" : "・サンプル"}）</h2>
+      <p class="grape-risk-lead orchard-infection-lead">これから5日間、感染のリスクが高いかどうかを色で示します。表の病害名を押すと、下に判定の目安が出ます。</p>
       <div class="grape-heat-legend" aria-hidden="true">
         <span><i class="dot risk-low"></i>低</span>
         <span><i class="dot risk-medium"></i>中</span>
