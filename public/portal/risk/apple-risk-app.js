@@ -94,14 +94,20 @@ document.addEventListener("DOMContentLoaded", () => {
     return `<p class="apple-risk-settings-nudge" role="status">${displayText(message)} <button type="button" class="apple-risk-inline-settings" data-open-risk-settings>⚙ 設定を開く</button></p>`;
   }
 
+  const POME_TITLE_EMOJI = {
+    apple: "🍎",
+    nashi: "🍐",
+  };
+
   function renderPageTitleHeading(titleText) {
     const title = escapeHtml(titleText);
-    if (pageCropId() !== "apple") {
+    const emoji = POME_TITLE_EMOJI[pageCropId()];
+    if (!emoji) {
       return `<h1>${title}</h1>`;
     }
-    return `<div class="apple-risk-title-band">
-      <div class="apple-risk-title-row">
-        <span class="apple-risk-crop-mark apple-risk-crop-mark--emoji" aria-hidden="true">🍎</span>
+    return `<div class="orchard-risk-title-band">
+      <div class="orchard-risk-title-row">
+        <span class="orchard-risk-crop-mark orchard-risk-crop-mark--emoji" aria-hidden="true">${emoji}</span>
         <h1>${title}</h1>
       </div>
     </div>`;

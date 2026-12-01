@@ -355,7 +355,12 @@ document.addEventListener("DOMContentLoaded", () => {
       <header class="grape-risk-header">
         <div class="orchard-risk-header-bar">
           <div class="orchard-risk-header-bar__intro">
-            <h1>ぶどう病害リスク予報</h1>
+            <div class="orchard-risk-title-band">
+              <div class="orchard-risk-title-row">
+                <span class="orchard-risk-crop-mark orchard-risk-crop-mark--emoji" aria-hidden="true">🍇</span>
+                <h1>ぶどう病害リスク予報</h1>
+              </div>
+            </div>
             <p class="grape-risk-subtitle">気象データから、ぶどうの病害発生リスクを予測</p>
           </div>
           <button type="button" class="settings-btn" id="grape-risk-settings-btn" aria-label="設定">⚙ 設定</button>

@@ -3350,3 +3350,77 @@ body.portal-page-risk .risk-footer {
     margin-top: 20px;
     padding-top: 16px;
 }
+
+/* 病害リスク予報 — タイトル横の作物絵文字（案2） */
+.orchard-risk-title-band {
+    margin: 0 0 8px;
+    padding: 2px 0 12px;
+    position: relative;
+}
+
+.orchard-risk-title-band::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    height: 4px;
+    border-radius: 999px;
+    pointer-events: none;
+}
+
+.apple-risk-page--apple .orchard-risk-title-band::after {
+    background: linear-gradient(
+        90deg,
+        rgba(220, 38, 38, 0.14) 0%,
+        rgba(21, 128, 61, 0.12) 45%,
+        rgba(21, 128, 61, 0.04) 100%
+    );
+}
+
+.apple-risk-page--nashi .orchard-risk-title-band::after {
+    background: linear-gradient(
+        90deg,
+        rgba(234, 179, 8, 0.18) 0%,
+        rgba(21, 128, 61, 0.1) 50%,
+        rgba(21, 128, 61, 0.04) 100%
+    );
+}
+
+.peach-risk-page--crop .orchard-risk-title-band::after {
+    background: linear-gradient(
+        90deg,
+        rgba(236, 72, 153, 0.16) 0%,
+        rgba(21, 128, 61, 0.1) 50%,
+        rgba(21, 128, 61, 0.04) 100%
+    );
+}
+
+.grape-risk-page--crop .orchard-risk-title-band::after {
+    background: linear-gradient(
+        90deg,
+        rgba(124, 58, 237, 0.16) 0%,
+        rgba(21, 128, 61, 0.1) 50%,
+        rgba(21, 128, 61, 0.04) 100%
+    );
+}
+
+.orchard-risk-title-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.orchard-risk-title-row h1 {
+    margin: 0;
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+.orchard-risk-crop-mark--emoji {
+    flex-shrink: 0;
+    display: block;
+    font-size: 2.15rem;
+    line-height: 1;
+    font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+}
