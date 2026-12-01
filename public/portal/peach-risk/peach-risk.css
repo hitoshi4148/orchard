@@ -189,8 +189,9 @@
 }
 
 .peach-disease-link {
-  color: inherit;
-  font-weight: inherit;
+  color: #166534;
+  font-weight: 600;
+  font-size: inherit;
   text-decoration: none;
   cursor: pointer;
 }

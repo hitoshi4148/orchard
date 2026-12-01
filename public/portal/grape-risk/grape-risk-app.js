@@ -16,7 +16,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const rows = state.currentRisks
       .map(
         (d) => `<tr class="grape-risk-disease-row orchard-risk-infection-row${d.id === state.selectedDiseaseId ? " is-selected" : ""}" data-disease-id="${d.id}" tabindex="0" role="button">
-        <td><span class="orchard-risk-disease-link grape-disease-link">${displayText(d.name)}</span></td>
+        <td><span class="grape-disease-link">${displayText(d.name)}</span></td>
         <td>${riskPill(d.level)}</td>
         <td>${displayText(d.reason)}</td>
         <td class="grape-muted">${displayText(d.watchConditions)}</td>
