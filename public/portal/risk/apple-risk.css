@@ -48,6 +48,48 @@
   font-weight: 800;
 }
 
+.apple-risk-page--apple .apple-risk-title-band {
+  margin: 0 0 8px;
+  padding: 2px 0 12px;
+  position: relative;
+}
+
+.apple-risk-page--apple .apple-risk-title-band::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    rgba(220, 38, 38, 0.14) 0%,
+    rgba(21, 128, 61, 0.12) 45%,
+    rgba(21, 128, 61, 0.04) 100%
+  );
+  pointer-events: none;
+}
+
+.apple-risk-page--apple .apple-risk-title-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.apple-risk-page--apple .apple-risk-title-row h1 {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.apple-risk-page--apple .apple-risk-crop-mark {
+  flex-shrink: 0;
+  width: 36px;
+  height: 36px;
+  display: block;
+}
+
 .apple-risk-subtitle {
   margin: 0 0 8px;
   font-size: 0.92rem;

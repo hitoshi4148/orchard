@@ -94,6 +94,29 @@ document.addEventListener("DOMContentLoaded", () => {
     return `<p class="apple-risk-settings-nudge" role="status">${displayText(message)} <button type="button" class="apple-risk-inline-settings" data-open-risk-settings>⚙ 設定を開く</button></p>`;
   }
 
+  const APPLE_TITLE_MARK_SRC = "/portal/risk/icons/apple-mark.svg";
+
+  function renderPageTitleHeading(titleText) {
+    const title = escapeHtml(titleText);
+    if (pageCropId() !== "apple") {
+      return `<h1>${title}</h1>`;
+    }
+    return `<div class="apple-risk-title-band">
+      <div class="apple-risk-title-row">
+        <img
+          class="apple-risk-crop-mark"
+          src="${APPLE_TITLE_MARK_SRC}"
+          alt=""
+          width="36"
+          height="36"
+          decoding="async"
+          aria-hidden="true"
+        >
+        <h1>${title}</h1>
+      </div>
+    </div>`;
+  }
+
   function renderInfectionPhenologyFootnotes(dashboard) {
     if (dashboard.cropId !== "apple") return "";
     const items = [];
@@ -580,7 +603,7 @@ document.addEventListener("DOMContentLoaded", () => {
       <header class="apple-risk-header">
         <div class="orchard-risk-header-bar">
           <div class="orchard-risk-header-bar__intro">
-            <h1>${escapeHtml(PAGE.title || dashboard.cropLabel + "病害リスク予報")}</h1>
+            ${renderPageTitleHeading(PAGE.title || `${dashboard.cropLabel}病害リスク予報`)}
             ${
               PAGE.subtitle
                 ? `<p class="apple-risk-subtitle">${displayText(PAGE.subtitle)}</p>`
