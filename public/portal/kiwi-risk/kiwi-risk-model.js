@@ -81,8 +81,6 @@ const KiwiRiskModel = (() => {
     "kiwi:phytophthora",
   ];
 
-  const PRIOR_YEAR_STATUS = [{ id: "", label: "未使用" }];
-
   /** 生育ステージと病害の目安（表示用ガイド） */
   const STAGE_DISEASE_GUIDE = [
     {
@@ -126,7 +124,6 @@ const KiwiRiskModel = (() => {
     variety: "ヘイワード",
     cultivationId: "open",
     growthStageId: "bloom",
-    priorYearStatusId: "",
   };
 
   function sharedLocationLabel() {
@@ -296,7 +293,6 @@ const KiwiRiskModel = (() => {
         variety: settings.variety || prev.variety,
         cultivationId: settings.cultivationId || prev.cultivationId,
         growthStageId: settings.growthStageId || prev.growthStageId,
-        priorYearStatusId: settings.priorYearStatusId ?? prev.priorYearStatusId,
       })
     );
   }
@@ -331,10 +327,6 @@ const KiwiRiskModel = (() => {
       GROWTH_STAGES.find((s) => s.id === settings.growthStageId)?.label || "—";
     const cultivation =
       CULTIVATION.find((c) => c.id === settings.cultivationId)?.label || "—";
-    const priorYear =
-      PRIOR_YEAR_STATUS.find((p) => p.id === settings.priorYearStatusId)?.label ||
-      PRIOR_YEAR_STATUS[0].label;
-
     const currentRisks = DISEASE_ORDER.map((id) => {
       const d = DISEASES[id];
       const cur = MOCK_CURRENT[id];
@@ -370,7 +362,6 @@ const KiwiRiskModel = (() => {
       settings,
       stageLabel: stage,
       cultivationLabel: cultivation,
-      priorYearLabel: priorYear,
       isLive: false,
       fetchError: null,
       dataSourceLabel: "表示例（地点未設定・感染危険・発病予測は参考例）",
@@ -417,7 +408,6 @@ const KiwiRiskModel = (() => {
         lon,
         variety: settings.variety,
         growthStageId: settings.growthStageId,
-        priorYearStatusId: settings.priorYearStatusId || "",
         signal: options.signal,
       });
       return OrchardRiskClient.applyToCropViewState(
@@ -443,7 +433,6 @@ const KiwiRiskModel = (() => {
     VARIETIES,
     CULTIVATION,
     GROWTH_STAGES,
-    PRIOR_YEAR_STATUS,
     DISEASES,
     DISEASE_ORDER,
     loadSettings,

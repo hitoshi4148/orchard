@@ -393,10 +393,6 @@ document.addEventListener("DOMContentLoaded", () => {
       liveFetchInProgress: state.liveFetchInProgress,
       fallbackNote: "（参考表示にフォールバック）",
     });
-    const priorYearNote =
-      state.isLive && state.priorYearInfectionNote
-        ? `<p class="orchard-risk-note kiwi-prior-year-note" role="status">${displayText(state.priorYearInfectionNote)}</p>`
-        : "";
     root.innerHTML = `
       <header class="orchard-risk-header kiwi-risk-header">
         ${Chrome.renderHeaderBar({
@@ -405,7 +401,6 @@ document.addEventListener("DOMContentLoaded", () => {
           settingsBtnId: "kiwi-risk-settings-btn",
         })}
         ${errBanner}
-        ${priorYearNote}
         <div class="orchard-risk-meta kiwi-risk-meta">
           ${
             typeof OrchardRiskLocationUI !== "undefined"
@@ -419,7 +414,6 @@ document.addEventListener("DOMContentLoaded", () => {
           }</span>
           <span><strong>栽培方式:</strong> ${escapeHtml(state.cultivationLabel)}</span>
           <span><strong>生育:</strong> ${escapeHtml(state.stageLabel)}</span>
-          <span><strong>昨年発生:</strong> ${escapeHtml(state.priorYearLabel)}</span>
           <span><strong>更新:</strong> ${escapeHtml(state.updatedAt)}（表示時刻・JST）${
             state.dataSourceLabel ? ` · ${escapeHtml(state.dataSourceLabel)}` : ""
           }</span>
@@ -515,17 +509,6 @@ document.addEventListener("DOMContentLoaded", () => {
         (st) =>
           `<option value="${escapeHtml(st.id)}"${st.id === s.growthStageId ? " selected" : ""}>${displayText(st.label)}</option>`
       ).join("");
-    const priorYearEl = document.getElementById("kiwi-prior-year-radios");
-    if (priorYearEl) {
-      priorYearEl.innerHTML = (KiwiRiskModel.PRIOR_YEAR_STATUS || [])
-        .map((opt) => {
-          const checked =
-            opt.id === s.priorYearStatusId ||
-            (!s.priorYearStatusId && opt.id === "");
-          return `<label class="kiwi-risk-cultivation-option"><input type="radio" name="kiwiPriorYear" value="${escapeHtml(opt.id)}"${checked ? " checked" : ""}><span>${displayText(opt.label)}</span></label>`;
-        })
-        .join("");
-    }
     settingsModal?.classList.remove("hidden");
   }
 
@@ -542,8 +525,6 @@ document.addEventListener("DOMContentLoaded", () => {
         "unspecified",
       growthStageId:
         document.getElementById("kiwi-growth-stage")?.value || prev.growthStageId,
-      priorYearStatusId:
-        document.querySelector('input[name="kiwiPriorYear"]:checked')?.value ?? "",
     });
     closekiwiSettingsModal();
     render();
