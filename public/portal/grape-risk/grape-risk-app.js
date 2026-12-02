@@ -353,7 +353,6 @@ document.addEventListener("DOMContentLoaded", () => {
         ${errBanner}
         ${cultNote}
         <div class="orchard-risk-meta grape-risk-meta">
-          <span class="orchard-risk-demo-badge">${displayText(state.dataSourceLabel)}</span>
           ${
             typeof OrchardRiskLocationUI !== "undefined"
               ? OrchardRiskLocationUI.metaLocationHtml()
@@ -366,7 +365,9 @@ document.addEventListener("DOMContentLoaded", () => {
           }</span>
           <span><strong>栽培方式:</strong> ${escapeHtml(state.cultivationLabel)}</span>
           <span><strong>生育:</strong> ${escapeHtml(state.stageLabel)}</span>
-          <span><strong>更新:</strong> ${escapeHtml(state.updatedAt)}（表示時刻・JST）</span>
+          <span><strong>更新:</strong> ${escapeHtml(state.updatedAt)}（表示時刻・JST）${
+            state.dataSourceLabel ? ` · ${escapeHtml(state.dataSourceLabel)}` : ""
+          }</span>
         </div>
         ${renderGrowthStages(state)}
       </header>
