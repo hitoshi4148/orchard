@@ -5,6 +5,50 @@
 const OrchardRiskModel = (() => {
   const ORCHARD_PAGES_ORIGIN = "https://orchard-aa7.pages.dev";
 
+  function jstTodayYmd() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Tokyo",
+    }).format(new Date());
+  }
+
+  function addDaysToYmd(dateStr, days) {
+    const [year, month, day] = dateStr.split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    date.setUTCDate(date.getUTCDate() + days);
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+  }
+
+  /** 感染・天気の列見出し（JST・月/日） */
+  function formatForecastDayLabel(dateYmd, dayOffset) {
+    if (dateYmd) {
+      const parts = dateYmd.split("-");
+      const month = parseInt(parts[1], 10);
+      const day = parseInt(parts[2], 10);
+      if (Number.isFinite(month) && Number.isFinite(day)) {
+        return `${month}/${day}`;
+      }
+    }
+    return dayOffset === 0 ? "本日" : `${dayOffset}日先`;
+  }
+
+  function enrichWeather5dForDisplay(rows) {
+    if (!Array.isArray(rows) || !rows.length) {
+      return rows;
+    }
+    const today = jstTodayYmd();
+    return rows.map((day, i) => {
+      const offset = day.dayOffset ?? i;
+      const date = day.date || addDaysToYmd(today, offset);
+      return {
+        ...day,
+        dayOffset: offset,
+        date,
+        label: formatForecastDayLabel(date, offset),
+      };
+    });
+  }
+
   function resolveOrchardRiskApiUrl(pathAndQuery) {
     const url =
       pathAndQuery.startsWith("/") ? pathAndQuery : `/portal/api/${pathAndQuery}`;
@@ -493,7 +537,6 @@ const OrchardRiskModel = (() => {
   const MOCK_WEATHER_5D = [
     {
       dayOffset: 0,
-      label: "本日",
       avgTemp: 18.2,
       maxTemp: 22.0,
       minTemp: 14.1,
@@ -504,7 +547,6 @@ const OrchardRiskModel = (() => {
     },
     {
       dayOffset: 1,
-      label: "1日先",
       avgTemp: 17.5,
       maxTemp: 20.5,
       minTemp: 13.8,
@@ -515,7 +557,6 @@ const OrchardRiskModel = (() => {
     },
     {
       dayOffset: 2,
-      label: "2日先",
       avgTemp: 16.8,
       maxTemp: 19.0,
       minTemp: 13.2,
@@ -526,7 +567,6 @@ const OrchardRiskModel = (() => {
     },
     {
       dayOffset: 3,
-      label: "3日先",
       avgTemp: 19.4,
       maxTemp: 23.5,
       minTemp: 14.5,
@@ -537,7 +577,6 @@ const OrchardRiskModel = (() => {
     },
     {
       dayOffset: 4,
-      label: "4日先",
       avgTemp: 21.0,
       maxTemp: 26.0,
       minTemp: 15.8,
@@ -548,7 +587,6 @@ const OrchardRiskModel = (() => {
     },
     {
       dayOffset: 5,
-      label: "5日先",
       avgTemp: 22.5,
       maxTemp: 27.5,
       minTemp: 16.5,
@@ -1002,22 +1040,18 @@ const OrchardRiskModel = (() => {
     return DISEASE_IDS_BY_CROP[cropId].map((id) => DISEASES[id]);
   }
 
-  function aggregateOverallRisk(levels) {
-    const score = { low: 0, caution: 1, high: 2 };
-    let max = "low";
-    for (const lvl of levels) {
-      if (score[lvl] > score[max]) max = lvl;
-    }
-    return max;
-  }
-
-  function dayLabelsFromLevels(levels) {
-    return levels.map((level, i) => ({
-      offset: i,
-      label: i === 0 ? "本日" : `${i}日先`,
-      level,
-      ...RISK[level],
-    }));
+  function dayLabelsFromLevels(levels, weather5d) {
+    const wx = enrichWeather5dForDisplay(weather5d || []);
+    return levels.map((level, i) => {
+      const date = wx[i]?.date;
+      return {
+        offset: i,
+        date,
+        label: formatForecastDayLabel(date, i),
+        level,
+        ...RISK[level],
+      };
+    });
   }
 
   function applyServerForecast(baseDashboard, forecast) {
@@ -1026,6 +1060,9 @@ const OrchardRiskModel = (() => {
     }
 
     const diseases = getDiseasesForCrop(baseDashboard.cropId);
+    const weather5d = enrichWeather5dForDisplay(
+      forecast.weather5d || baseDashboard.weather5d
+    );
     const infectionByDisease = diseases.map((d) => {
       const levels =
         forecast.infectionByDiseaseId?.[d.id] || MOCK_INFECTION[baseDashboard.cropId][d.id];
@@ -1044,7 +1081,7 @@ const OrchardRiskModel = (() => {
       }
       return {
         ...d,
-        days: dayLabelsFromLevels(levels),
+        days: dayLabelsFromLevels(levels, weather5d),
         rationale,
         modelStatus,
         liveData:
@@ -1056,16 +1093,6 @@ const OrchardRiskModel = (() => {
           modelStatus === "seasonal",
       };
     });
-
-    const overall = {
-      today: aggregateOverallRisk(infectionByDisease.map((d) => d.days[0].level)),
-      day3: aggregateOverallRisk(
-        infectionByDisease.map((d) => d.days[3]?.level || "low")
-      ),
-      day5: aggregateOverallRisk(
-        infectionByDisease.map((d) => d.days[5]?.level || "low")
-      ),
-    };
 
     let onset = (forecast.onset || MOCK_ONSET[baseDashboard.cropId]).map((row) => {
       const disease = DISEASES[row.diseaseId];
@@ -1113,9 +1140,8 @@ const OrchardRiskModel = (() => {
       dataSourceLabel: forecast.dataSourceLabel || baseDashboard.dataSourceLabel,
       updatedAt: forecast.updatedAt || baseDashboard.updatedAt,
       infectionByDisease,
-      overall,
       onset,
-      weather5d: forecast.weather5d || baseDashboard.weather5d,
+      weather5d,
       fetchError: null,
     };
   }
@@ -1322,23 +1348,13 @@ const OrchardRiskModel = (() => {
 
     const infectionGrid = MOCK_INFECTION[cropId];
     const diseases = getDiseasesForCrop(cropId);
+    const weather5d = enrichWeather5dForDisplay(MOCK_WEATHER_5D);
 
     const infectionByDisease = diseases.map((d) => ({
       ...d,
-      days: infectionGrid[d.id].map((level, i) => ({
-        offset: i,
-        label: i === 0 ? "本日" : `${i}日先`,
-        level,
-        ...RISK[level],
-      })),
+      days: dayLabelsFromLevels(infectionGrid[d.id], weather5d),
       rationale: MOCK_RATIONALE[d.id],
     }));
-
-    const overall = {
-      today: aggregateOverallRisk(infectionByDisease.map((d) => d.days[0].level)),
-      day3: aggregateOverallRisk(infectionByDisease.map((d) => d.days[3]?.level || "low")),
-      day5: aggregateOverallRisk(infectionByDisease.map((d) => d.days[5]?.level || "low")),
-    };
 
     let onset = MOCK_ONSET[cropId].map((row) => {
       const disease = DISEASES[row.diseaseId];
@@ -1368,10 +1384,9 @@ const OrchardRiskModel = (() => {
       growthStageId: loadGrowthStageId(cropId),
       growthStages: GROWTH_STAGES,
       infectionByDisease,
-      overall,
       onset,
       onsetTimelineDays: 20,
-      weather5d: MOCK_WEATHER_5D,
+      weather5d,
     };
   }
 

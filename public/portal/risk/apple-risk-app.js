@@ -59,16 +59,6 @@ document.addEventListener("DOMContentLoaded", () => {
     return Chrome.riskPill(levelKey, Model.RISK);
   }
 
-  function renderOverallCard(dayLabel, levelKey) {
-    const meta = Model.RISK[levelKey];
-    const riskClass = Chrome.riskCssClass(levelKey);
-    return `<div class="apple-risk-summary-card risk-${riskClass}">
-      <div class="card-day">${displayText(dayLabel)}</div>
-      <div class="card-level">${meta.label}</div>
-      <div class="card-note">全病害の最高リスク</div>
-    </div>`;
-  }
-
   function isGreenTipUnsetForPrediction(dashboard) {
     if (dashboard.cropId !== "apple") return false;
     const g = (dashboard.greenTipApple || Model.loadGreenTipApple() || "").trim();
@@ -614,11 +604,6 @@ document.addEventListener("DOMContentLoaded", () => {
         lead: `これから5日間、感染のリスクが高いかどうかを色で示します。表の<strong class="apple-risk-em">病害名</strong>を押すと、罹病果実の写真とくわしい説明が下に出ます。`,
         leadClass: "orchard-infection-lead",
         body: `
-        <div class="apple-risk-cards">
-          ${renderOverallCard("本日", dashboard.overall.today)}
-          ${renderOverallCard("3日先", dashboard.overall.day3)}
-          ${renderOverallCard("5日先", dashboard.overall.day5)}
-        </div>
         ${renderInfectionTable(dashboard)}
         <div id="apple-risk-disease-details" style="margin-top:12px"></div>`,
       })}
@@ -631,7 +616,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       <section class="apple-risk-section" aria-labelledby="weather-heading">
         <h2 id="weather-heading">6日間の天気の目安</h2>
-        <p class="apple-risk-section-lead">本日から5日先までの気温・雨・湿度です。葉が濡れていた時間は<strong class="apple-risk-em">推定値</strong>です（下段の小さな文字を参照）。</p>
+        <p class="apple-risk-section-lead">表の日付と同じ6日間の気温・雨・湿度です。葉が濡れていた時間は<strong class="apple-risk-em">推定値</strong>です（下段の小さな文字を参照）。</p>
         ${renderWeather(dashboard)}
       </section>
 
