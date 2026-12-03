@@ -260,10 +260,22 @@ const KiwiRiskModel = (() => {
         leafWetHours: wet,
         windSpeed: Math.round(wind * 10) / 10,
         windDir,
+        dayOffset: Math.floor(i / 8),
       });
     }
     return rows;
   })();
+
+  const MOCK_WEATHER_5D = getDayLabels().map((label, i) => ({
+    dayOffset: i,
+    label,
+    avgTemp: 12 + i * 0.6,
+    maxTemp: 16 + i,
+    minTemp: 8 + i * 0.4,
+    precipMm: i === 2 ? 5 : 0.3,
+    humidityPct: 72 + i,
+    leafWetHours: i === 2 ? 5 : 1.2,
+  }));
 
   const MOCK_TIPS = [
     "【仮】春の降雨が続く場合はかいよう病の侵入に注意してください。",
@@ -370,6 +382,7 @@ const KiwiRiskModel = (() => {
       infectionMatrix,
       onset,
       hourly: MOCK_HOURLY,
+      weather5d: MOCK_WEATHER_5D,
       tips: MOCK_TIPS,
       stageDiseaseGuide: STAGE_DISEASE_GUIDE,
       annualCalendar: ANNUAL_CALENDAR,

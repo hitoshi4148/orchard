@@ -295,7 +295,7 @@ const PeachRiskModel = (() => {
     const rows = [];
     const base = new Date();
     base.setMinutes(0, 0, 0);
-    for (let i = 0; i < 48; i++) {
+    for (let i = 0; i < 48; i += 1) {
       const t = new Date(base.getTime() + i * 3600000);
       const h = t.getHours();
       const temp = 12 + Math.sin((h / 24) * Math.PI * 2) * 6;
@@ -313,10 +313,22 @@ const PeachRiskModel = (() => {
         leafWetHours: wet,
         windSpeed: Math.round(wind * 10) / 10,
         windDir,
+        dayOffset: Math.floor(i / 8),
       });
     }
     return rows;
   })();
+
+  const MOCK_WEATHER_5D = getDayLabels().map((label, i) => ({
+    dayOffset: i,
+    label,
+    avgTemp: 12 + i * 0.8,
+    maxTemp: 16 + i,
+    minTemp: 8 + i * 0.5,
+    precipMm: i === 2 ? 4.5 : i === 4 ? 1.2 : 0,
+    humidityPct: 72 + i,
+    leafWetHours: i === 2 ? 6 : 1.5,
+  }));
 
   const MOCK_TIPS = [
     "【仮】降雨と強風が予想されるため、せん孔細菌病の伝染に注意してください（実際の防除指示ではありません）。",
@@ -429,6 +441,7 @@ const PeachRiskModel = (() => {
       infectionMatrix,
       onset,
       hourly: MOCK_HOURLY,
+      weather5d: MOCK_WEATHER_5D,
       tips: MOCK_TIPS,
       stageDiseaseGuide: STAGE_DISEASE_GUIDE,
       annualCalendar: ANNUAL_CALENDAR,

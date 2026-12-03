@@ -7,6 +7,8 @@
 | 役割 | パス |
 |------|------|
 | 共通描画・文言 | `public/portal/orchard-risk-chrome.js` |
+| 感染表・詳細パネル・気象グラフ・くわしい説明 | `public/portal/orchard-risk-sections.js` |
+| もも・ぶどう・キウイのページ組み立て | `public/portal/orchard-risk-perennial-ui.js` |
 | 共通スタイル（ページ枠・セクション・ピル・モーダル・感染表） | `public/portal/orchard-risk-ui.css`（`.orchard-risk-infection-table`） |
 | タイトル絵文字・アクセント帯 | `public/portal/portal.css`（`.orchard-risk-page--*`） |
 | 作物固有ウィジェット | `apple-risk.css` / `peach-risk.css` / `grape-risk.css` / `kiwi-risk.css` |
@@ -22,10 +24,17 @@
 - API: `crop=kiwi`
 - 作物 CSS: `public/portal/kiwi-risk/kiwi-risk.css`
 
-## セクション順（推奨）
+## セクション順（5作物共通）
 
-1. ヘッダー（設定・メタ・生育ステージ）
-2. 感染リスク予報（今後5日）
-3. 発病の目安 / 発病予測
-4. 気象
-5. 作物固有（一覧表・生育ガイド・Tips など）
+1. ヘッダー（設定・メタ・生育ステージなど作物固有チップ）
+2. **感染リスク予報（今後6日）** — 表の下に `#orchard-risk-disease-detail`（参考画像・気象根拠を常時表示。表の病害名で選択切替）
+3. **発病の目安**（旧「発病予測」表記は使わない）
+4. **気象データの推移（6日間）** — 共通グラフ。りんご・なしは `<details>`「数値で見る（6日表）」で数値表
+5. **くわしい説明** — 先頭に **注目ポイント**（`tips`）、続けて折りたたみ（判定根拠・生育ガイドなど）
+
+統合により廃止した独立ブロック: 病害別リスク一覧、ヒートマップ下の「選択中」フォーカス、単独の「今日の管理ポイント」セクション。
+
+## スクリプト読み込み
+
+- 全作物: `orchard-risk-sections.js` を各 `*-risk-app.js` より前に読み込む
+- もも・ぶどう・キウイ: さらに `orchard-risk-perennial-ui.js`

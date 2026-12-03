@@ -570,3 +570,144 @@
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
 }
+
+.orchard-risk-heat-legend {
+  display: flex;
+  gap: 12px;
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  color: var(--orchard-risk-muted);
+}
+
+.orchard-risk-heat-legend .dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  margin-right: 4px;
+  vertical-align: middle;
+}
+
+.orchard-risk-heat-legend .dot.risk-low {
+  background: #86efac;
+}
+.orchard-risk-heat-legend .dot.risk-medium {
+  background: #fde047;
+}
+.orchard-risk-heat-legend .dot.risk-high {
+  background: #fca5a5;
+}
+
+.orchard-risk-disease-detail-host {
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid #e5e7eb;
+}
+
+.orchard-risk-disease-detail__title {
+  margin: 0 0 8px;
+  font-size: 1.12rem;
+  color: #14532d;
+}
+
+.orchard-risk-detail-today {
+  font-size: 0.92rem;
+  font-weight: 600;
+}
+
+.orchard-risk-detail-dl {
+  display: grid;
+  gap: 6px 12px;
+  margin: 12px 0;
+  font-size: 0.92rem;
+}
+
+.orchard-risk-detail-dl div {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 8px;
+}
+
+.orchard-risk-detail-dl dt {
+  margin: 0;
+  color: var(--orchard-risk-muted);
+  font-weight: 600;
+}
+
+.orchard-risk-detail-weather {
+  margin: 10px 0;
+  padding-left: 1.2em;
+  font-size: 0.92rem;
+}
+
+.orchard-risk-wind-emphasis {
+  color: #b45309;
+  font-weight: 600;
+}
+
+.orchard-risk-chart-toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 16px;
+  margin: 0 0 10px;
+  font-size: 0.88rem;
+}
+
+.orchard-risk-chart-wrap {
+  overflow-x: auto;
+}
+
+.orchard-risk-chart {
+  width: 100%;
+  max-width: 640px;
+  height: auto;
+}
+
+.orchard-risk-chart-precip {
+  fill: #6366f1;
+  opacity: 0.65;
+}
+
+.orchard-risk-chart-wet {
+  fill: #0891b2;
+  opacity: 0.55;
+}
+
+.orchard-risk-chart-tick {
+  font-size: 9px;
+  fill: #6b7280;
+}
+
+.orchard-risk-chart-hint {
+  margin: 8px 0 0;
+  font-size: var(--orchard-risk-fine-size);
+  color: var(--orchard-risk-muted);
+}
+
+.orchard-risk-weather-table-details {
+  margin-top: 12px;
+  font-size: 0.92rem;
+}
+
+.orchard-risk-weather-table-details summary {
+  cursor: pointer;
+  color: #166534;
+  font-weight: 600;
+}
+
+.orchard-risk-focus-points {
+  margin: 0 0 16px;
+  padding-left: 1.25em;
+}
+
+.orchard-risk-focus-points li {
+  margin-bottom: 6px;
+}
+
+.orchard-risk-infection-row.is-selected td {
+  background: var(--orchard-risk-green-soft);
+}
+
+.orchard-risk-infection-row.is-selected .orchard-risk-disease-link {
+  font-weight: 800;
+}

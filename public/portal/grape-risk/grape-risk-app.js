@@ -1,5 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
   const Chrome = window.OrchardRiskChrome;
+  const Sections = window.OrchardRiskSections;
   const PAGE = Chrome.pageConfig();
   const escapeHtml = Chrome.escapeHtml;
   const displayText = Chrome.displayText;
@@ -7,103 +8,10 @@ document.addEventListener("DOMContentLoaded", () => {
 
   const root = document.getElementById("grape-risk-root");
   let selectedDiseaseId = GrapeRiskModel.DISEASE_ORDER[0];
+  const chartToggles = { ...Sections.DEFAULT_TOGGLES };
 
   function riskPill(level) {
     return Chrome.riskPill(level, GrapeRiskModel.RISK);
-  }
-
-  function renderCurrentTable(state) {
-    const rows = state.currentRisks
-      .map(
-        (d) => `<tr class="grape-risk-disease-row orchard-risk-infection-row${d.id === state.selectedDiseaseId ? " is-selected" : ""}" data-disease-id="${d.id}" tabindex="0" role="button">
-        <td><span class="grape-disease-link">${displayText(d.name)}</span></td>
-        <td>${riskPill(d.level)}</td>
-        <td>${displayText(d.reason)}</td>
-        <td class="grape-muted">${displayText(d.watchConditions)}</td>
-      </tr>`
-      )
-      .join("");
-
-    return `<section class="orchard-risk-section grape-risk-panel grape-risk-panel--focus" aria-labelledby="current-heading">
-      <h2 id="current-heading" class="grape-risk-panel-title">病害別リスク一覧${state.isLive ? "" : "（参考表示）"}</h2>
-      <p class="grape-risk-lead">行を選択すると詳細と5日予報の根拠を表示します。</p>
-      <div class="grape-risk-table-wrap">
-        <table class="grape-risk-table">
-          <thead><tr><th>病害</th><th>判定</th><th>判定理由</th><th>注意気象条件</th></tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-      <div id="grape-disease-detail"></div>
-    </section>`;
-  }
-
-  function renderDiseaseDetail(state) {
-    const d = state.selectedDisease;
-    const samplePhoto =
-      typeof OrchardDiseaseSamplePhotos !== "undefined"
-        ? OrchardDiseaseSamplePhotos.renderHtml(d.id)
-        : "";
-    return `<article class="grape-risk-detail">
-      <h3>${displayText(d.name)}${state.isLive ? "" : ` ${Chrome.demoBadge()}`}</h3>
-      <p>${displayText(d.summary)}</p>
-      ${samplePhoto}
-      <dl class="grape-risk-dl">
-        <dt>病原菌</dt><dd>${displayText(d.pathogen)}</dd>
-        <dt>感染に注意すべき気象</dt><dd>${displayText(d.watchConditions)}</dd>
-      </dl>
-    </article>`;
-  }
-
-  function renderHeatmap(state) {
-    const days = GrapeRiskModel.getDayLabels();
-    const header = days.map((l) => `<th>${displayText(l)}</th>`).join("");
-    const rows = state.infectionMatrix
-      .map((row) => {
-        const cells = row.days
-          .map(
-            (d) =>
-              `<td title="${escapeHtml(row.name)} ${escapeHtml(d.label)}: ${GrapeRiskModel.RISK[d.level].label}">${riskPill(d.level)}</td>`
-          )
-          .join("");
-        const sel =
-          row.diseaseId === state.selectedDiseaseId ? " is-selected" : "";
-        return `<tr class="grape-heat-row orchard-risk-infection-row${sel}" data-disease-id="${row.diseaseId}">
-          <td><button type="button" class="orchard-risk-disease-link grape-heat-disease-btn" data-disease-id="${row.diseaseId}">${displayText(row.name)}</button></td>
-          ${cells}
-        </tr>`;
-      })
-      .join("");
-
-    const det = state.selectedDetail;
-    const selName = state.selectedDisease.name;
-
-    return `<section class="orchard-risk-section grape-risk-panel grape-risk-panel--focus" aria-labelledby="infection-heading">
-      <h2 id="infection-heading" class="grape-risk-panel-title">感染リスク予報（今後5日${state.isLive ? "" : "・参考表示"}）</h2>
-      <p class="grape-risk-lead orchard-infection-lead">これから5日間、感染のリスクが高いかどうかを色で示します。表の病害名を押すと、下に判定の目安が出ます。</p>
-      <div class="grape-heat-legend" aria-hidden="true">
-        <span><i class="dot risk-low"></i>低</span>
-        <span><i class="dot risk-medium"></i>中</span>
-        <span><i class="dot risk-high"></i>高</span>
-      </div>
-      <p class="grape-risk-hint">各マスに「低・中・高」を表示しています。選択病害の判定理由は下記テキストでも確認できます。</p>
-      <div class="orchard-risk-table-wrap grape-risk-table-wrap">
-        <table class="orchard-risk-infection-table grape-risk-table grape-heat-table">
-          <thead><tr><th>病害名</th>${header}</tr></thead>
-          <tbody>${rows}</tbody>
-        </table>
-      </div>
-      <div class="grape-infection-focus">
-        <h3>選択中: ${displayText(selName)}</h3>
-        <ul class="grape-focus-list">
-          <li><strong>${displayText("感染危険")}が高まる日（仮）:</strong> ${displayText(det.highDays || "—")}</li>
-          <li><strong>気温:</strong> ${displayText(det.tempNote || "—")}</li>
-          <li><strong>降水量:</strong> ${displayText(det.precipNote || "—")}</li>
-          <li><strong>${displayText("推定葉面濡れ")}:</strong> ${displayText(det.wetNote || "—")}</li>
-          <li><strong>湿度:</strong> ${displayText(det.humidityNote || "—")}</li>
-        </ul>
-        <p class="grape-rationale">${displayText(det.rationale || "")}</p>
-      </div>
-    </section>`;
   }
 
   function onsetCardBadge(state, item) {
@@ -153,7 +61,7 @@ document.addEventListener("DOMContentLoaded", () => {
           <h3>${displayText(item.diseaseName)}${onsetCardBadge(state, item)}</h3>
           <dl class="grape-risk-dl grape-onset-dl">
             <dt>${displayText(infectionLabel)}</dt><dd>${displayText(item.infectionWindow)}</dd>
-            <dt>${displayText("発病予測")}時期</dt><dd>${displayText(item.onsetWindow)}</dd>
+            <dt>発病時期（推定）</dt><dd>${displayText(item.onsetWindow)}</dd>
             <dt>確度</dt><dd>${riskPill(confLevel)} <span class="grape-muted">${displayText("（感染危険度とは別）")}</span></dd>
             ${
               item.gddSinceInfectionDayC != null
@@ -174,8 +82,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }).join("");
 
     return `<section class="orchard-risk-section grape-risk-panel grape-risk-panel--focus" aria-labelledby="onset-heading">
-      <h2 id="onset-heading" class="grape-risk-panel-title">発病予測（簡易${state.isLive ? "・気象連動" : "・参考表示"}）</h2>
-      <p class="grape-risk-lead">${state.isLive ? "API の発病予測（感染危険ピーク日＋文献ベースの潜伏期／簡易 GDD）。数値は警戒目安です。" : "地点未設定時は発病予測のみ表示例です（感染危険もサンプル）。"}晩腐病は感染と果実症状のタイムラグに注意。</p>
+      <h2 id="onset-heading" class="grape-risk-panel-title">発病の目安${state.isLive ? "" : "（参考表示）"}</h2>
+      <p class="grape-risk-lead">${state.isLive ? "感染危険ピーク日と文献ベースの潜伏期／簡易 GDD による目安です。晩腐病は感染と果実症状のタイムラグに注意。" : "地点未設定時は表示例です。"}</p>
       <div class="grape-onset-grid">${cards}</div>
       ${
         state.isLive
@@ -185,97 +93,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <p class="grape-muted">黄: 発病ウィンドウの重なりイメージ（表示例）</p>
       </div>`
       }
-    </section>`;
-  }
-
-  function renderWeatherChart(state) {
-    const data = state.hourly;
-    const w = 640;
-    const h = 200;
-    const pad = { l: 40, r: 12, t: 12, b: 28 };
-    const innerW = w - pad.l - pad.r;
-    const innerH = h - pad.t - pad.b;
-
-    const temps = data.map((d) => d.temp);
-    const hums = data.map((d) => d.humidity);
-    const maxT = Math.max(...temps, 1);
-    const minT = Math.min(...temps, 0);
-
-    function x(i) {
-      return pad.l + (i / (data.length - 1)) * innerW;
-    }
-    function yTemp(v) {
-      return pad.t + innerH - ((v - minT) / (maxT - minT || 1)) * innerH;
-    }
-    function yHum(v) {
-      return pad.t + innerH - (v / 100) * innerH;
-    }
-
-    const tempLine = data
-      .map((d, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${yTemp(d.temp).toFixed(1)}`)
-      .join(" ");
-    const humLine = data
-      .map((d, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${yHum(d.humidity).toFixed(1)}`)
-      .join(" ");
-
-    const precipBars = data
-      .map((d, i) => {
-        if (d.precip <= 0) return "";
-        const barH = Math.min(40, d.precip * 15);
-        const bx = x(i) - 4;
-        const by = pad.t + innerH - barH;
-        return `<rect class="grape-chart-precip" x="${bx}" y="${by}" width="8" height="${barH}" />`;
-      })
-      .join("");
-
-    const wetBars = data
-      .map((d, i) => {
-        if (d.leafWetHours <= 0) return "";
-        const barH = Math.min(30, d.leafWetHours * 20);
-        const bx = x(i) - 2;
-        const by = pad.t + innerH - barH;
-        return `<rect class="grape-chart-wet" x="${bx}" y="${by}" width="4" height="${barH}" opacity="0.7" />`;
-      })
-      .join("");
-
-    const ticks = [0, 12, 24, 36, 47]
-      .filter((i) => data[i])
-      .map(
-        (i) =>
-          `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" class="grape-chart-tick">${displayText(data[i].label)}</text>`
-      )
-      .join("");
-
-    return `<section class="orchard-risk-section grape-risk-panel" aria-labelledby="weather-heading">
-      <h2 id="weather-heading" class="grape-risk-panel-title">気象データ（${state.isLive ? "5日集計" : "時間別・参考表示"}）</h2>
-      <p class="grape-risk-lead">${state.isLive ? "API から取得した日次集計です。" : "感染危険予報の根拠確認用。実 API 未接続の仮波形です。"}</p>
-      <div class="grape-chart-legend">
-        <span class="lg-temp">気温</span>
-        <span class="lg-hum">湿度</span>
-        <span class="lg-pre">降水量</span>
-        <span class="lg-wet">${displayText("推定葉面濡れ")}</span>
-      </div>
-      <div class="grape-chart-wrap">
-        <svg class="grape-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="気温・湿度・降水・葉面濡れのサンプルグラフ">
-          <rect x="${pad.l}" y="${pad.t}" width="${innerW}" height="${innerH}" fill="#f9fafb" stroke="#e5e7eb" />
-          ${precipBars}
-          ${wetBars}
-          <path d="${tempLine}" fill="none" stroke="#15803d" stroke-width="2" />
-          <path d="${humLine}" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3" />
-          ${ticks}
-        </svg>
-      </div>
-      <p class="grape-risk-hint">${displayText("※ 葉面濡れ時間は推定値です（実測ではありません）。")}</p>
-    </section>`;
-  }
-
-  function renderTips(state) {
-    const items = state.tips.map((t) => `<li>${displayText(t)}</li>`).join("");
-    return `<section class="orchard-risk-section grape-risk-panel" aria-labelledby="tips-heading">
-      <h2 id="tips-heading" class="grape-risk-panel-title">今日の管理ポイント${state.isLive ? "" : "（参考表示）"}</h2>
-      <p class="grape-risk-lead">防除指示・農薬使用は表示しません。気象と生育ステージ向けの注意例です。</p>
-      <ul class="grape-tips-list">${items}</ul>
-      <p class="grape-muted">現在の設定: ${escapeHtml(state.settings.locationLabel)}／${escapeHtml(state.settings.variety)}／${escapeHtml(state.cultivationLabel)}</p>
     </section>`;
   }
 
@@ -296,34 +113,13 @@ document.addEventListener("DOMContentLoaded", () => {
     </div>`;
   }
 
-  function bindInteractions(state) {
-    function pickDisease(id) {
-      selectedDiseaseId = id;
-      queueMicrotask(() => render());
-    }
-
+  function bindStageButtons() {
     root.querySelectorAll(".grape-risk-stage").forEach((btn) => {
       btn.addEventListener("click", () => {
         const id = btn.getAttribute("data-stage-id");
         if (!id) return;
         GrapeRiskModel.saveGrowthStageId(id);
         queueMicrotask(() => render());
-      });
-    });
-
-    root.querySelectorAll("[data-disease-id]").forEach((el) => {
-      const id = el.getAttribute("data-disease-id");
-      el.addEventListener("click", (e) => {
-        if (el.classList.contains("grape-heat-disease-btn")) {
-          e.preventDefault();
-        }
-        pickDisease(id);
-      });
-      el.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          pickDisease(id);
-        }
       });
     });
   }
@@ -333,58 +129,49 @@ document.addEventListener("DOMContentLoaded", () => {
   let lastPaintedState = null;
 
   function paintState(state) {
-    lastPaintedState = state;
-    const errBanner = Chrome.renderStatusBanners({
-      fetchError: state.fetchError ? displayText(state.fetchError) : "",
-      liveFetchInProgress: state.liveFetchInProgress,
-      fallbackNote: "（参考表示にフォールバック）",
-    });
-    const cultNote =
-      state.isLive && state.grapeCultivationInfectionNote
-        ? `<p class="orchard-risk-note grape-cultivation-note" role="status">${displayText(state.grapeCultivationInfectionNote)}</p>`
-        : "";
-    root.innerHTML = `
-      <header class="orchard-risk-header grape-risk-header">
-        ${Chrome.renderHeaderBar({
-          title: PAGE.title || "ぶどう病害リスク予報",
-          cropId: "grape",
-          settingsBtnId: "grape-risk-settings-btn",
-        })}
-        ${errBanner}
-        ${cultNote}
-        <div class="orchard-risk-meta grape-risk-meta">
+    lastPaintedState = OrchardRiskPerennialUi.paintPerennialCropPage({
+      root,
+      Chrome,
+      Sections,
+      state,
+      Model: GrapeRiskModel,
+      PAGE,
+      cropId: "grape",
+      chartToggles,
+      selectedDiseaseId,
+      settingsBtnId: "grape-risk-settings-btn",
+      renderGrowthStages,
+      renderOnset,
+      headerExtrasBeforeMeta: (merged) =>
+        merged.isLive && merged.grapeCultivationInfectionNote
+          ? `<p class="orchard-risk-note grape-cultivation-note" role="status">${displayText(merged.grapeCultivationInfectionNote)}</p>`
+          : "",
+      headerMetaHtml: (merged) => `
           ${
             typeof OrchardRiskLocationUI !== "undefined"
               ? OrchardRiskLocationUI.metaLocationHtml()
-              : `<span><strong>地点:</strong> ${escapeHtml(state.settings.locationLabel)}</span>`
+              : `<span><strong>地点:</strong> ${escapeHtml(merged.settings.locationLabel)}</span>`
           }
-          <span><strong>品種:</strong> ${escapeHtml(state.settings.variety)}${
-            state.isLive && state.varietyFactor != null && state.varietyFactor !== 1
-              ? `（基準係数 ×${Number(state.varietyFactor).toFixed(2)}）`
+          <span><strong>品種:</strong> ${escapeHtml(merged.settings.variety)}${
+            merged.isLive && merged.varietyFactor != null && merged.varietyFactor !== 1
+              ? `（基準係数 ×${Number(merged.varietyFactor).toFixed(2)}）`
               : ""
           }</span>
-          <span><strong>栽培方式:</strong> ${escapeHtml(state.cultivationLabel)}</span>
-          <span><strong>生育:</strong> ${escapeHtml(state.stageLabel)}</span>
-          <span><strong>更新:</strong> ${escapeHtml(state.updatedAt)}（表示時刻・JST）${
-            state.dataSourceLabel ? ` · ${escapeHtml(state.dataSourceLabel)}` : ""
-          }</span>
-        </div>
-        ${renderGrowthStages(state)}
-      </header>
-      ${renderHeatmap(state)}
-      ${renderOnset(state)}
-      ${renderWeatherChart(state)}
-      ${renderCurrentTable(state)}
-      ${renderTips(state)}
-    `;
-
-    const detailHost = root.querySelector("#grape-disease-detail");
-    if (detailHost) {
-      detailHost.innerHTML = renderDiseaseDetail(state);
-      OrchardDiseaseSamplePhotos?.bindFallback(detailHost);
-    }
-
-    bindInteractions(state);
+          <span><strong>栽培方式:</strong> ${escapeHtml(merged.cultivationLabel)}</span>
+          <span><strong>生育:</strong> ${escapeHtml(merged.stageLabel)}</span>
+          <span><strong>更新:</strong> ${escapeHtml(merged.updatedAt)}（表示時刻・JST）${
+            merged.dataSourceLabel ? ` · ${escapeHtml(merged.dataSourceLabel)}` : ""
+          }</span>`,
+      onPickDisease: (id) => {
+        selectedDiseaseId = id;
+        queueMicrotask(() => render());
+      },
+      onChartToggle: () => {
+        if (lastPaintedState) paintState(lastPaintedState);
+      },
+    });
+    selectedDiseaseId = lastPaintedState.selectedDiseaseId;
+    bindStageButtons();
   }
 
   async function render() {

@@ -13,8 +13,12 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   const Chrome = window.OrchardRiskChrome;
+  const Sections = window.OrchardRiskSections;
   const escapeHtml = Chrome.escapeHtml;
   const displayText = Chrome.displayText;
+
+  let selectedDiseaseId = null;
+  const chartToggles = { ...Sections.DEFAULT_TOGGLES };
 
   const root = document.getElementById("apple-risk-root");
   const modal = document.getElementById("apple-risk-settings-modal");
@@ -52,7 +56,7 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   function getDetailsHost() {
-    return root?.querySelector("#apple-risk-disease-details");
+    return root?.querySelector(`#${Sections.DETAIL_HOST_ID}`);
   }
 
   function renderRiskPill(levelKey) {
@@ -104,27 +108,73 @@ document.addEventListener("DOMContentLoaded", () => {
     return `<span class="apple-risk-variety-display"><strong>品種:</strong> ${escapeHtml(dashboard.variety)}</span>`;
   }
 
-  function renderInfectionTable(dashboard) {
-    if (!dashboard.infectionByDisease.length) return "";
-    const dayLabels = dashboard.infectionByDisease[0].days.map((d) => d.label);
-    let rows = "";
-    for (const disease of dashboard.infectionByDisease) {
-      const cells = disease.days
-        .map((d) => `<td>${renderRiskPill(d.level)}</td>`)
-        .join("");
-      rows += `<tr>
-        <td><button type="button" class="orchard-risk-disease-link disease-link" data-disease-id="${disease.id}">${displayText(disease.name)}</button></td>
-        ${cells}
-      </tr>`;
-    }
-    const headerCells = dayLabels.map((l) => `<th>${displayText(l)}</th>`).join("");
-    return `<div class="orchard-risk-table-wrap apple-risk-table-wrap">
-      <table class="orchard-risk-infection-table apple-risk-table">
-        <thead><tr><th>病害名</th>${headerCells}</tr></thead>
-        <tbody>${rows}</tbody>
-      </table>
-      ${renderInfectionPhenologyFootnotes(dashboard)}
-    </div>`;
+  function infectionMatrixFromDashboard(dashboard) {
+    return dashboard.infectionByDisease.map((d) => ({
+      diseaseId: d.id,
+      name: d.name,
+      days: d.days,
+    }));
+  }
+
+  function weatherDetailForDisease(dashboard, disease) {
+    const w0 = dashboard.weather5d?.[0];
+    if (!w0 || !disease?.days) return null;
+    const highDays =
+      disease.days
+        .filter((d) => d.level === "high" || d.level === "caution")
+        .map((d) => d.label)
+        .join("・") || "—";
+    const wind =
+      w0.maxWindMs != null
+        ? `最大 ${formatWeatherNum(w0.maxWindMs)} m/s${w0.maxWindCompass ? `・${w0.maxWindCompass}風` : ""}（MET 予報）`
+        : "—（風データなし）";
+    return {
+      highDays,
+      tempNote: `${formatWeatherNum(w0.minTemp)}〜${formatWeatherNum(w0.maxTemp)}℃`,
+      precipNote: `${formatWeatherNum(w0.precipMm)} mm/日`,
+      humidityNote: `相対湿度 ${Math.round(Number(w0.humidityPct)) || "—"}%`,
+      wetNote: `推定葉面濡れ ${formatWeatherNum(w0.leafWetHours)} h/日`,
+      windNote: wind,
+    };
+  }
+
+  function paintDiseaseDetailPanel(dashboard) {
+    const disease = dashboard.infectionByDisease.find(
+      (d) => d.id === selectedDiseaseId
+    );
+    if (!disease) return;
+    const today = disease.days?.[0];
+    const level = today?.level;
+    const extra = `${renderOnsetModelNote(disease)}
+      <p class="apple-risk-fine-print">${displayText(disease.summary)}</p>
+      <p class="apple-risk-fine-print apple-risk-demo-badge" style="margin-top:8px">${displayText(dashboard.dataSourceLabel)}</p>`;
+    const html = Sections.renderDiseaseDetailPanel({
+      diseaseId: disease.id,
+      name: disease.name,
+      isLive: dashboard.dataSource === "live",
+      level,
+      riskTable: {
+        low: { label: "低", className: "risk-low" },
+        medium: { label: "中", className: "risk-medium" },
+        caution: { label: "中", className: "risk-medium" },
+        high: { label: "高", className: "risk-high" },
+      },
+      watchPoint: disease.watchPoint || disease.summary,
+      pathogen: disease.pathogen,
+      mainSeason: disease.mainSeason,
+      infectionTempC: disease.infectionTempC,
+      wetHours: disease.wetHours,
+      infectionFactors: disease.infectionFactors,
+      selectedDetail: weatherDetailForDisease(dashboard, disease),
+      rationale: disease.rationale,
+      photoOptions: {
+        figureClass: "apple-risk-sample-photo",
+        captionClass: "apple-risk-sample-caption",
+        creditClass: "apple-risk-fine-print apple-risk-sample-credit",
+      },
+      extraHtml: extra,
+    });
+    Sections.paintDiseaseDetailHost(root, html);
   }
 
   function renderRationales(dashboard) {
@@ -509,50 +559,37 @@ document.addEventListener("DOMContentLoaded", () => {
     return `<p class="apple-risk-fine-print model-note">【技術メモ】感染モデル（${displayText(m.type)}）— ${displayText(m.note || "")}</p>`;
   }
 
-  function showDiseaseDetails(diseaseId, dashboard) {
-    const detailsHost = getDetailsHost();
-    const disease = dashboard.infectionByDisease.find((d) => d.id === diseaseId);
-    if (!disease || !detailsHost) return;
-
-    const watchPoint = disease.watchPoint || disease.summary;
-    const factors = disease.infectionFactors
-      .map((f) => `<li>${displayText(f)}</li>`)
-      .join("");
-
-    detailsHost.innerHTML = `<div class="apple-risk-details" role="region" aria-labelledby="disease-detail-title">
-      <h3 id="disease-detail-title" class="apple-risk-details-title">${displayText(disease.name)}</h3>
-      <p class="apple-risk-details-point">${displayText(watchPoint)}</p>
-      ${
-        typeof OrchardDiseaseSamplePhotos !== "undefined"
-          ? OrchardDiseaseSamplePhotos.renderHtml(diseaseId, {
-              figureClass: "apple-risk-sample-photo",
-              captionClass: "apple-risk-sample-caption",
-              creditClass: "apple-risk-fine-print apple-risk-sample-credit",
-            })
-          : ""
-      }
-      <dl class="apple-risk-details-keys">
-        <div><dt>いちばん気をつける時期</dt><dd>${displayText(disease.mainSeason || "—")}</dd></div>
-        <div><dt>感染しやすい気温の目安</dt><dd>${displayText(disease.infectionTempC || "—")}</dd></div>
-        <div><dt>葉や果が濡れる時間</dt><dd>${displayText(disease.wetHours || "—")}</dd></div>
-      </dl>
-      <p class="apple-risk-details-subhead">そろっていると感染しやすい条件</p>
-      <ul class="apple-risk-details-factors">${factors}</ul>
-      <div class="apple-risk-details-tech">
-        <p class="apple-risk-fine-print"><strong>病原の名前:</strong> ${displayText(disease.pathogen)}</p>
-        <p class="apple-risk-fine-print">${displayText(disease.summary)}</p>
-        ${renderOnsetModelNote(disease)}
-        <p class="apple-risk-fine-print"><strong>今回の予測の根拠（短文）:</strong> ${displayText(disease.rationale)}</p>
-        <p class="apple-risk-fine-print">品種「${escapeHtml(dashboard.variety)}」— ${
-          dashboard.dataSource === "live"
-            ? "品種ごとの係数を感染リスクに反映しています。"
-            : "気象とつながったときに品種係数を反映します。"
-        }</p>
-        <p class="apple-risk-fine-print apple-risk-demo-badge" style="margin-top:8px">${displayText(dashboard.dataSourceLabel)}</p>
-      </div>
-    </div>`;
-    OrchardDiseaseSamplePhotos?.bindFallback(detailsHost);
-    detailsHost.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  function renderWeatherNumericTable(dashboard) {
+    const cols = Array.isArray(dashboard.weather5d) ? dashboard.weather5d : [];
+    const marssoninaGddRow =
+      dashboard.cropId === "apple" &&
+      !isBloomUnsetForPrediction(dashboard) &&
+      cols.some((c) => typeof c.marssoninaGddDayC === "number")
+        ? (c) =>
+            typeof c.marssoninaGddDayC === "number"
+              ? `${Math.round(c.marssoninaGddDayC)}日℃`
+              : "—"
+        : null;
+    const extraRowsHtml =
+      marssoninaGddRow && dashboard.cropId === "apple"
+        ? `<div class="orchard-risk-weather-row">
+        <div class="label">褐斑GDD</div>
+        ${cols
+          .map((c) =>
+            typeof c.marssoninaGddDayC === "number"
+              ? `<div class="orchard-risk-weather-cell">${Math.round(c.marssoninaGddDayC)}日℃</div>`
+              : '<div class="orchard-risk-weather-cell">—</div>'
+          )
+          .join("")}
+      </div>`
+        : "";
+    const foot =
+      dashboard.cropId === "apple" && isBloomUnsetForPrediction(dashboard)
+        ? renderPhenologySettingsNudge(
+            "開花始期が未設定のため、褐斑 GDD 積算行は数値表に表示していません。"
+          )
+        : "";
+    return Sections.renderPomeNumericWeatherTable(cols, extraRowsHtml, foot);
   }
 
   function paintDashboard(dashboard) {
@@ -562,6 +599,13 @@ document.addEventListener("DOMContentLoaded", () => {
       dashboard.growthStages.find((s) => s.id === dashboard.growthStageId)?.label ||
       "—";
     const cultivationLabel = Model.pomeCultivationLabel(dashboard.cultivationId);
+    if (
+      !selectedDiseaseId ||
+      !dashboard.infectionByDisease.some((d) => d.id === selectedDiseaseId)
+    ) {
+      selectedDiseaseId = dashboard.infectionByDisease[0]?.id ?? null;
+    }
+  const isLive = dashboard.dataSource === "live";
     root.innerHTML = `
       <header class="orchard-risk-header apple-risk-header">
         ${Chrome.renderHeaderBar({
@@ -598,14 +642,12 @@ document.addEventListener("DOMContentLoaded", () => {
         </div>
       </header>
 
-      ${Chrome.renderSection({
-        id: "infection-heading",
-        title: "感染リスク予報（今後5日）",
-        lead: `これから5日間、感染のリスクが高いかどうかを色で示します。表の<strong class="apple-risk-em">病害名</strong>を押すと、罹病果実の写真とくわしい説明が下に出ます。`,
-        leadClass: "orchard-infection-lead",
-        body: `
-        ${renderInfectionTable(dashboard)}
-        <div id="apple-risk-disease-details" style="margin-top:12px"></div>`,
+      ${Sections.renderInfectionSection({
+        matrix: infectionMatrixFromDashboard(dashboard),
+        selectedDiseaseId,
+        isLive,
+        footnotesHtml: renderInfectionPhenologyFootnotes(dashboard),
+        cellHtml: (d) => renderRiskPill(d.level),
       })}
 
       <section class="orchard-risk-section apple-risk-section" aria-labelledby="onset-heading">
@@ -614,27 +656,36 @@ document.addEventListener("DOMContentLoaded", () => {
         <div class="apple-risk-onset-list">${renderOnset(dashboard)}</div>
       </section>
 
-      <section class="apple-risk-section" aria-labelledby="weather-heading">
-        <h2 id="weather-heading">6日間の天気の目安</h2>
-        <p class="apple-risk-section-lead">表の日付と同じ6日間の気温・雨・湿度です。葉が濡れていた時間は<strong class="apple-risk-em">推定値</strong>です（下段の小さな文字を参照）。</p>
-        ${renderWeather(dashboard)}
-      </section>
+      ${Sections.renderWeatherSection({
+        weather5d: dashboard.weather5d,
+        isLive,
+        numericTableHtml: renderWeatherNumericTable(dashboard),
+        toggles: chartToggles,
+      })}
 
-      <section class="apple-risk-section" aria-labelledby="rationale-heading">
-        <h2 id="rationale-heading">くわしい説明（折りたたみ）</h2>
-        <p class="apple-risk-section-lead">専門的な根拠や論文名は<strong class="apple-risk-em">小さな文字</strong>にまとめています。まずは上の表と写真をご覧ください。</p>
-        ${renderRationales(dashboard)}
-      </section>
+      ${Sections.renderDeepSection({
+        tips: [],
+        collapsibleHtml: renderRationales(dashboard),
+        isLive,
+      })}
     `;
+
+    paintDiseaseDetailPanel(dashboard);
 
     document
       .getElementById("apple-risk-settings-btn")
       ?.addEventListener("click", openSettingsModal);
 
-    root.querySelectorAll(".disease-link").forEach((btn) => {
-      btn.addEventListener("click", () =>
-        showDiseaseDetails(btn.getAttribute("data-disease-id"), dashboard)
-      );
+    Sections.bindInfectionDiseasePick(root, (id) => {
+      selectedDiseaseId = id;
+      Sections.highlightInfectionRow(root, id);
+      paintDiseaseDetailPanel(lastRenderedDashboard || dashboard);
+    });
+
+    Sections.bindChartToggles(root, chartToggles, () => {
+      if (lastRenderedDashboard) {
+        paintDashboard(lastRenderedDashboard);
+      }
     });
 
     root.querySelectorAll(".apple-risk-stage").forEach((btn) => {

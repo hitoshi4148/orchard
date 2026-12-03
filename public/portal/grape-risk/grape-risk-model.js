@@ -240,10 +240,22 @@ const GrapeRiskModel = (() => {
         precip,
         humidity: Math.round(rh),
         leafWetHours: wet,
+        dayOffset: Math.floor(i / 8),
       });
     }
     return rows;
   })();
+
+  const MOCK_WEATHER_5D = getDayLabels().map((label, i) => ({
+    dayOffset: i,
+    label,
+    avgTemp: 14 + i * 0.5,
+    maxTemp: 18 + i,
+    minTemp: 10 + i * 0.4,
+    precipMm: i === 1 ? 3 : 0.4,
+    humidityPct: 70 + i,
+    leafWetHours: i === 1 ? 4 : 1,
+  }));
 
   const MOCK_TIPS = [
     "【仮】降雨が予想されるため、べと病の感染条件（葉面濡れ）に注意してください。",
@@ -347,6 +359,7 @@ const GrapeRiskModel = (() => {
       infectionMatrix,
       onset,
       hourly: MOCK_HOURLY,
+      weather5d: MOCK_WEATHER_5D,
       tips: MOCK_TIPS,
       selectedDiseaseId,
       selectedDisease: selected,
