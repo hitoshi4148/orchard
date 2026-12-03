@@ -62,11 +62,23 @@ export async function reverseGeocodeDetail(
   url.searchParams.set("accept-language", "ja");
   url.searchParams.set("zoom", "12");
 
-  const response = await fetch(url.toString(), {
-    headers: {
-      "User-Agent": "tool-portal/0.1 (contact: hitoshi.yoshinobu@gmail.com)",
-    },
-  });
+  let response: Response;
+  try {
+    response = await fetch(url.toString(), {
+      headers: {
+        "User-Agent": "tool-portal/0.1 (contact: hitoshi.yoshinobu@gmail.com)",
+      },
+      signal: AbortSignal.timeout(8_000),
+    });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
+    ) {
+      throw new Error("地名の取得が時間内に終わりませんでした");
+    }
+    throw error;
+  }
 
   if (!response.ok) {
     throw new Error(`Geocoding error: ${response.status}`);

@@ -144,14 +144,30 @@ export function filterDailyByDateRange(
   return daily.filter((row) => row.date >= startDate && row.date <= endDate);
 }
 
+const NASA_TIMEOUT_MS = 12_000;
+
 async function fetchRaw(url: string) {
-  const response = await fetch(url);
+  let response: Response;
+  try {
+    response = await fetch(url, { signal: AbortSignal.timeout(NASA_TIMEOUT_MS) });
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      (error.name === "TimeoutError" || error.name === "AbortError")
+    ) {
+      throw new Error("NASA POWER が時間内に応答しませんでした");
+    }
+    throw error;
+  }
   if (!response.ok) {
     throw new Error(`NASA POWER API error: ${response.status}`);
   }
 
-  const data = await response.json();
-  const messages = data.messages as Array<{ severity: string; message: string }> | undefined;
+  const data = (await response.json()) as {
+    messages?: Array<{ severity: string; message: string }>;
+    properties?: { parameter?: Record<string, Record<string, number>> };
+  };
+  const messages = data.messages;
   const errors = messages?.filter((msg) => msg.severity === "ERROR") ?? [];
   if (errors.length > 0) {
     throw new Error(`NASA POWER API error: ${errors.map((m) => m.message).join(", ")}`);

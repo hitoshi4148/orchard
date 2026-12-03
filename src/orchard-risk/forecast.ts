@@ -316,6 +316,13 @@ export async function fetchOrchardRiskForecast(
   const today = jstTodayString();
   const endDate = addDaysToDateString(today, -1);
   const startDate = addDaysToDateString(today, -14);
+  let nasaHistoryMissing = false;
+  const nasaHistoryFallback =
+    <T>(fallback: T) =>
+    (): T => {
+      nasaHistoryMissing = true;
+      return fallback;
+    };
 
   let marssoninaWindow = null as ReturnType<
     typeof resolveMarssoninaNasaWindow
@@ -394,8 +401,12 @@ export async function fetchOrchardRiskForecast(
     appleScabGddDaily,
     appleScabSeasonHourly,
   ] = await Promise.all([
-    fetchNasaPowerDaily(lat, lon, startDate, endDate),
-    fetchNasaPowerHourly(lat, lon, startDate, endDate),
+    fetchNasaPowerDaily(lat, lon, startDate, endDate).catch(
+      nasaHistoryFallback<DailyWeatherRecord[]>([])
+    ),
+    fetchNasaPowerHourly(lat, lon, startDate, endDate).catch(
+      nasaHistoryFallback<HourlyWeatherRecord[]>([])
+    ),
     fetchMetNorwayFromToday(lat, lon, 168),
     cropId === "apple" && marssoninaWindow && includeMarssoninaOnset
       ? fetchMarssoninaExplorationHourly(lat, lon, marssoninaWindow).catch(
@@ -687,7 +698,7 @@ export async function fetchOrchardRiskForecast(
     ),
     modelStatusByDisease,
     demoDiseaseIds,
-    dataSourceLabel: `MET Norway 予報 + NASA POWER 履歴（${cropLabel}${demoNote}）`,
+    dataSourceLabel: `MET Norway 予報 + NASA POWER 履歴（${cropLabel}${demoNote}）${nasaHistoryMissing ? "。履歴の一部は取れず、予報を中心に表示しています" : ""}`,
     updatedAt,
   };
 }

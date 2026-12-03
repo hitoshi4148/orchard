@@ -60,11 +60,11 @@ const API_RETRYABLE_STATUSES = new Set([502, 503, 504, 520, 524, 525]);
 const API_MAX_INFRA_RETRIES = 5;
 const API_RETRY_BASE_MS = 2000;
 const DASHBOARD_API_MAX_RETRIES = 2;
-const LIGHT_WEATHER_API_MAX_RETRIES = 2;
+const LIGHT_WEATHER_API_MAX_RETRIES = 1;
 const ORCHARD_NEWS_LOAD_DELAY_MS = 2000;
 const ORCHARD_NEWS_COLLECT_GAP_MS = 8000;
 const NEWS_COLLECT_API = "/portal/api/news/collect";
-const DASHBOARD_API_TIMEOUT_MS = 90000;
+const DASHBOARD_API_TIMEOUT_MS = 18000;
 let portalDataLoadSeq = 0;
 
 function isHtmlApiBody(text) {
@@ -218,6 +218,15 @@ async function fetchApiJson(url, init = {}) {
     }
     if (timer != null) {
       clearTimeout(timer);
+    }
+
+    if (text.includes("error code: 1102")) {
+      lastError = buildApiJsonError(response.status, text, apiPath);
+      if (attempt < 1) {
+        await sleep(700);
+        continue;
+      }
+      throw lastError;
     }
 
     if (shouldRetryInfraResponse(response.status, text)) {
@@ -803,7 +812,8 @@ function renderWeatherWidget(hourly, days, sprayDayStatus = {}) {
 
 async function fetchLocationGeocodeDetail(lat, lon) {
   const data = await fetchApiJson(
-    `${GEOCODE_API}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`
+    `${GEOCODE_API}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`,
+    { timeoutMs: 8000, maxRetries: 0 }
   );
 
   if (!data.success) {
@@ -1006,6 +1016,7 @@ async function loadPortalData() {
         data.weather.days,
         data.sprayDayStatus || buildSprayDayStatusesFromResults(data.sprayForecast)
       );
+      weatherLoading?.classList.add("hidden");
     }
     if (SHOW_PORTAL_INSIGHTS) {
       renderDiseaseRiskPanels({
@@ -2035,6 +2046,7 @@ async function triggerOrchardNewsCollect(location = loadOrchardLocation()) {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body,
+      signal: AbortSignal.timeout(20_000),
     });
     const data = await response.json();
     if (data?.success) {

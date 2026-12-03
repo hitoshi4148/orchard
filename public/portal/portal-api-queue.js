@@ -1,5 +1,6 @@
 /**
- * 果樹 Pages Functions（/portal/api/*, /portal/spray/api/*）への fetch を直列化する。
+ * ニュース収集など遅い API だけ直列化する。
+ * 気象・病害予報は待たせない。直列にすると、収集が止まったとき気象のスピナーが終わらなくなる。
  */
 const PortalApiQueue = (() => {
   let chain = Promise.resolve();
@@ -24,6 +25,11 @@ const PortalApiQueue = (() => {
     return path.startsWith("/portal/api/") || path.startsWith("/portal/spray/api/");
   }
 
+  function isQueuedPortalApi(url) {
+    const path = portalApiPathname(url);
+    return path.startsWith("/portal/api/news");
+  }
+
   function enqueue(task) {
     const run = chain.then(
       () => task(),
@@ -37,7 +43,7 @@ const PortalApiQueue = (() => {
   }
 
   function fetchPortal(url, init) {
-    if (!isPortalApiUrl(url)) {
+    if (!isPortalApiUrl(url) || !isQueuedPortalApi(url)) {
       return fetch(url, init);
     }
     return enqueue(() => fetch(url, init));

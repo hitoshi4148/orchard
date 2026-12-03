@@ -1236,7 +1236,7 @@ const OrchardRiskModel = (() => {
     );
     const retryable = new Set([502, 503, 504, 520, 524, 525]);
     let lastError = null;
-    for (let attempt = 0; attempt <= 2; attempt += 1) {
+    for (let attempt = 0; attempt <= 1; attempt += 1) {
       if (options.signal?.aborted) {
         throw new DOMException("Aborted", "AbortError");
       }
@@ -1250,7 +1250,7 @@ const OrchardRiskModel = (() => {
         const apiError = new Error(
           json.error || "気象 API の取得に失敗しました"
         );
-        if (retryable.has(res.status) && attempt < 2) {
+        if (retryable.has(res.status) && attempt < 1) {
           lastError = apiError;
           await new Promise((r) => setTimeout(r, 1200 * 2 ** attempt));
           if (options.signal?.aborted) {
@@ -1261,7 +1261,7 @@ const OrchardRiskModel = (() => {
         throw apiError;
       }
       if (text.includes("error code: 1102")) {
-        if (attempt < 2) {
+        if (attempt < 1) {
           lastError = new Error(orchardRiskHttpErrorMessage(text, res.status));
           await new Promise((r) => setTimeout(r, 2000 * 2 ** attempt));
           if (options.signal?.aborted) {
@@ -1273,7 +1273,7 @@ const OrchardRiskModel = (() => {
       }
       if (retryable.has(res.status)) {
         lastError = new Error(orchardRiskHttpErrorMessage(text, res.status));
-        if (attempt < 2) {
+        if (attempt < 1) {
           await new Promise((r) => setTimeout(r, 1200 * 2 ** attempt));
           if (options.signal?.aborted) {
             throw new DOMException("Aborted", "AbortError");

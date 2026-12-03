@@ -24,7 +24,7 @@
     demoSectionSuffix: "・参考表示",
     fetching:
       "気象データを更新しています…（下記は直前の表示または参考表示です）",
-    liveFetchTimeoutMs: 90_000,
+    liveFetchTimeoutMs: 36_000,
     liveFetchTimeoutMessage:
       "気象データの取得がタイムアウトしました。再読み込みしてください。",
     infectionLead:
