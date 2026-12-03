@@ -24,6 +24,9 @@
     demoSectionSuffix: "・参考表示",
     fetching:
       "気象データを更新しています…（下記は直前の表示または参考表示です）",
+    liveFetchTimeoutMs: 90_000,
+    liveFetchTimeoutMessage:
+      "気象データの取得がタイムアウトしました。再読み込みしてください。",
     infectionLead:
       "これから6日間、感染のリスクが高いかどうかを色で示します。表の病害名を押すと、下に参考写真と説明が常に表示されます。",
   };
@@ -125,6 +128,14 @@
     return `<div class="orchard-risk-meta">${innerHtml}</div>`;
   }
 
+  function armLiveFetchTimeout(abortController, ms = COPY.liveFetchTimeoutMs) {
+    return window.setTimeout(() => abortController.abort(), ms);
+  }
+
+  function isLiveFetchTimeout(abortError) {
+    return abortError?.name === "AbortError";
+  }
+
   function renderStatusBanners({ fetchError, liveFetchInProgress, fallbackNote }) {
     const note = fallbackNote || COPY.demoParen;
     if (fetchError) {
@@ -190,6 +201,8 @@
     renderHeaderBar,
     renderMetaRow,
     renderStatusBanners,
+    armLiveFetchTimeout,
+    isLiveFetchTimeout,
     renderFooterNavHtml,
     bindSettingsModal,
   };

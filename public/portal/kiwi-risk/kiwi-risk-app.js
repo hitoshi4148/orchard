@@ -204,6 +204,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     renderAbort = new AbortController();
     const { signal } = renderAbort;
+    const timeoutId = Chrome.armLiveFetchTimeout(renderAbort);
 
     const placeholder =
       lastPaintedState
@@ -229,7 +230,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (seq !== renderSeq) return;
       paintState(state);
     } catch (err) {
-      if (seq !== renderSeq || err?.name === "AbortError") return;
+      if (seq !== renderSeq) return;
+      if (Chrome.isLiveFetchTimeout(err)) {
+        paintState({
+          ...KiwiRiskModel.buildViewState(selectedDiseaseId),
+          fetchError: Chrome.COPY.liveFetchTimeoutMessage,
+        });
+        return;
+      }
+      if (err?.name === "AbortError") return;
       try {
         paintState({
           ...KiwiRiskModel.buildViewState(selectedDiseaseId),
@@ -240,6 +249,8 @@ document.addEventListener("DOMContentLoaded", () => {
           paintErr instanceof Error ? paintErr.message : String(paintErr)
         )}</p>`;
       }
+    } finally {
+      window.clearTimeout(timeoutId);
     }
   }
 

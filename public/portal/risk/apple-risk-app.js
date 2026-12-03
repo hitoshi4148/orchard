@@ -724,7 +724,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let refreshAbort = null;
   let phenologyRefreshTimer = null;
   let lastRenderedDashboard = null;
-  const LIVE_FETCH_TIMEOUT_MS = 45000;
+  const LIVE_FETCH_TIMEOUT_MS = Chrome.COPY.liveFetchTimeoutMs;
 
   function isRefreshInFlight() {
     return root.getAttribute("aria-busy") === "true";
@@ -745,9 +745,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     refreshAbort = new AbortController();
     const { signal } = refreshAbort;
-    const timeoutId = window.setTimeout(() => {
-      refreshAbort?.abort();
-    }, LIVE_FETCH_TIMEOUT_MS);
+    const timeoutId = Chrome.armLiveFetchTimeout(refreshAbort, LIVE_FETCH_TIMEOUT_MS);
 
     root.setAttribute("aria-busy", "true");
 
@@ -780,8 +778,7 @@ document.addEventListener("DOMContentLoaded", () => {
             ? lastRenderedDashboard
             : Model.buildDashboard(cropId)),
           liveFetchInProgress: false,
-          fetchError:
-            "気象データの取得がタイムアウトしました。再読み込みしてください。",
+          fetchError: Chrome.COPY.liveFetchTimeoutMessage,
         });
         return;
       }
