@@ -57,6 +57,10 @@
       isLive: merged.isLive,
     });
 
+    function headerExtraHtml(value) {
+      return typeof value === "function" ? value(merged) : value || "";
+    }
+
     root.innerHTML = `
       <header class="orchard-risk-header">
         ${Chrome.renderHeaderBar({
@@ -65,9 +69,9 @@
           settingsBtnId: ctx.settingsBtnId,
         })}
         ${errBanner}
-        ${headerExtrasBeforeMeta}
+        ${headerExtraHtml(headerExtrasBeforeMeta)}
         <div class="orchard-risk-meta">${headerMetaHtml(merged)}</div>
-        ${headerExtrasAfterMeta}
+        ${headerExtraHtml(headerExtrasAfterMeta)}
         ${renderGrowthStages(merged)}
       </header>
       ${infectionSection}
