@@ -10,11 +10,21 @@ export async function fetchLatestKajyuPdfUrl(): Promise<string> {
     throw new Error(`MAFF kajyu page fetch failed (${res.status})`);
   }
   const html = await res.text();
-  const match = html.match(/href="\.\/attach\/pdf\/(kajyu-\d+\.pdf)"/i);
-  if (!match) {
+  const matches = [...html.matchAll(/kajyu-(\d+)\.pdf/gi)];
+  if (!matches.length) {
     throw new Error("Latest kajyu PDF link not found on MAFF page");
   }
-  return `${KAJYU_PDF_BASE}attach/pdf/${match[1]}`;
+  let latestNum = -1;
+  for (const m of matches) {
+    const n = Number(m[1]);
+    if (Number.isFinite(n) && n > latestNum) {
+      latestNum = n;
+    }
+  }
+  if (latestNum < 0) {
+    throw new Error("Latest kajyu PDF link not found on MAFF page");
+  }
+  return `${KAJYU_PDF_BASE}attach/pdf/kajyu-${latestNum}.pdf`;
 }
 
 export async function fetchPdfBytes(pdfUrl: string): Promise<Uint8Array> {

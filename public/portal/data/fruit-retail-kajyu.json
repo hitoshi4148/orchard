@@ -1,39 +1,39 @@
 {
   "sourcePageUrl": "https://www.maff.go.jp/j/zyukyu/anpo/kouri/kouri/kajyu.html",
-  "pdfUrl": "https://www.maff.go.jp/j/zyukyu/anpo/kouri/kouri/attach/pdf/kajyu-40.pdf",
-  "fetchedAt": "2026-11-11T02:09:57.493Z",
+  "pdfUrl": "https://www.maff.go.jp/j/zyukyu/anpo/kouri/kouri/attach/pdf/kajyu-41.pdf",
+  "fetchedAt": "2026-12-03T03:54:02.104Z",
   "latest": {
     "reiwaYear": 8,
-    "month": 10,
-    "surveyLabel": "令和8年10月",
+    "month": 11,
+    "surveyLabel": "令和8年11月",
     "surveyPeriod": "全国平均",
     "prices": {
-      "apple": 731,
-      "mikan": 791,
-      "grape": 2428,
-      "pear": 956,
+      "apple": 722,
+      "mikan": 759,
+      "grape": null,
+      "pear": null,
       "peach": null
     },
     "detail": {
       "apple": {
-        "priceYenPerKg": 731,
-        "momIndexPct": 67,
-        "yoyIndexPct": 85
+        "priceYenPerKg": 722,
+        "momIndexPct": 99,
+        "yoyIndexPct": 86
       },
       "mikan": {
-        "priceYenPerKg": 791,
-        "momIndexPct": null,
-        "yoyIndexPct": 109
+        "priceYenPerKg": 759,
+        "momIndexPct": 96,
+        "yoyIndexPct": 107
       },
       "grape": {
-        "priceYenPerKg": 2428,
-        "momIndexPct": 104,
-        "yoyIndexPct": 98
+        "priceYenPerKg": null,
+        "momIndexPct": null,
+        "yoyIndexPct": null
       },
       "pear": {
-        "priceYenPerKg": 956,
-        "momIndexPct": 99,
-        "yoyIndexPct": 103
+        "priceYenPerKg": null,
+        "momIndexPct": null,
+        "yoyIndexPct": null
       },
       "peach": {
         "priceYenPerKg": null,
@@ -43,19 +43,6 @@
     }
   },
   "history": [
-    {
-      "reiwaYear": 7,
-      "month": 11,
-      "surveyLabel": "令和7年11月",
-      "surveyPeriod": "11/10～11/12",
-      "prices": {
-        "apple": 838,
-        "mikan": 707,
-        "grape": null,
-        "pear": null,
-        "peach": null
-      }
-    },
     {
       "reiwaYear": 7,
       "month": 12,
@@ -196,6 +183,19 @@
         "mikan": 791,
         "grape": 2428,
         "pear": 956,
+        "peach": null
+      }
+    },
+    {
+      "reiwaYear": 8,
+      "month": 11,
+      "surveyLabel": "令和8年11月",
+      "surveyPeriod": "11/9～11/11",
+      "prices": {
+        "apple": 722,
+        "mikan": 759,
+        "grape": null,
+        "pear": null,
         "peach": null
       }
     }
