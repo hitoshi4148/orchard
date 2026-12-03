@@ -1,5 +1,6 @@
 import { RETAIL_FRUITS } from "../../../src/maff-retail-kajyu/constants";
 import {
+  pickNewerRetailDataset,
   readCachedDataset,
   refreshRetailDatasetIfNeeded,
   writeCachedDataset,
@@ -27,15 +28,20 @@ async function loadDataset(request: Request): Promise<RetailKajyuDataset> {
   if (!inFlight) {
     inFlight = (async () => {
       const cached = await readCachedDataset();
-      const snapshot = cached ?? (await loadSnapshot(request));
-      if (!cached) {
-        await writeCachedDataset(snapshot);
-      }
+      const snapshot = await loadSnapshot(request);
+      const baseline = pickNewerRetailDataset(snapshot, cached) ?? snapshot;
 
       const { dataset } = await refreshRetailDatasetIfNeeded({
-        fallback: snapshot,
+        fallback: baseline,
       });
-      return dataset;
+      const best =
+        pickNewerRetailDataset(dataset, snapshot) ??
+        pickNewerRetailDataset(dataset, baseline) ??
+        dataset;
+      if (pickNewerRetailDataset(best, cached) !== cached) {
+        await writeCachedDataset(best);
+      }
+      return best;
     })().finally(() => {
       inFlight = null;
     });

@@ -8,6 +8,31 @@ export const RETAIL_CACHE_KEY =
   "https://orchard.internal/cache/fruit-retail-kajyu-v1";
 export const RETAIL_CACHE_TTL_SECONDS = 30 * 24 * 60 * 60;
 
+export function kajyuPdfSerial(pdfUrl: string): number {
+  const m = pdfUrl.match(/kajyu-(\d+)\.pdf/i);
+  return m ? Number(m[1]) : 0;
+}
+
+/** Deploy 済みスナップショットと Workers キャッシュのどちらが新しいか（PDF 版数優先）。 */
+export function pickNewerRetailDataset(
+  a: RetailKajyuDataset | null | undefined,
+  b: RetailKajyuDataset | null | undefined
+): RetailKajyuDataset | null {
+  if (!a) return b ?? null;
+  if (!b) return a;
+  const da = kajyuPdfSerial(a.pdfUrl);
+  const db = kajyuPdfSerial(b.pdfUrl);
+  if (da !== db) {
+    return da > db ? a : b;
+  }
+  const ta = Date.parse(a.fetchedAt);
+  const tb = Date.parse(b.fetchedAt);
+  if (Number.isFinite(ta) && Number.isFinite(tb) && ta !== tb) {
+    return ta > tb ? a : b;
+  }
+  return a;
+}
+
 export async function fetchRetailKajyuDatasetInWorker(): Promise<RetailKajyuDataset> {
   const pdfUrl = await fetchLatestKajyuPdfUrl();
   const bytes = await fetchPdfBytes(pdfUrl);
