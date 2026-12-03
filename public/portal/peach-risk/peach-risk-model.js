@@ -73,7 +73,7 @@ const PeachRiskModel = (() => {
     },
     "peach:leaf_curl": {
       id: "peach:leaf_curl",
-      name: "モモ縮葉病",
+      name: "もも縮葉病",
       pathogen: "Taphrina deformans",
       watchConditions: "萌芽〜展葉期の低温・降雨",
       stageRelation: "萌芽・展葉期が中心",
@@ -102,7 +102,7 @@ const PeachRiskModel = (() => {
   const STAGE_DISEASE_GUIDE = [
     {
       stage: "萌芽・展葉期",
-      diseases: ["モモ縮葉病", "せん孔細菌病"],
+      diseases: ["もも縮葉病", "せん孔細菌病"],
       note: "春の低温・降雨が重なる時期の目安（参考例）",
     },
     {
@@ -136,8 +136,8 @@ const PeachRiskModel = (() => {
   const ANNUAL_CALENDAR = [
     { month: 1, label: "1月", focus: "—" },
     { month: 2, label: "2月", focus: "越冬管理" },
-    { month: 3, label: "3月", focus: "モモ縮葉病・展葉" },
-    { month: 4, label: "4月", focus: "せん孔細菌・モモ縮葉病" },
+    { month: 3, label: "3月", focus: "もも縮葉病・展葉" },
+    { month: 4, label: "4月", focus: "せん孔細菌・もも縮葉病" },
     { month: 5, label: "5月", focus: "開花・灰星病" },
     { month: 6, label: "6月", focus: "幼果・黒星" },
     { month: 7, label: "7月", focus: "肥大・炭疽" },
@@ -321,7 +321,7 @@ const PeachRiskModel = (() => {
   const MOCK_TIPS = [
     "【仮】降雨と強風が予想されるため、せん孔細菌病の伝染に注意してください（実際の防除指示ではありません）。",
     "【仮】開花期は灰星病の感染条件を確認してください。",
-    "【仮】春の低温・降雨が続く場合はモモ縮葉病に注意してください。",
+    "【仮】春の低温・降雨が続く場合はもも縮葉病に注意してください。",
   ];
 
   function loadSettings() {

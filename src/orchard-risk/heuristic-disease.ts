@@ -135,7 +135,7 @@ export const ORCHARD_HEURISTIC_BY_ID: Record<string, HeuristicDiseaseParams> = {
       "Cladosporium carpophilum — 展葉〜幼果の湿潤継続（なし黒星とは別病原・簡易）。",
   },
   "peach:leaf_curl": {
-    diseaseLabel: "モモ縮葉病",
+    diseaseLabel: "もも縮葉病",
     tempMin: 10,
     tempMax: 18,
     wetHoursHigh: 12,

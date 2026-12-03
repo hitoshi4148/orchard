@@ -91,7 +91,7 @@ export const CROP_ONSET_CATALOG: Record<string, CropOnsetCatalogEntry> = {
     gddBaseC: 0,
     gddThresholdDayC: 120,
     reference:
-      "Taphrina deformans（モモ縮葉病）— 萌芽〜展葉前の低温濡れ感染後 約2–3週。簡易 GDD 120日℃（0℃基準）。",
+      "Taphrina deformans（もも縮葉病）— 萌芽〜展葉前の低温濡れ感染後 約2–3週。簡易 GDD 120日℃（0℃基準）。",
   },
   "peach:anthracnose": {
     diseaseId: "peach:anthracnose",

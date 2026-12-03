@@ -233,6 +233,11 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Grapeanthracnose.jpg",
     },
     "peach:bacterial_shot_hole": {
+      primaryLocalSrc:
+        "/portal/risk/images/diseases/peach-bacterial_shot_hole-symptoms.jpg",
+      primaryAlt: "ももせん孔細菌病の症状（教育用イラスト）",
+      primaryCaption:
+        "せん孔細菌病（Xanthomonas arboricola pv. pruni）の葉の紫褐色斑点とせん孔・黄化、果実の陥没斑と樹脂漏出、枝の潰瘍と新梢枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/d/d9/Xanthomonas_arboricola_pv._pruni_WF4.jpg",
       alt: "葉の細菌性斑点と穿孔",
       caption:
@@ -243,6 +248,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Xanthomonas_arboricola_pv._pruni_WF4.jpg",
     },
     "peach:gray_spot": {
+      primaryLocalSrc: "/portal/risk/images/diseases/peach-gray_spot-symptoms.jpg",
+      primaryAlt: "もも灰星病の症状（教育用イラスト）",
+      primaryCaption:
+        "灰星病の果実褐変軟化と同心円状の粉状病斑・ミイラ果、花腐れ、枝枯病斑と樹脂漏出・新梢枯死（症状の目安）。",
       src: "https://upload.wikimedia.org/wikipedia/commons/e/e6/Peach_scab_and_its_control_%281917%29_%2814775998684%29.jpg",
       alt: "もも葉の斑点症状（参考）",
       caption:
@@ -253,6 +262,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Peach_scab_and_its_control_(1917)_(14775998684).jpg",
     },
     "peach:scab": {
+      primaryLocalSrc: "/portal/risk/images/diseases/peach-scab-symptoms.jpg",
+      primaryAlt: "もも黒星病の症状（教育用イラスト）",
+      primaryCaption:
+        "黒星病（Cladosporium carpophilum）の果実の黒緑色斑点とすす状病斑・裂果、葉の褐色斑点と黄化、新梢の楕円形病斑。",
       src: "https://upload.wikimedia.org/wikipedia/commons/4/4b/Peach_scab_and_its_control_%281917%29_%2814591872217%29.jpg",
       alt: "もも果実の黒星病症状",
       caption: "果実や葉に黒褐色の星状斑ができます。",
@@ -262,16 +275,24 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Peach_scab_and_its_control_(1917)_(14591872217).jpg",
     },
     "peach:leaf_curl": {
+      primaryLocalSrc: "/portal/risk/images/diseases/peach-leaf_curl-symptoms.jpg",
+      primaryAlt: "もも縮葉病の症状（教育用イラスト）",
+      primaryCaption:
+        "もも縮葉病（Taphrina deformans）の葉の肥厚・縮れと赤紅色変色、果実表面の凹凸と赤色斑、新梢の節間短縮と縮葉の叢生。",
       src: "https://upload.wikimedia.org/wikipedia/commons/b/b1/Taphrina_deformans_102005936.jpg",
-      alt: "モモ縮葉病の罹病葉",
+      alt: "もも縮葉病の罹病葉",
       caption:
-        "展葉期に新葉が赤みを帯び厚く縮れ、表面に白粉状の子実層が出る典型的なモモ縮葉病（Taphrina deformans）の葉です。",
+        "展葉期に新葉が赤みを帯び厚く縮れ、表面に白粉状の子実層が出る典型的なもも縮葉病（Taphrina deformans）の葉です。",
       credit: "iNaturalist 投稿者（photo 102005936）",
       license: "CC BY 4.0",
       commonsPage:
         "https://commons.wikimedia.org/wiki/File:Taphrina_deformans_102005936.jpg",
     },
     "peach:anthracnose": {
+      primaryLocalSrc: "/portal/risk/images/diseases/peach-anthracnose-symptoms.jpg",
+      primaryAlt: "もも炭疽病の症状（教育用イラスト）",
+      primaryCaption:
+        "炭疽病（Colletotrichum gloeosporioides）の果実の陥没褐色病斑と鮭肉色分生子塊、葉の褐色斑点と黄化、枝の陥没病斑と花腐れ。",
       src: "https://upload.wikimedia.org/wikipedia/commons/0/0c/Peach-_Monilinia_fruit_rot_%28Brown_rot%29.jpg",
       alt: "もも果実の腐敗型病斑",
       caption:
