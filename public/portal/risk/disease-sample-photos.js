@@ -428,3 +428,7 @@ const OrchardDiseaseSamplePhotos = (() => {
 
   return { PHOTOS, get, renderHtml, bindFallback };
 })();
+
+if (typeof globalThis !== "undefined") {
+  globalThis.OrchardDiseaseSamplePhotos = OrchardDiseaseSamplePhotos;
+}
