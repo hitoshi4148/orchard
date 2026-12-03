@@ -168,6 +168,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Bitter_rot_on_a_Honeycrisp_apple.jpg",
     },
     "grape:downy_mildew": {
+      primaryLocalSrc: "/portal/risk/images/diseases/grape-downy_mildew-symptoms.jpg",
+      primaryAlt: "ブドウべと病の症状（教育用イラスト）",
+      primaryCaption:
+        "べと病（Plasmopara viticola）の葉表油浸状黄斑・裏面白カビ、幼果の褐変、新梢の肥厚と枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/2/2b/Mildiou_vegne_foye_dizo.jpg",
       alt: "ぶどう葉のべと病（露菌病）症状",
       caption:
@@ -178,6 +182,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Mildiou_vegne_foye_dizo.jpg",
     },
     "grape:black_rot": {
+      primaryLocalSrc: "/portal/risk/images/diseases/grape-black_rot-symptoms.jpg",
+      primaryAlt: "ブドウ黒とう病の症状（教育用イラスト）",
+      primaryCaption:
+        "黒とう病（Guignardia bidwellii）の果粒病斑・ミイラ化、葉の黒縁斑、新梢の紡錘形陥没斑。",
       src: "https://upload.wikimedia.org/wikipedia/commons/1/1b/Guignardia_bidwellii_%28black_rot%29_on_grape_2.jpg",
       alt: "ぶどう果粒の黒とう病症状",
       caption: "若い果粒や葉に黒褐色の病斑が出て、進むとしおれ・硬化します。",
@@ -187,6 +195,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Guignardia_bidwellii_(black_rot)_on_grape_2.jpg",
     },
     "grape:late_rot": {
+      primaryLocalSrc: "/portal/risk/images/diseases/grape-late_rot-symptoms.jpg",
+      primaryAlt: "ブドウ晩腐病の症状（教育用イラスト）",
+      primaryCaption:
+        "晩腐病（Colletotrichum gloeosporioides）の果粒大型褐斑・鮭肉色分生子塊、葉斑、新梢のかいようと枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/2/2b/Botrytis_infected_grapes_in_Sauternes.jpg",
       alt: "熟期ぶどう房の果粒腐敗",
       caption:
@@ -197,6 +209,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Botrytis_infected_grapes_in_Sauternes.jpg",
     },
     "grape:gray_mold": {
+      primaryLocalSrc: "/portal/risk/images/diseases/grape-gray_mold-symptoms.jpg",
+      primaryAlt: "ブドウ灰色かび病の症状（教育用イラスト）",
+      primaryCaption:
+        "灰色かび病（Botrytis cinerea）の果粒軟腐と灰色カビ、葉縁褐斑、花穂の褐変と新梢枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/b/b0/Botrytis_on_grapes.png",
       alt: "ぶどう果粒の灰色かび",
       caption: "花房や果粒に灰色のカビが発生します（傷口・多雨時に注意）。",
@@ -205,6 +221,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Botrytis_on_grapes.png",
     },
     "grape:anthracnose": {
+      primaryLocalSrc: "/portal/risk/images/diseases/grape-anthracnose-symptoms.jpg",
+      primaryAlt: "ブドウ褐斑病の症状（教育用イラスト）",
+      primaryCaption:
+        "褐斑病（Pseudocercospora vitis）の葉の多角形褐斑と早期落葉、果梗病斑、新梢の楕円形病斑。",
       src: "https://upload.wikimedia.org/wikipedia/commons/c/c1/Grapeanthracnose.jpg",
       alt: "ぶどうの褐斑病症状",
       caption: "葉・新梢・果に褐色斑とかいじ状の痕が出ます。",
