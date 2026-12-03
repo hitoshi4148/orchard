@@ -6,7 +6,9 @@ import { corsJson, corsOptions, PORTAL_CORS_HEADERS } from "../../../src/portal/
 const WEATHER_CACHE_TTL_SECONDS = 15 * 60;
 const WEATHER_LOCK_TTL_SECONDS = 90;
 const CACHE_POLL_INTERVAL_MS = 500;
-const CACHE_POLL_MAX_ATTEMPTS = 24;
+const CACHE_POLL_MAX_ATTEMPTS = 120;
+
+const inFlightByUrl = new Map<string, Promise<Response>>();
 
 function weatherCacheKey(request: Request): Request {
   return new Request(request.url, { method: "GET" });
@@ -14,6 +16,11 @@ function weatherCacheKey(request: Request): Request {
 
 function weatherLockKey(cacheKey: Request): Request {
   return new Request(`${cacheKey.url}:inflight`, { method: "GET" });
+}
+
+function inflightKey(request: Request): string {
+  const url = new URL(request.url);
+  return `${url.pathname}${url.search}`;
 }
 
 function sleep(ms: number): Promise<void> {
@@ -158,11 +165,33 @@ async function buildWeatherResponse(request: Request): Promise<Response> {
 
 export const onRequestOptions: PagesFunction = async () => corsOptions();
 
-export const onRequestGet: PagesFunction = async (context) => {
+async function runWeatherRequest(request: Request): Promise<Response> {
   try {
-    return await buildWeatherResponse(context.request);
+    return await buildWeatherResponse(request);
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     return corsJson({ success: false, error: message }, { status: 500 });
   }
+}
+
+export const onRequestGet: PagesFunction = async (context) => {
+  const key = inflightKey(context.request);
+  const existing = inFlightByUrl.get(key);
+  if (existing) {
+    return existing;
+  }
+
+  const pending = runWeatherRequest(context.request).then(
+    (response) => {
+      inFlightByUrl.delete(key);
+      return response;
+    },
+    (error) => {
+      inFlightByUrl.delete(key);
+      throw error;
+    }
+  );
+
+  inFlightByUrl.set(key, pending);
+  return pending;
 };

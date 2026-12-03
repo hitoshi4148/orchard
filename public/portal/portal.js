@@ -60,11 +60,11 @@ const API_RETRYABLE_STATUSES = new Set([502, 503, 504, 520, 524, 525]);
 const API_MAX_INFRA_RETRIES = 5;
 const API_RETRY_BASE_MS = 2000;
 const DASHBOARD_API_MAX_RETRIES = 2;
-const LIGHT_WEATHER_API_MAX_RETRIES = 1;
+const LIGHT_WEATHER_API_MAX_RETRIES = 2;
 const ORCHARD_NEWS_LOAD_DELAY_MS = 2000;
 const ORCHARD_NEWS_COLLECT_GAP_MS = 8000;
 const NEWS_COLLECT_API = "/portal/api/news/collect";
-const DASHBOARD_API_TIMEOUT_MS = 45000;
+const DASHBOARD_API_TIMEOUT_MS = 90000;
 let portalDataLoadSeq = 0;
 
 function isHtmlApiBody(text) {
@@ -122,7 +122,7 @@ function portalFetch(url, init) {
   return fetch(resolved, init);
 }
 
-function buildApiJsonError(status, text) {
+function buildApiJsonError(status, text, apiPath = "") {
   if (text.includes("error code: 1102")) {
     return new Error(
       "サーバー処理が上限に達しました（一時的）。数十秒待って再読み込みしてください。"
@@ -143,12 +143,29 @@ function buildApiJsonError(status, text) {
     } else {
       hint = `サーバーが HTML を返しました。実験ラボは ${ORCHARD_PAGES_ORIGIN}/portal/lab/ 、病害リスクは ${ORCHARD_PAGES_ORIGIN}/portal/risk/ を利用してください。`;
     }
-    return new Error(`API 応答が JSON ではありません。${hint}`);
+    const pathHint = apiPath ? `（${apiPath}）` : "";
+    return new Error(`API 応答が JSON ではありません${pathHint}。${hint}`);
   }
 
+  const pathHint = apiPath ? ` ${apiPath}` : "";
   return new Error(
-    `API 応答の解析に失敗しました（${status}）: ${text.slice(0, 120)}`
+    `API 応答の解析に失敗しました（${status}）${pathHint}: ${text.slice(0, 120)}`
   );
+}
+
+function portalApiPathForError(url) {
+  if (typeof url !== "string" || !url) {
+    return "";
+  }
+  if (url.startsWith("/")) {
+    const q = url.indexOf("?");
+    return q >= 0 ? url.slice(0, q) : url;
+  }
+  try {
+    return new URL(url).pathname;
+  } catch {
+    return url;
+  }
 }
 
 function sleep(ms) {
@@ -157,11 +174,16 @@ function sleep(ms) {
 
 async function fetchApiJson(url, init = {}) {
   let lastError = null;
+  const apiPath = portalApiPathForError(url);
   const maxRetries =
     typeof init.maxRetries === "number" ? init.maxRetries : API_MAX_INFRA_RETRIES;
   const timeoutMs =
     typeof init.timeoutMs === "number" ? init.timeoutMs : 0;
   const { maxRetries: _mr, timeoutMs: _tm, ...fetchInit } = init;
+  const mergedHeaders = {
+    Accept: "application/json",
+    ...fetchInit.headers,
+  };
 
   for (let attempt = 0; attempt <= maxRetries; attempt += 1) {
     const controller = timeoutMs > 0 ? new AbortController() : null;
@@ -174,6 +196,7 @@ async function fetchApiJson(url, init = {}) {
     try {
       response = await portalFetch(url, {
         ...fetchInit,
+        headers: mergedHeaders,
         signal: controller?.signal,
       });
       text = await response.text();
@@ -198,7 +221,7 @@ async function fetchApiJson(url, init = {}) {
     }
 
     if (shouldRetryInfraResponse(response.status, text)) {
-      lastError = buildApiJsonError(response.status, text);
+      lastError = buildApiJsonError(response.status, text, apiPath);
       if (attempt < maxRetries) {
         await sleep(apiRetryDelayMs(attempt));
         continue;
@@ -209,7 +232,7 @@ async function fetchApiJson(url, init = {}) {
     try {
       return JSON.parse(text);
     } catch {
-      throw buildApiJsonError(response.status, text);
+      throw buildApiJsonError(response.status, text, apiPath);
     }
   }
 
