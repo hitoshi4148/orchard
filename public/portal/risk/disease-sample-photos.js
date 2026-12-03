@@ -303,6 +303,11 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Peach-_Monilinia_fruit_rot_(Brown_rot).jpg",
     },
     "kiwi:bacterial_canker": {
+      primaryLocalSrc:
+        "/portal/risk/images/diseases/kiwi-bacterial_canker-symptoms.jpg",
+      primaryAlt: "キウイかいよう病の症状（教育用イラスト）",
+      primaryCaption:
+        "かいよう病（Psa）の葉の褐色斑と黄色ハロー、枝・幹の潰瘍と赤褐色樹液（菌泥）の漏出、花蕾の褐変と新梢の萎凋・枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/a/a6/Pseudomonas_syringae_pv._actinidiae_Takikawa_et_al._1989.jpg",
       alt: "ヘイワード品種キウイの罹病葉（Psa）",
       caption:
@@ -313,6 +318,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Pseudomonas_syringae_pv._actinidiae_Takikawa_et_al._1989.jpg",
     },
     "kiwi:fruit_soft_rot": {
+      primaryLocalSrc: "/portal/risk/images/diseases/kiwi-fruit_soft_rot-symptoms.jpg",
+      primaryAlt: "キウイ果実軟腐病の症状（教育用イラスト）",
+      primaryCaption:
+        "果実軟腐病（Botryosphaeria dothidea 等）の内部褐変軟化と外部病斑・柄子殻、追熟後の液状化、花落ち部からの感染と分生子飛散。",
       src: "https://upload.wikimedia.org/wikipedia/commons/6/6e/Monilia_sp._on_apple.jpg",
       alt: "果実の腐敗・果実ミュー（参考）",
       caption:
@@ -322,6 +331,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Monilia_sp._on_apple.jpg",
     },
     "kiwi:gray_mold": {
+      primaryLocalSrc: "/portal/risk/images/diseases/kiwi-gray_mold-symptoms.jpg",
+      primaryAlt: "キウイ灰色かび病の症状（教育用イラスト）",
+      primaryCaption:
+        "灰色かび病（Botrytis cinerea）の果実の水浸状軟化と灰色カビ、葉の同心円状褐斑、花器の褐変と新梢の萎凋・枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/b/b0/Botrytis_on_grapes.png",
       alt: "果粒の灰色かび",
       caption:
@@ -331,6 +344,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Botrytis_on_grapes.png",
     },
     "kiwi:phytophthora": {
+      primaryLocalSrc: "/portal/risk/images/diseases/kiwi-phytophthora-symptoms.jpg",
+      primaryAlt: "キウイ疫病（根腐・潰瘍）の症状（教育用イラスト）",
+      primaryCaption:
+        "疫病（Phytophthora cactorum 等）の主幹・株元の樹脂状滲出と潰瘍、細根の褐変腐敗、地上部の黄化・萎凋と樹勢低下。",
       src: "https://upload.wikimedia.org/wikipedia/commons/e/e9/Rhododendron-Phytophthora_Root_Rot_%282%29.jpg",
       alt: "根腐・褐変した根系",
       caption:
