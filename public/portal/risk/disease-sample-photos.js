@@ -88,6 +88,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Apple_scab_2017_D.jpg",
     },
     "nashi:scab": {
+      primaryLocalSrc: "/portal/risk/images/diseases/nashi-scab-symptoms.jpg",
+      primaryAlt: "ニホンナシ黒星病の症状（教育用イラスト）",
+      primaryCaption:
+        "日本なし黒星病（Venturia nashicola）の葉・果実・新梢。すす状・かさぶた状病斑、裂果、枝の亀裂など。",
       src: "https://upload.wikimedia.org/wikipedia/commons/2/21/Venturia_pyrina_DK59_%282%29.jpg",
       alt: "梨黒星病の罹病葉（参考）",
       caption:
@@ -98,6 +102,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Venturia_pyrina_DK59_(2).jpg",
     },
     "nashi:red_spot": {
+      primaryLocalSrc: "/portal/risk/images/diseases/nashi-red_spot-symptoms.jpg",
+      primaryAlt: "ニホンナシ赤星病（ナシさび）の症状（教育用イラスト）",
+      primaryCaption:
+        "赤星病（Gymnosporangium asiaticum）の葉表の橙赤色病斑・性器、葉裏・果実・新梢の毛状銹子腔（aecium）と肥大。",
       src: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Pear_Juniper_Rust1.jpg",
       alt: "ナシ葉の赤褐色〜橙色の病斑",
       caption:
@@ -107,6 +115,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Pear_Juniper_Rust1.jpg",
     },
     "nashi:blotch": {
+      primaryLocalSrc: "/portal/risk/images/diseases/nashi-blotch-symptoms.jpg",
+      primaryAlt: "ニホンナシ輪紋病の症状（教育用イラスト）",
+      primaryCaption:
+        "輪紋病（Botryosphaeria kuwatsukai）の同心輪紋を伴う果実の褐色軟化腐敗、葉の褐色斑、枝のイボ状・胴枯病斑。",
       src: "https://upload.wikimedia.org/wikipedia/commons/a/a3/Pear_hole_scab_2017_A3.jpg",
       alt: "ナシ果実の輪状・同心円状の病斑",
       caption:
@@ -116,6 +128,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Pear_hole_scab_2017_A3.jpg",
     },
     "nashi:black_spot": {
+      primaryLocalSrc: "/portal/risk/images/diseases/nashi-black_spot-symptoms.jpg",
+      primaryAlt: "ニホンナシ黒斑病の症状（教育用イラスト）",
+      primaryCaption:
+        "黒斑病（Alternaria alternata Japanese pear pathotype）の果実・葉の円形黒褐斑、新梢・枝の長楕円形病斑と枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/3/36/Diseased_apple.jpg",
       alt: "黒色斑点のある果実",
       caption:
@@ -125,6 +141,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Diseased_apple.jpg",
     },
     "nashi:valsa_canker": {
+      primaryLocalSrc: "/portal/risk/images/diseases/nashi-valsa-symptoms.jpg",
+      primaryAlt: "ニホンナシ腐らん病の症状（教育用イラスト）",
+      primaryCaption:
+        "腐らん病（Valsa ceratosperma）の幹部軟化腐敗・胞子角、枝の胴枯れ、葉の萎凋枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/2/28/Ruhland%2C_Grenzstr._3%2C_Apfelbaum%2C_Baumkrebs_am_Stamm%2C_Nachwinter%2C_01.jpg",
       alt: "主幹のかんじょく（枝幹症状の参考）",
       caption:
@@ -135,6 +155,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Ruhland,_Grenzstr._3,_Apfelbaum,_Baumkrebs_am_Stamm,_Nachwinter,_01.jpg",
     },
     "nashi:anthracnose": {
+      primaryLocalSrc: "/portal/risk/images/diseases/nashi-anthracnose-symptoms.jpg",
+      primaryAlt: "ニホンナシ炭疽病の症状（教育用イラスト）",
+      primaryCaption:
+        "炭疽病（Colletotrichum spp.）の果実の同心円状陥没斑と鮭肉色分生子塊、葉斑、枝・新梢の枯死。",
       src: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bitter_rot_on_a_Honeycrisp_apple.jpg",
       alt: "果実の腐敗型病斑",
       caption: "肥大期〜熟期に果面の黒褐色の腐敗斑が出やすい時期です（参考写真）。",
