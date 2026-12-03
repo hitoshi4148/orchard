@@ -340,26 +340,35 @@
     if (!cols?.length) {
       return `<p class="orchard-risk-muted">気象表を表示できるデータがありません。</p>`;
     }
-    const headers = cols
-      .map((c) => `<div class="orchard-risk-weather-head">${displayText(c.label)}</div>`)
+    const dayHeaders = cols
+      .map((c) => `<th scope="col">${displayText(c.label)}</th>`)
       .join("");
     const row = (label, getter) =>
-      `<div class="orchard-risk-weather-row">
-        <div class="label">${displayText(label)}</div>
-        ${cols.map((c) => `<div class="orchard-risk-weather-cell">${getter(c)}</div>`).join("")}
-      </div>`;
-    return `<div class="orchard-risk-weather-grid apple-risk-weather-grid">
-      <div class="orchard-risk-weather-row">${'<div class="label"></div>'}${headers}</div>
-      ${row("平均気温", (c) => `${formatNum(c.avgTemp)}℃`)}
-      ${row("最高", (c) => `${formatNum(c.maxTemp)}℃`)}
-      ${row("最低", (c) => `${formatNum(c.minTemp)}℃`)}
-      ${row("降水量", (c) => `${formatNum(c.precipMm)}mm`)}
-      ${row("湿度", (c) => {
-        const n = Number(c.humidityPct);
-        return Number.isFinite(n) ? `${Math.round(n)}%` : "—";
-      })}
-      ${row("葉面濡れ", (c) => `${formatNum(c.leafWetHours)}h`)}
-      ${extraRowsHtml}
+      `<tr>
+        <th scope="row">${displayText(label)}</th>
+        ${cols.map((c) => `<td>${getter(c)}</td>`).join("")}
+      </tr>`;
+    return `<div class="orchard-risk-table-wrap orchard-risk-weather-table-wrap">
+      <table class="orchard-risk-weather-table">
+        <thead>
+          <tr>
+            <th scope="col" class="orchard-risk-weather-table-corner"></th>
+            ${dayHeaders}
+          </tr>
+        </thead>
+        <tbody>
+          ${row("平均気温", (c) => `${formatNum(c.avgTemp)}℃`)}
+          ${row("最高", (c) => `${formatNum(c.maxTemp)}℃`)}
+          ${row("最低", (c) => `${formatNum(c.minTemp)}℃`)}
+          ${row("降水量", (c) => `${formatNum(c.precipMm)}mm`)}
+          ${row("湿度", (c) => {
+            const n = Number(c.humidityPct);
+            return Number.isFinite(n) ? `${Math.round(n)}%` : "—";
+          })}
+          ${row("葉面濡れ", (c) => `${formatNum(c.leafWetHours)}h`)}
+          ${extraRowsHtml}
+        </tbody>
+      </table>
     </div>
     ${footnoteHtml}`;
   }

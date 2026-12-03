@@ -572,16 +572,16 @@ document.addEventListener("DOMContentLoaded", () => {
         : null;
     const extraRowsHtml =
       marssoninaGddRow && dashboard.cropId === "apple"
-        ? `<div class="orchard-risk-weather-row">
-        <div class="label">褐斑GDD</div>
+        ? `<tr>
+        <th scope="row">褐斑GDD</th>
         ${cols
           .map((c) =>
             typeof c.marssoninaGddDayC === "number"
-              ? `<div class="orchard-risk-weather-cell">${Math.round(c.marssoninaGddDayC)}日℃</div>`
-              : '<div class="orchard-risk-weather-cell">—</div>'
+              ? `<td>${Math.round(c.marssoninaGddDayC)}日℃</td>`
+              : "<td>—</td>"
           )
           .join("")}
-      </div>`
+      </tr>`
         : "";
     const foot =
       dashboard.cropId === "apple" && isBloomUnsetForPrediction(dashboard)

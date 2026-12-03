@@ -695,6 +695,44 @@
   font-weight: 600;
 }
 
+.orchard-risk-weather-table-wrap {
+  margin-top: 10px;
+}
+
+.orchard-risk-weather-table {
+  width: 100%;
+  min-width: 28rem;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  background: #fff;
+}
+
+.orchard-risk-weather-table th,
+.orchard-risk-weather-table td {
+  border: 1px solid #e5e7eb;
+  padding: 7px 8px;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.orchard-risk-weather-table thead th {
+  background: #f0fdf4;
+  color: #14532d;
+  font-weight: 700;
+}
+
+.orchard-risk-weather-table-corner {
+  background: #f9fafb;
+}
+
+.orchard-risk-weather-table tbody th[scope="row"] {
+  text-align: left;
+  font-weight: 600;
+  color: #4b5563;
+  background: #f9fafb;
+  white-space: nowrap;
+}
+
 .orchard-risk-focus-points {
   margin: 0 0 16px;
   padding-left: 1.25em;
