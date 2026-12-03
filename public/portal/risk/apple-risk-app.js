@@ -146,8 +146,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const today = disease.days?.[0];
     const level = today?.level;
     const extra = `${renderOnsetModelNote(disease)}
-      <p class="apple-risk-fine-print">${displayText(disease.summary)}</p>
-      <p class="apple-risk-fine-print apple-risk-demo-badge" style="margin-top:8px">${displayText(dashboard.dataSourceLabel)}</p>`;
+      <p class="apple-risk-fine-print">${displayText(disease.summary)}</p>`;
     const html = Sections.renderDiseaseDetailPanel({
       diseaseId: disease.id,
       name: disease.name,
