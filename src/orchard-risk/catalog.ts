@@ -89,7 +89,7 @@ export const DISEASE_DISPLAY_NAME: Record<string, string> = {
   "peach:bacterial_shot_hole": "細菌性穿孔病",
   "peach:gray_spot": "灰色炭疽病",
   "peach:scab": "黒星病",
-  "peach:leaf_curl": "ももいさか病",
+  "peach:leaf_curl": "モモ縮葉病",
   "peach:anthracnose": "炭疽病",
   "kiwi:bacterial_canker": "かいよう病（細菌性潰瘍）",
   "kiwi:fruit_soft_rot": "果実軟腐病",

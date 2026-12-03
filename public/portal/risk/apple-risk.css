@@ -786,6 +786,12 @@ button.apple-risk-stage {
   text-align: center;
 }
 
+.apple-risk-sample-photo.orchard-disease-sample-photo--commons {
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed #d1d5db;
+}
+
 .apple-risk-sample-photo img {
   width: 100%;
   max-width: 420px;

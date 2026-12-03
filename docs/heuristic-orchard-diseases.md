@@ -20,7 +20,7 @@
 | peach:bacterial_shot_hole | もも細菌性穿孔病 | 15–26 | 2 / 4 |
 | peach:gray_spot | もも灰色炭疽病 | 20–28 | 3 / 6 |
 | peach:scab | もも黒星病 | 18–24 | 4 / 8 |
-| peach:leaf_curl | ももいさか病 | 10–18 | 6 / 12 |
+| peach:leaf_curl | モモ縮葉病 | 10–18 | 6 / 12 |
 | peach:anthracnose | もも炭疽病 | 20–28 | 3 / 6 |
 
 根拠文は各 `reference` 文字列を API `rationales` に付与。
@@ -32,6 +32,6 @@
 | りんご・なしの上記 | `diseases/apple-secondary.ts` / `nashi-secondary.ts` | 輪紋は `apple-ring-rot` 季節モデル、他は季節補正付き |
 | apple:valsa_canker / nashi:valsa_canker | `diseases/pome-valsa-canker.ts` | `valsa-canker.ts`（腐らん病・枝幹）。ヒューリスティック表外 |
 | ぶどう5病 | `diseases/grape-*.ts`（レジストリ `grape-models.ts`） | 設計: `docs/orchard-disease-models/`。べと病は専用ロジック |
-| もも5病 | `diseases/peach-*.ts`（レジストリ `peach-models.ts`） | 同上。ももいさか病は専用ロジック |
+| もも5病 | `diseases/peach-*.ts`（レジストリ `peach-models.ts`） | 同上。モモ縮葉病は専用ロジック |
 
 品種係数は `variety.ts` の病害別テーブルで感染％に反映。ぶどう・ももは `/portal/grape-risk/`・`/portal/peach-risk/` から API 連動。

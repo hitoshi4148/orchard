@@ -1,11 +1,18 @@
 /**
- * 罹患症状の参考写真（Wikimedia Commons・USDA 等）。
- * ブラウザが Commons から直接読み込みます。表示ごとに出典・ライセンスを併記します。
+ * 罹患症状の参考画像（症状イラスト＋Wikimedia Commons・USDA 等の写真）。
+ * primaryLocalSrc がある場合はイラストを先に、従来の Commons 写真と説明を続けて表示します。
  */
 const OrchardDiseaseSamplePhotos = (() => {
-  /** @type {Record<string, { src: string, localSrc?: string, alt: string, caption: string, credit: string, license: string, commonsPage: string }>} */
+  const ILLUST_CREDIT = "症状参考図（教育用イラスト・果樹園しごと）";
+  const ILLUST_LICENSE = "本リポジトリ内";
+
+  /** @type {Record<string, { src: string, localSrc?: string, primaryLocalSrc?: string, primaryAlt?: string, primaryCaption?: string, alt: string, caption: string, credit: string, license: string, commonsPage: string }>} */
   const PHOTOS = {
     "apple:scab": {
+      primaryLocalSrc: "/portal/risk/images/diseases/apple-scab-symptoms.jpg",
+      primaryAlt: "リンゴ黒星病の症状（教育用イラスト）",
+      primaryCaption:
+        "黒星病（Venturia inaequalis）の葉・果実・新梢の主要症状。かさぶた状・すす状病斑、裂果、新梢の亀裂など。",
       src: "https://upload.wikimedia.org/wikipedia/commons/5/50/Apple_scab.jpg",
       alt: "りんご黒星病の罹病果実",
       caption: "果実に黒褐色のかさぶた状の斑点ができます。",
@@ -14,6 +21,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Apple_scab.jpg",
     },
     "apple:marssonina": {
+      primaryLocalSrc: "/portal/risk/images/diseases/apple-marssonina-symptoms.jpg",
+      primaryAlt: "リンゴ褐斑病の症状（教育用イラスト）",
+      primaryCaption:
+        "褐斑病（Marssonina coronaria）の葉の褐斑・グリーンアイ、果実の小円形陥没斑、早期落葉による枝の裸出。",
       src: "https://upload.wikimedia.org/wikipedia/commons/e/e7/Marssonina_blotch_on_a_%27Rome%27_apple_leaf.jpg",
       alt: "りんご褐斑病の罹病葉",
       caption:
@@ -24,6 +35,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Marssonina_blotch_on_a_%27Rome%27_apple_leaf.jpg",
     },
     "apple:alternaria": {
+      primaryLocalSrc: "/portal/risk/images/diseases/apple-alternaria-symptoms.jpg",
+      primaryAlt: "リンゴ斑点落葉病の症状（教育用イラスト）",
+      primaryCaption:
+        "斑点落葉病（Alternaria alternata apple pathotype）の同心輪紋状斑・せん孔、果実の陥没斑、新梢の早期落葉。",
       src: "https://upload.wikimedia.org/wikipedia/commons/3/36/Diseased_apple.jpg",
       alt: "斑点のある罹病りんご果実",
       caption: "果実表面の褐色〜黒色の斑点・変色の例です。",
@@ -32,6 +47,10 @@ const OrchardDiseaseSamplePhotos = (() => {
       commonsPage: "https://commons.wikimedia.org/wiki/File:Diseased_apple.jpg",
     },
     "apple:anthracnose": {
+      primaryLocalSrc: "/portal/risk/images/diseases/apple-anthracnose-symptoms.jpg",
+      primaryAlt: "リンゴ炭疽病の症状（教育用イラスト）",
+      primaryCaption:
+        "炭疽病（Colletotrichum gloeosporioides）の果実陥没斑と鮭肉色の分生子塊、葉の褐色斑・黄化、枝幹の胴枯れ。",
       src: "https://upload.wikimedia.org/wikipedia/commons/7/7f/Bitter_rot_on_a_Honeycrisp_apple.jpg",
       alt: "りんご果実の腐敗型病斑",
       caption:
@@ -42,6 +61,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Bitter_rot_on_a_Honeycrisp_apple.jpg",
     },
     "apple:valsa_canker": {
+      primaryLocalSrc: "/portal/risk/images/diseases/apple-valsa-symptoms.jpg",
+      primaryAlt: "リンゴ腐らん病の症状（教育用イラスト）",
+      primaryCaption:
+        "腐らん病（Valsa ceratosperma）の幹・枝の赤褐色軟化腐敗、胞子角の噴出、枝枯れと葉の萎凋。",
       src: "https://upload.wikimedia.org/wikipedia/commons/2/28/Ruhland%2C_Grenzstr._3%2C_Apfelbaum%2C_Baumkrebs_am_Stamm%2C_Nachwinter%2C_01.jpg",
       alt: "栽培りんご（Malus domestica）主幹のかんじょく",
       caption:
@@ -52,6 +75,10 @@ const OrchardDiseaseSamplePhotos = (() => {
         "https://commons.wikimedia.org/wiki/File:Ruhland,_Grenzstr._3,_Apfelbaum,_Baumkrebs_am_Stamm,_Nachwinter,_01.jpg",
     },
     "apple:blotch": {
+      primaryLocalSrc: "/portal/risk/images/diseases/apple-blotch-symptoms.jpg",
+      primaryAlt: "リンゴ輪紋病の症状（教育用イラスト）",
+      primaryCaption:
+        "輪紋病（Botryosphaeria berengeriana f. sp. piricola）の同心輪紋を伴う果実腐敗、葉の同心円状病斑、枝・幹のイボ状病斑と胴枯。",
       src: "https://upload.wikimedia.org/wikipedia/commons/5/55/Apple_scab_2017_D.jpg",
       localSrc: "/portal/risk/images/diseases/apple-blotch.jpg",
       alt: "りんご果実の褐色病斑",
@@ -192,8 +219,9 @@ const OrchardDiseaseSamplePhotos = (() => {
     },
     "peach:leaf_curl": {
       src: "https://upload.wikimedia.org/wikipedia/commons/b/b1/Taphrina_deformans_102005936.jpg",
-      alt: "ももいさか病（縮葉）の罹病葉",
-      caption: "春先に葉が縮れ（いさか）、赤みを帯びて厚くなります。",
+      alt: "モモ縮葉病の罹病葉",
+      caption:
+        "展葉期に新葉が赤みを帯び厚く縮れ、表面に白粉状の子実層が出る典型的なモモ縮葉病（Taphrina deformans）の葉です。",
       credit: "iNaturalist 投稿者（photo 102005936）",
       license: "CC BY 4.0",
       commonsPage:
@@ -263,16 +291,30 @@ const OrchardDiseaseSamplePhotos = (() => {
     const figureClass = opts.figureClass ?? "orchard-disease-sample-photo";
     const captionClass = opts.captionClass ?? "orchard-disease-sample-caption";
     const creditClass = opts.creditClass ?? "orchard-disease-sample-credit";
+    const parts = [];
+
+    if (photo.primaryLocalSrc) {
+      parts.push(`<figure class="${figureClass} orchard-disease-sample-photo--primary">
+      <img src="${escapeAttr(photo.primaryLocalSrc)}" alt="${escapeAttr(photo.primaryAlt || photo.alt)}" loading="lazy" width="640" height="480">
+      <figcaption>
+        <span class="${captionClass}">${escapeAttr(photo.primaryCaption || photo.caption)}</span>
+        <span class="${creditClass}">${escapeAttr(ILLUST_CREDIT)}（${escapeAttr(ILLUST_LICENSE)}）</span>
+      </figcaption>
+    </figure>`);
+    }
+
     const fallbackAttr = photo.localSrc
       ? ` data-fallback-src="${escapeAttr(photo.localSrc)}"`
       : "";
-    return `<figure class="${figureClass}">
+    parts.push(`<figure class="${figureClass} orchard-disease-sample-photo--commons">
       <img src="${escapeAttr(photo.src)}"${fallbackAttr} alt="${escapeAttr(photo.alt)}" loading="lazy" width="640" height="480">
       <figcaption>
         <span class="${captionClass}">${escapeAttr(photo.caption)}</span>
         <span class="${creditClass}">出典: <a href="${escapeAttr(photo.commonsPage)}" target="_blank" rel="noopener noreferrer">${escapeAttr(photo.credit)}</a>（${escapeAttr(photo.license)}・Wikimedia Commons）</span>
       </figcaption>
-    </figure>`;
+    </figure>`);
+
+    return parts.join("");
   }
 
   function escapeAttr(text) {

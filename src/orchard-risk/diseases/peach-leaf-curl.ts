@@ -12,7 +12,7 @@ const COOL_MIN = 8;
 const COOL_MAX = 18;
 
 /**
- * ももいさか病 — 早春の低温濡れを強調（Taphrina 簡易 P2）
+ * モモ縮葉病 — 早春の低温濡れを強調（Taphrina 簡易 P2）
  */
 export function calcPeachLeafCurl(
   input: DiseaseWeatherInput,
@@ -47,6 +47,6 @@ export function calcPeachLeafCurl(
 
   return {
     percent,
-    rationale: `ももいさか病: 低温濡れ ${coolWet}h（${COOL_MIN}–${COOL_MAX}℃）・暖湿ペナルティ ${warmWet}h（48h・JST ${month}月 ×${season.toFixed(2)}）— ${percent}%。設計: ${doc}。`,
+    rationale: `モモ縮葉病: 低温濡れ ${coolWet}h（${COOL_MIN}–${COOL_MAX}℃）・暖湿ペナルティ ${warmWet}h（48h・JST ${month}月 ×${season.toFixed(2)}）— ${percent}%。設計: ${doc}。`,
   };
 }
