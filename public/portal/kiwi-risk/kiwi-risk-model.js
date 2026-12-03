@@ -21,8 +21,14 @@ const KiwiRiskModel = (() => {
   const CULTIVATION = [
     { id: "open", label: "露地栽培" },
     { id: "rain_shelter", label: "雨よけ栽培" },
-    { id: "other", label: "その他" },
   ];
+
+  const CULTIVATION_IDS = new Set(CULTIVATION.map((c) => c.id));
+
+  function normalizeCultivationId(id) {
+    if (id && CULTIVATION_IDS.has(id)) return id;
+    return DEFAULT_SETTINGS.cultivationId;
+  }
 
   const GROWTH_STAGES = [
     { id: "bud", label: "萌芽期" },
@@ -291,6 +297,7 @@ const KiwiRiskModel = (() => {
       }
       const parsed = JSON.parse(raw);
       const merged = { ...DEFAULT_SETTINGS, ...parsed };
+      merged.cultivationId = normalizeCultivationId(merged.cultivationId);
       return { ...merged, locationLabel: sharedLocationLabel() };
     } catch {
       return { ...DEFAULT_SETTINGS, locationLabel: sharedLocationLabel() };
@@ -303,7 +310,9 @@ const KiwiRiskModel = (() => {
       STORAGE_KEY,
       JSON.stringify({
         variety: settings.variety || prev.variety,
-        cultivationId: settings.cultivationId || prev.cultivationId,
+        cultivationId: normalizeCultivationId(
+          settings.cultivationId || prev.cultivationId
+        ),
         growthStageId: settings.growthStageId || prev.growthStageId,
       })
     );
