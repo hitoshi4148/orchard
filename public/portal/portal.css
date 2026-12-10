@@ -2154,6 +2154,125 @@ section h2 {
     }
 }
 
+/* 市場の果実速報（ローカル確認） */
+.fruit-board-section {
+    background: #fff;
+    border: 1px solid #dbeafe;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+}
+
+.fruit-board-title {
+    margin: 0 0 6px 0;
+    color: #1e40af;
+    font-size: 1.05em;
+    font-weight: bold;
+}
+
+.fruit-board-lead,
+.fruit-board-meta,
+.fruit-board-source {
+    margin: 0;
+    font-size: 0.88em;
+    color: #4b5563;
+}
+
+.fruit-board-meta {
+    margin-top: 8px;
+    font-weight: 700;
+    color: #374151;
+}
+
+.fruit-board-fieldset {
+    border: 0;
+    margin: 12px 0 0 0;
+    padding: 0;
+}
+
+.fruit-board-fieldset legend {
+    font-size: 0.82em;
+    color: #6b7280;
+    margin-bottom: 4px;
+}
+
+.fruit-board-radio-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 14px;
+    font-size: 0.92em;
+}
+
+.fruit-board-radio-row label.is-disabled {
+    color: #9ca3af;
+    cursor: not-allowed;
+}
+
+.fruit-board-radio-row input:disabled {
+    cursor: not-allowed;
+    accent-color: #9ca3af;
+}
+
+.fruit-board-message {
+    margin-top: 10px;
+    font-size: 0.9em;
+}
+
+.fruit-board-message.error {
+    color: #b91c1c;
+}
+
+.fruit-board-empty {
+    margin: 12px 0 0 0;
+    padding: 12px;
+    font-size: 0.9em;
+    color: #6b7280;
+    background: #fff;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+}
+
+.fruit-board-table-wrap {
+    margin-top: 12px;
+    overflow-x: auto;
+}
+
+.fruit-board-table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #fff;
+    font-size: 0.88em;
+}
+
+.fruit-board-table th,
+.fruit-board-table td {
+    border-bottom: 1px solid #f1f5f9;
+    padding: 6px 8px;
+    text-align: left;
+    vertical-align: top;
+}
+
+.fruit-board-table th {
+    background: #f8fafc;
+    color: #475569;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.fruit-board-table td.num {
+    text-align: right;
+    white-space: nowrap;
+}
+
+.fruit-board-source {
+    margin-top: 10px;
+    font-size: 0.78em;
+}
+
+.fruit-board-source a {
+    color: #1d4ed8;
+}
+
 /* 実験ページ（/portal/lab/） */
 .portal-header--lab {
     margin-bottom: 8px;

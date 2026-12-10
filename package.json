@@ -1,8 +1,10 @@
 {
   "name": "orchard",
+  "version": "0.9.1",
   "private": true,
   "scripts": {
     "sync:fruit-retail": "tsx scripts/sync-fruit-retail-kajyu.mjs",
+    "sync:fruit-board": "tsx scripts/sync-fruit-board.mjs",
     "dev": "wrangler pages dev public --port 8790",
     "deploy": "npm run sync:fruit-retail && wrangler pages deploy public --project-name=orchard --commit-dirty=true",
     "pages:deploy": "npm run sync:fruit-retail && wrangler pages deploy public --project-name=orchard --commit-dirty=true",
@@ -26,6 +28,7 @@
   "devDependencies": {
     "@cloudflare/workers-types": "^4.20250204.0",
     "fflate": "^0.8.2",
+    "pdfjs-dist": "^4.10.38",
     "tsx": "^4.19.4",
     "typescript": "^5.7.3",
     "unpdf": "^1.9.1",
