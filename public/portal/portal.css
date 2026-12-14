@@ -2597,10 +2597,23 @@ section h2 {
     stroke-width: 2.5;
     stroke-linejoin: round;
     stroke-linecap: round;
+    stroke-dasharray: 2000;
+    stroke-dashoffset: 2000;
 }
 
 .fruit-retail-chart-dot {
     fill: #15803d;
+    opacity: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fruit-retail-chart-line {
+        stroke-dashoffset: 0;
+    }
+
+    .fruit-retail-chart-dot {
+        opacity: 1;
+    }
 }
 
 .fruit-retail-chart-grid {

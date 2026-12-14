@@ -103,6 +103,49 @@
     </svg>`;
   }
 
+  function playChartLineDraw(root) {
+    const line = root.querySelector(".fruit-retail-chart-line");
+    if (!line) {
+      return;
+    }
+    const reduceMotion =
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+    const dots = root.querySelectorAll(".fruit-retail-chart-dot");
+    if (reduceMotion) {
+      line.style.strokeDashoffset = "0";
+      dots.forEach((dot) => {
+        dot.style.opacity = "1";
+      });
+      return;
+    }
+
+    const length = line.getTotalLength?.();
+    if (!Number.isFinite(length) || length <= 0) {
+      line.style.strokeDashoffset = "0";
+      dots.forEach((dot) => {
+        dot.style.opacity = "1";
+      });
+      return;
+    }
+
+    const durationMs = 900;
+    line.style.strokeDasharray = String(length);
+    line.style.strokeDashoffset = String(length);
+    dots.forEach((dot) => {
+      dot.style.opacity = "0";
+    });
+
+    requestAnimationFrame(() => {
+      line.style.transition = `stroke-dashoffset ${durationMs}ms cubic-bezier(0.22, 0.8, 0.24, 1)`;
+      line.style.strokeDashoffset = "0";
+      dots.forEach((dot, index) => {
+        const delay = (index / Math.max(dots.length - 1, 1)) * durationMs;
+        dot.style.transition = `opacity 160ms ease ${delay}ms`;
+        dot.style.opacity = "1";
+      });
+    });
+  }
+
   function renderLatest(latest, fruitKey, fruitLabel) {
     const detail = latest.detail[fruitKey];
     const price = detail?.priceYenPerKg ?? null;
@@ -128,6 +171,7 @@
         ${renderChart(history, fruit.key)}
       </div>
     </div>`;
+    playChartLineDraw(panel);
   }
 
   function setLoading(isLoading) {
