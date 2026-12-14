@@ -654,13 +654,52 @@
 }
 
 .orchard-risk-chart-wrap {
-  overflow-x: auto;
+  position: relative;
+  overflow: visible;
 }
 
 .orchard-risk-chart {
   width: 100%;
   max-width: 640px;
   height: auto;
+}
+
+.orchard-risk-chart-hover {
+  fill: #166534;
+  opacity: 0.08;
+  pointer-events: none;
+}
+
+.orchard-risk-chart-hit {
+  fill: transparent;
+  cursor: crosshair;
+}
+
+.orchard-risk-chart-tip {
+  position: absolute;
+  z-index: 3;
+  pointer-events: none;
+  max-width: 220px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: #111827;
+  color: #f9fafb;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  white-space: pre-line;
+  box-shadow: 0 6px 16px rgba(17, 24, 39, 0.18);
+}
+
+.orchard-risk-chart-dot--temp {
+  fill: #15803d;
+  stroke: #fff;
+  stroke-width: 1.2;
+}
+
+.orchard-risk-chart-dot--hum {
+  fill: #fff;
+  stroke: #2563eb;
+  stroke-width: 1.4;
 }
 
 .orchard-risk-chart-precip {

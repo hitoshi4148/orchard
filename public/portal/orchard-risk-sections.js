@@ -307,28 +307,40 @@
       return pad.t + innerH - (v / 100) * innerH * 0.85;
     }
 
-    const tempLine =
+    function lineMarkup(readValue, yOf, stroke, strokeWidth, dash, dotClass) {
+      let started = false;
+      const commands = [];
+      const dots = [];
+      daily.forEach((d, i) => {
+        const v = readValue(d);
+        if (!Number.isFinite(v)) return;
+        const px = x(i).toFixed(1);
+        const py = yOf(v).toFixed(1);
+        commands.push(`${started ? "L" : "M"}${px},${py}`);
+        started = true;
+        dots.push(
+          `<circle class="orchard-risk-chart-dot ${dotClass}" cx="${px}" cy="${py}" r="3.2" />`
+        );
+      });
+      if (!commands.length) return "";
+      const dashAttr = dash ? ` stroke-dasharray="${dash}"` : "";
+      return `<path d="${commands.join(" ")}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"${dashAttr} />${dots.join("")}`;
+    }
+
+    const tempMarkup =
       toggles.temp && temps.length
-        ? `<path d="${daily
-            .map((d, i) => {
-              const v = Number(d.avgTemp);
-              if (!Number.isFinite(v)) return "";
-              return `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${yTemp(v).toFixed(1)}`;
-            })
-            .filter(Boolean)
-            .join(" ")}" fill="none" stroke="#15803d" stroke-width="2" />`
+        ? lineMarkup((d) => Number(d.avgTemp), yTemp, "#15803d", 2, "", "orchard-risk-chart-dot--temp")
         : "";
-    const humLine =
-      toggles.humidity
-        ? `<path d="${daily
-            .map((d, i) => {
-              const v = Number(d.humidityPct);
-              if (!Number.isFinite(v)) return "";
-              return `${i === 0 ? "M" : "L"}${x(i).toFixed(1)},${yHum(v).toFixed(1)}`;
-            })
-            .filter(Boolean)
-            .join(" ")}" fill="none" stroke="#2563eb" stroke-width="1.5" stroke-dasharray="4 3" />`
-        : "";
+    const humMarkup = toggles.humidity
+      ? lineMarkup(
+          (d) => Number(d.humidityPct),
+          yHum,
+          "#2563eb",
+          1.5,
+          "4 3",
+          "orchard-risk-chart-dot--hum"
+        )
+      : "";
 
     const precipBars = toggles.precip
       ? daily
@@ -354,8 +366,28 @@
 
     const seriesGroup = (key, markup) =>
       markup
-        ? `<g class="orchard-risk-chart-series" data-chart-series="${key}">${markup}</g>`
+        ? `<g class="orchard-risk-chart-series" data-chart-series="${key}" data-chart-motion="${key === "precip" || key === "wet" ? "rise" : "draw"}">${markup}</g>`
         : "";
+
+    const tipLines = (d) => {
+      const lines = [];
+      if (toggles.temp) lines.push(`気温 ${formatNum(d.avgTemp)}℃`);
+      if (toggles.precip) lines.push(`降水量 ${formatNum(d.precipMm)}mm`);
+      if (toggles.humidity) {
+        const n = Number(d.humidityPct);
+        lines.push(`湿度 ${Number.isFinite(n) ? `${Math.round(n)}%` : "—"}`);
+      }
+      if (toggles.wet) lines.push(`推定葉面濡れ ${formatNum(d.leafWetHours)}h`);
+      return lines;
+    };
+    const hits = daily
+      .map((d, i) => {
+        const left = i === 0 ? pad.l : (x(i - 1) + x(i)) / 2;
+        const right = i === daily.length - 1 ? pad.l + innerW : (x(i) + x(i + 1)) / 2;
+        const body = tipLines(d).map((line) => escapeHtml(line)).join("&#10;");
+        return `<rect class="orchard-risk-chart-hit" data-chart-day="${i}" data-tip-title="${escapeHtml(forecastAxisLabel(d, i))}" data-tip-body="${body}" x="${left.toFixed(1)}" y="${pad.t}" width="${Math.max(right - left, 1).toFixed(1)}" height="${innerH}" />`;
+      })
+      .join("");
 
     const ticks = daily
       .map(
@@ -379,12 +411,15 @@
       <div class="orchard-risk-chart-wrap">
         <svg class="orchard-risk-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="6日間の気象推移グラフ">
           <rect x="${pad.l}" y="${pad.t}" width="${innerW}" height="${innerH}" fill="#f9fafb" stroke="#e5e7eb" />
+          <rect class="orchard-risk-chart-hover" x="${pad.l}" y="${pad.t}" width="0" height="${innerH}" />
           ${seriesGroup("precip", precipBars)}
           ${seriesGroup("wet", wetBars)}
-          ${seriesGroup("temp", tempLine)}
-          ${seriesGroup("humidity", humLine)}
+          ${seriesGroup("temp", tempMarkup)}
+          ${seriesGroup("humidity", humMarkup)}
           ${ticks}
+          ${hits}
         </svg>
+        <div class="orchard-risk-chart-tip" hidden></div>
       </div>
       <p class="orchard-risk-chart-hint">${displayText("※ 葉面濡れは MET Norway 予報と履歴からの推定値です。風は感染詳細または下の数値表で確認してください。")}</p>`;
   }
@@ -522,10 +557,75 @@
     });
   }
 
+  function attachBarClip(group, shown) {
+    const svg = group.ownerSVGElement;
+    const vb = svg?.viewBox?.baseVal;
+    if (!svg || !vb) return null;
+    const fullH = vb.height || 220;
+    const fullW = vb.width || 640;
+    const id = `orchard-risk-chart-clip-${++chartClipSeq}`;
+    const clip = document.createElementNS(SVG_NS, "clipPath");
+    clip.setAttribute("id", id);
+    clip.setAttribute("clipPathUnits", "userSpaceOnUse");
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", "0");
+    rect.setAttribute("width", String(fullW));
+    clip.appendChild(rect);
+    let defs = svg.querySelector("defs");
+    if (!defs) {
+      defs = document.createElementNS(SVG_NS, "defs");
+      svg.insertBefore(defs, svg.firstChild);
+    }
+    defs.appendChild(clip);
+    group.setAttribute("clip-path", `url(#${id})`);
+    const setShown = (value) => {
+      const height = Math.max(0, Math.min(1, value)) * fullH;
+      rect.setAttribute("height", String(height));
+      rect.setAttribute("y", String(fullH - height));
+    };
+    setShown(shown);
+    return {
+      setShown,
+      cleanup() {
+        group.removeAttribute("clip-path");
+        clip.remove();
+      },
+    };
+  }
+
+  function animateBarShown(clip, from, to, durationMs) {
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const frame = (now) => {
+        const t = Math.min(1, (now - start) / durationMs);
+        const eased = 1 - (1 - t) ** 3;
+        clip.setShown(from + (to - from) * eased);
+        if (t < 1) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        resolve();
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function seriesRises(group) {
+    return group?.getAttribute("data-chart-motion") === "rise";
+  }
+
   function revealChartSeries(root, key) {
     if (!key || chartPrefersReducedMotion()) return;
     const group = root?.querySelector(`[data-chart-series="${key}"]`);
     if (!group) return;
+    if (seriesRises(group)) {
+      const clip = attachBarClip(group, 0);
+      if (!clip) return;
+      animateBarShown(clip, 0, 1, CHART_REVEAL_MS).then(() => {
+        clip.cleanup();
+      });
+      return;
+    }
     const clip = attachSeriesClip(group, 0);
     if (!clip) return;
     animateClipWidth(clip.rect, 0, clip.fullW, CHART_REVEAL_MS).then(() => {
@@ -537,6 +637,13 @@
     if (!key || chartPrefersReducedMotion()) return Promise.resolve();
     const group = root?.querySelector(`[data-chart-series="${key}"]`);
     if (!group) return Promise.resolve();
+    if (seriesRises(group)) {
+      const clip = attachBarClip(group, 1);
+      if (!clip) return Promise.resolve();
+      return animateBarShown(clip, 1, 0, CHART_CONCEAL_MS).then(() => {
+        clip.cleanup();
+      });
+    }
     const clip = attachSeriesClip(group, group.ownerSVGElement?.viewBox?.baseVal?.width || 640);
     if (!clip) return Promise.resolve();
     return animateClipWidth(clip.rect, clip.fullW, 0, CHART_CONCEAL_MS).then(() => {
@@ -544,10 +651,54 @@
     });
   }
 
+  function bindChartHover(root) {
+    const wrap = root?.querySelector(".orchard-risk-chart-wrap");
+    const svg = wrap?.querySelector(".orchard-risk-chart");
+    const tip = wrap?.querySelector(".orchard-risk-chart-tip");
+    const hover = svg?.querySelector(".orchard-risk-chart-hover");
+    if (!wrap || !svg || !tip) return;
+
+    const hide = () => {
+      tip.hidden = true;
+      tip.textContent = "";
+      if (hover) hover.setAttribute("width", "0");
+    };
+
+    svg.addEventListener("pointermove", (event) => {
+      const hit = event.target?.closest?.("[data-chart-day]");
+      if (!hit || !svg.contains(hit)) {
+        hide();
+        return;
+      }
+      const title = hit.getAttribute("data-tip-title") || "";
+      const body = hit.getAttribute("data-tip-body") || "";
+      tip.textContent = [title, body].filter(Boolean).join("\n");
+      tip.hidden = false;
+      const wrapRect = wrap.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      let left = event.clientX - wrapRect.left + 14;
+      let top = event.clientY - wrapRect.top + 14;
+      if (left + tipRect.width > wrapRect.width - 4) {
+        left = event.clientX - wrapRect.left - tipRect.width - 14;
+      }
+      if (top + tipRect.height > wrapRect.height - 4) {
+        top = Math.max(4, event.clientY - wrapRect.top - tipRect.height - 10);
+      }
+      tip.style.left = `${Math.max(4, left)}px`;
+      tip.style.top = `${Math.max(4, top)}px`;
+      if (hover) {
+        hover.setAttribute("x", hit.getAttribute("x") || "0");
+        hover.setAttribute("width", hit.getAttribute("width") || "0");
+      }
+    });
+    svg.addEventListener("pointerleave", hide);
+  }
+
   function bindChartToggles(root, toggles, onChange) {
     const revealKey = pendingChartRevealKey;
     pendingChartRevealKey = null;
     revealChartSeries(root, revealKey);
+    bindChartHover(root);
 
     root
       ?.querySelectorAll("[data-chart-toggle]")
