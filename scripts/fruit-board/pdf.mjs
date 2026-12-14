@@ -1,25 +1,7 @@
-import { readFileSync } from "fs";
-import { createRequire } from "module";
-import { fileURLToPath, pathToFileURL } from "url";
 import { getDocument } from "pdfjs-dist/legacy/build/pdf.mjs";
 
-const require = createRequire(import.meta.url);
-const pkg = require.resolve("pdfjs-dist/package.json");
-const cMapUrl = pathToFileURL(pkg).href.replace(/package\.json$/, "cmaps/");
-const standardFontDataUrl = pathToFileURL(pkg).href.replace(/package\.json$/, "standard_fonts/");
-
-class DiskCMapReaderFactory {
-  constructor({ baseUrl = null, isCompressed = true } = {}) {
-    this.baseUrl = baseUrl;
-    this.isCompressed = isCompressed;
-  }
-
-  async fetch({ name }) {
-    const fileUrl = `${this.baseUrl}${name}${this.isCompressed ? ".bcmap" : ""}`;
-    const cMapData = new Uint8Array(readFileSync(fileURLToPath(fileUrl)));
-    return { cMapData, isCompressed: this.isCompressed };
-  }
-}
+const cMapUrl = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/";
+const standardFontDataUrl = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/";
 
 export async function extractPdfPages(data) {
   const pdf = await getDocument({
@@ -27,7 +9,6 @@ export async function extractPdfPages(data) {
     password: "",
     cMapUrl,
     cMapPacked: true,
-    CMapReaderFactory: DiskCMapReaderFactory,
     standardFontDataUrl,
     disableFontFace: true,
   }).promise;

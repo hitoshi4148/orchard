@@ -1,5 +1,4 @@
 import { unzipSync, strFromU8 } from "fflate";
-import { extractPdfPages } from "./pdf.mjs";
 import {
   classifyFruit,
   cleanOrigin,
@@ -15,6 +14,14 @@ import {
 } from "./text.mjs";
 
 const UA = "orchard-local/0.1 (contact: hitoshi.yoshinobu@gmail.com)";
+
+let extractPdfPages = async function extractPdfPagesUnconfigured() {
+  throw new Error("PDF extractor is not configured");
+};
+
+export function setExtractPdfPages(fn) {
+  extractPdfPages = fn;
+}
 
 export async function fetchBytes(url) {
   const response = await fetch(url, {
@@ -306,12 +313,10 @@ export async function loadToyosu() {
     const html = await fetchHtml(TOYOSU_PAGE);
     const link = html.match(/href="([^"]*\/k\d{8}\.pdf)"/);
     if (!link) throw new Error("果実の相場表のリンクがありません");
-    const quoteUrl = new URL(link[1], TOYOSU_PAGE).href;
+    const pdfUrl = new URL(link[1], TOYOSU_PAGE).href;
     const targetDate = parseWarekiDate(html);
-    const pages = await extractPdfPages(await fetchBytes(quoteUrl));
-    const market = parseToyosu(pages[0] || [], targetDate);
-    market.quoteUrl = quoteUrl;
-    return market;
+    const pages = await extractPdfPages(await fetchBytes(pdfUrl));
+    return parseToyosu(pages[0] || [], targetDate);
   } catch (error) {
     return failedMarket("toyosu", "豊洲", "東京シティ青果（豊洲市場）", TOYOSU_PAGE, error);
   }
@@ -503,6 +508,42 @@ export async function loadYokohama() {
 
 const KYOTO_INDEX = "https://www.city.kyoto.lg.jp/sankan/page/0000350833.html";
 
+function kyotoReportLinks(html) {
+  const links = [...html.matchAll(/<a href="(https:\/\/www\.city\.kyoto\.lg\.jp\/sankan\/page\/\d+\.html)">月報青果部（令和\d+（(\d{4})）年(\d{1,2})月）/g)];
+  links.sort((a, b) => Number(a[2]) * 12 + Number(a[3]) - (Number(b[2]) * 12 + Number(b[3])));
+  return links;
+}
+
+export async function probeFruitBoardSources() {
+  const [toyosuHtml, sapporoHtml, priceHead, planHead, kyotoHtml] = await Promise.all([
+    fetchHtml(TOYOSU_PAGE),
+    fetchHtml(SAPPORO_URL),
+    fetch(YOKOHAMA_PRICE, {
+      method: "HEAD",
+      headers: { "User-Agent": UA },
+      signal: AbortSignal.timeout(25000),
+    }),
+    fetch(YOKOHAMA_PLAN, {
+      method: "HEAD",
+      headers: { "User-Agent": UA },
+      signal: AbortSignal.timeout(25000),
+    }),
+    fetchHtml(KYOTO_INDEX),
+  ]);
+  const toyosu = toyosuHtml.match(/\/k(\d{8})\.pdf/)?.[1] || "";
+  if (!toyosu) throw new Error("豊洲の相場表を確認できません");
+  const sapporo = sapporoHtml.match(/＜(\d{4}年\d{1,2}月\d{1,2}日)/)?.[1] || "";
+  if (!sapporo) throw new Error("札幌の日付を確認できません");
+  if (!priceHead.ok || !planHead.ok) throw new Error("横浜の原表を確認できません");
+  const yokohama = [
+    priceHead.headers.get("etag") || priceHead.headers.get("last-modified") || "",
+    planHead.headers.get("etag") || planHead.headers.get("last-modified") || "",
+  ].join("|");
+  const kyoto = kyotoReportLinks(kyotoHtml).at(-1)?.[1] || "";
+  if (!kyoto) throw new Error("京都の月報を確認できません");
+  return `toyosu:${toyosu}\nsapporo:${sapporo}\nyokohama:${yokohama}\nkyoto:${kyoto}`;
+}
+
 function sharedStrings(xml) {
   const values = [];
   for (const match of xml.matchAll(/<si\b[^>]*>([\s\S]*?)<\/si>/g)) {
@@ -556,10 +597,8 @@ function parseKyotoSheet(buffer) {
 export async function loadKyoto() {
   try {
     const indexHtml = await fetchHtml(KYOTO_INDEX);
-    const links = [...indexHtml.matchAll(/<a href="(https:\/\/www\.city\.kyoto\.lg\.jp\/sankan\/page\/\d+\.html)">月報青果部（令和\d+（(\d{4})）年(\d{1,2})月）/g)];
-    if (!links.length) throw new Error("月報の一覧がありません");
-    links.sort((a, b) => Number(a[2]) * 12 + Number(a[3]) - (Number(b[2]) * 12 + Number(b[3])));
-    const latest = links[links.length - 1];
+    const latest = kyotoReportLinks(indexHtml).at(-1);
+    if (!latest) throw new Error("月報の一覧がありません");
     const pageHtml = await fetchHtml(latest[1]);
     const file = pageHtml.match(/href="(\.\/cmsfiles[^"]*hinmokukajitu[^"]+\.xlsx)"/);
     if (!file) throw new Error("果実の月報ファイルがありません");

@@ -1,5 +1,5 @@
 {
-  "fetchedAt": "2026-12-10T23:34:52.701Z",
+  "fetchedAt": "2026-12-12T08:01:08.034Z",
   "localOnly": false,
   "markets": [
     {
@@ -7,7 +7,7 @@
       "name": "豊洲",
       "period": "daily",
       "periodLabel": "当日の相場",
-      "targetDate": "2026-12-10",
+      "targetDate": "2026-12-12",
       "weather": "",
       "tone": "",
       "totalArrivalText": "",
@@ -16,7 +16,7 @@
       "note": "価格は税込の1本です。果実の入荷数量という独立した表は、このページにはありません。",
       "sourceName": "東京シティ青果（豊洲市場）",
       "sourceUrl": "https://www.city-seika.com/today/",
-      "quoteUrl": "https://www.city-seika.com/wp-content/uploads/2026/12/k20261210.pdf",
+      "quoteUrl": "https://www.city-seika.com/today/",
       "arrivalUrl": "",
       "status": "ok",
       "error": "",
@@ -28,7 +28,7 @@
           "unitLabel": "10kg DB 優M",
           "tone": "保合",
           "high": null,
-          "mid": 4860,
+          "mid": 5184,
           "low": null,
           "arrivalText": ""
         },
@@ -81,17 +81,6 @@
           "variety": "ル・レクチェ",
           "origin": "新潟",
           "unitLabel": "4kg DB 秀10玉",
-          "tone": "保合",
-          "high": null,
-          "mid": 4860,
-          "low": null,
-          "arrivalText": ""
-        },
-        {
-          "fruitKey": "persimmon",
-          "variety": "富有柿",
-          "origin": "福岡",
-          "unitLabel": "10kg DB 青秀2L",
           "tone": "保合",
           "high": null,
           "mid": 4860,
@@ -180,9 +169,20 @@
           "variety": "アールスメロン",
           "origin": "静岡",
           "unitLabel": "9kg DB 白69K",
+          "tone": "弱保合",
+          "high": null,
+          "mid": 35640,
+          "low": null,
+          "arrivalText": ""
+        },
+        {
+          "fruitKey": "kiwi",
+          "variety": "キウイ",
+          "origin": "愛媛",
+          "unitLabel": "3.6kg DB 秀30玉",
           "tone": "保合",
           "high": null,
-          "mid": 45360,
+          "mid": 2916,
           "low": null,
           "arrivalText": ""
         },
@@ -204,10 +204,10 @@
       "name": "札幌",
       "period": "daily",
       "periodLabel": "前日の実績",
-      "targetDate": "2026-12-10",
+      "targetDate": "2026-12-11",
       "weather": "",
       "tone": "",
-      "totalArrivalText": "193.3 t",
+      "totalArrivalText": "99.1 t",
       "fruitArrivalLabel": "入荷",
       "fruitArrival": {},
       "note": "高値・中値・安値は荷姿あたりです。市況の列は取引方法と等級・階級です。",
@@ -221,24 +221,24 @@
         {
           "fruitKey": "mikan",
           "variety": "みかん",
-          "origin": "和歌山",
+          "origin": "静岡",
           "unitLabel": "8.00kg",
-          "tone": "せり 赤秀 ３Ｌ",
+          "tone": "せり 無印 Ｍ",
           "high": null,
-          "mid": 1620,
+          "mid": 2916,
           "low": null,
-          "arrivalText": "2.7 t"
+          "arrivalText": "3.3 t"
         },
         {
           "fruitKey": "mikan",
           "variety": "みかん",
           "origin": "和歌山",
-          "unitLabel": "8.00kg",
-          "tone": "相対 赤秀 ３Ｌ",
-          "high": 1944,
-          "mid": 1620,
-          "low": 1296,
-          "arrivalText": "107.3 t"
+          "unitLabel": "10.00kg",
+          "tone": "相対 赤秀 ２Ｓ",
+          "high": 4104,
+          "mid": 3780,
+          "low": 3564,
+          "arrivalText": "48.7 t"
         },
         {
           "fruitKey": "mikan",
@@ -246,21 +246,21 @@
           "origin": "和歌山",
           "unitLabel": "10.00kg",
           "tone": "第三販売 青秀 Ｍ",
-          "high": 4860,
-          "mid": 4320,
-          "low": 4104,
-          "arrivalText": "21.2 t"
+          "high": 4752,
+          "mid": 4752,
+          "low": 4428,
+          "arrivalText": "7.4 t"
         },
         {
           "fruitKey": "apple",
           "variety": "りんご",
           "origin": "青森",
           "unitLabel": "10.00kg",
-          "tone": "せり 正 ４０玉",
+          "tone": "せり 赤特 ４０玉",
           "high": null,
-          "mid": 3564,
+          "mid": 2808,
           "low": null,
-          "arrivalText": "7.9 t"
+          "arrivalText": "8.5 t"
         },
         {
           "fruitKey": "apple",
@@ -271,18 +271,18 @@
           "high": null,
           "mid": 6264,
           "low": null,
-          "arrivalText": "18.9 t"
+          "arrivalText": "6.9 t"
         },
         {
           "fruitKey": "apple",
           "variety": "りんご",
           "origin": "青森",
           "unitLabel": "10.00kg",
-          "tone": "第三販売 ３６玉",
+          "tone": "第三販売 彩特 ３２玉",
           "high": null,
           "mid": 5400,
           "low": null,
-          "arrivalText": "0.3 t"
+          "arrivalText": "0 t"
         },
         {
           "fruitKey": "strawberry",
@@ -293,7 +293,7 @@
           "high": null,
           "mid": 616,
           "low": null,
-          "arrivalText": "6.5 t"
+          "arrivalText": "5.7 t"
         },
         {
           "fruitKey": "strawberry",
@@ -313,18 +313,18 @@
       "name": "横浜中央",
       "period": "daily",
       "periodLabel": "相対売の実績",
-      "targetDate": "2026-12-08",
+      "targetDate": "2026-12-10",
       "weather": "",
       "tone": "",
-      "totalArrivalText": "185 t",
+      "totalArrivalText": "192 t",
       "fruitArrivalLabel": "予定（相対）",
       "fruitArrival": {
-        "mikan": "86 t",
-        "apple": "12 t",
-        "strawberry": "5 t",
-        "melon": "0 t"
+        "mikan": "77 t",
+        "apple": "30 t",
+        "strawberry": "7 t",
+        "melon": "1 t"
       },
-      "note": "価格と販売数量は2026-12-08の相対売です。見出しの予定は2026-12-11の相対予定数量です。 市のページは卸の公表資料へ案内しています。",
+      "note": "価格と販売数量は2026-12-10の相対売です。見出しの予定は2026-12-12の相対予定数量です。 市のページは卸の公表資料へ案内しています。",
       "sourceName": "横浜丸中青果（横浜市中央卸売市場本場）",
       "sourceUrl": "https://www.yokohama-marunaka.co.jp/group/yms/introduction.html",
       "quoteUrl": "https://www.yokohama-marunaka.co.jp/Portals/0/ann/WholeSalePrice.pdf",
@@ -339,9 +339,9 @@
           "unitLabel": "10k",
           "tone": "相対",
           "high": 5400,
-          "mid": 4104,
-          "low": 3780,
-          "arrivalText": "39 t"
+          "mid": 4320,
+          "low": 3456,
+          "arrivalText": "53 t"
         },
         {
           "fruitKey": "mikan",
@@ -350,8 +350,8 @@
           "unitLabel": "10k",
           "tone": "相対",
           "high": 4860,
-          "mid": 3780,
-          "low": 3564,
+          "mid": 3564,
+          "low": 3024,
           "arrivalText": ""
         },
         {
@@ -360,10 +360,10 @@
           "origin": "青森",
           "unitLabel": "10k",
           "tone": "相対",
-          "high": 5054,
-          "mid": 4717,
-          "low": 4434,
-          "arrivalText": "27 t"
+          "high": 6480,
+          "mid": 3594,
+          "low": 3370,
+          "arrivalText": "43 t"
         },
         {
           "fruitKey": "apple",
@@ -372,8 +372,8 @@
           "unitLabel": "10k",
           "tone": "相対",
           "high": 6480,
-          "mid": 3780,
-          "low": 2160,
+          "mid": 5400,
+          "low": 3888,
           "arrivalText": ""
         },
         {
@@ -382,10 +382,21 @@
           "origin": "栃木",
           "unitLabel": "260g",
           "tone": "相対",
-          "high": 648,
-          "mid": 583,
-          "low": 540,
-          "arrivalText": "2 t"
+          "high": 670,
+          "mid": 540,
+          "low": 529,
+          "arrivalText": "5 t"
+        },
+        {
+          "fruitKey": "melon",
+          "variety": "アールス",
+          "origin": "静岡",
+          "unitLabel": "9k",
+          "tone": "相対",
+          "high": null,
+          "mid": 8640,
+          "low": null,
+          "arrivalText": "0 t"
         }
       ]
     },

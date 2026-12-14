@@ -1,4 +1,7 @@
-import { loadKyoto, loadSapporo, loadToyosu, loadYokohama } from "./markets.mjs";
+import { extractPdfPages } from "./pdf.mjs";
+import { loadKyoto, loadSapporo, loadToyosu, loadYokohama, setExtractPdfPages } from "./markets.mjs";
+
+setExtractPdfPages(extractPdfPages);
 
 export async function buildFruitBoard() {
   const markets = await Promise.all([
