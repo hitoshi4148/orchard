@@ -38,6 +38,46 @@
     return n.toFixed(digits);
   }
 
+  function jstTodayYmd() {
+    return new Intl.DateTimeFormat("en-CA", {
+      timeZone: "Asia/Tokyo",
+    }).format(new Date());
+  }
+
+  function addDaysYmd(ymd, days) {
+    const [year, month, day] = String(ymd).split("-").map(Number);
+    const date = new Date(Date.UTC(year, month - 1, day));
+    date.setUTCDate(date.getUTCDate() + days);
+    const pad = (value) => String(value).padStart(2, "0");
+    return `${date.getUTCFullYear()}-${pad(date.getUTCMonth() + 1)}-${pad(date.getUTCDate())}`;
+  }
+
+  function monthDayFromYmd(value) {
+    const match = String(value ?? "").match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (!match) return "";
+    return `${Number(match[2])}/${Number(match[3])}`;
+  }
+
+  /** 気象グラフ・6日表の横軸。本日 / N日先 ではなく月/日に揃える */
+  function forecastAxisLabel(day, index) {
+    const fromDate = monthDayFromYmd(day?.date || day?.time);
+    if (fromDate) return fromDate;
+    const existing = String(day?.label ?? "").trim();
+    const asDate = existing.match(/^(\d{1,2})\/(\d{1,2})$/);
+    if (asDate) return `${Number(asDate[1])}/${Number(asDate[2])}`;
+    const relative = existing.match(/^(?:本日|(\d+)日先)/);
+    const offset = relative
+      ? relative[1]
+        ? Number(relative[1])
+        : 0
+      : Number.isFinite(Number(day?.dayOffset))
+        ? Number(day.dayOffset)
+        : Number.isFinite(Number(day?.offset))
+          ? Number(day.offset)
+          : index;
+    return monthDayFromYmd(addDaysYmd(jstTodayYmd(), offset));
+  }
+
   function aggregateDailyFromHourly(hourly) {
     const buckets = new Map();
     for (const pt of hourly || []) {
@@ -91,7 +131,9 @@
     if (!matrix?.length) return "";
     const suffix = C?.sectionTitleSuffix(isLive) ?? "";
     const days = matrix[0].days || [];
-    const header = days.map((d) => `<th>${displayText(d.label)}</th>`).join("");
+    const header = days
+      .map((d, i) => `<th>${displayText(forecastAxisLabel(d, i))}</th>`)
+      .join("");
     const rows = matrix
       .map((row) => {
         const cells = row.days
@@ -318,7 +360,7 @@
     const ticks = daily
       .map(
         (d, i) =>
-          `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" class="orchard-risk-chart-tick">${displayText(d.label)}</text>`
+          `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" class="orchard-risk-chart-tick">${displayText(forecastAxisLabel(d, i))}</text>`
       )
       .join("");
 
@@ -352,7 +394,7 @@
       return `<p class="orchard-risk-muted">気象表を表示できるデータがありません。</p>`;
     }
     const dayHeaders = cols
-      .map((c) => `<th scope="col">${displayText(c.label)}</th>`)
+      .map((c, i) => `<th scope="col">${displayText(forecastAxisLabel(c, i))}</th>`)
       .join("");
     const row = (label, getter) =>
       `<tr>

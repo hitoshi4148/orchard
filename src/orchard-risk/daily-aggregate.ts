@@ -5,10 +5,9 @@ import { OrchardDailyWeather } from "./types";
 import { windFromDegToCompass } from "./wind-utils";
 
 function dayLabel(offset: number): string {
-  if (offset === 0) {
-    return "本日";
-  }
-  return `${offset}日先`;
+  const date = addDaysToDateString(jstTodayString(), offset);
+  const [, month, day] = date.split("-");
+  return `${Number(month)}/${Number(day)}`;
 }
 
 function average(values: number[]): number {
