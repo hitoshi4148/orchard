@@ -11,6 +11,12 @@
     wet: true,
     wind: false,
   });
+  const SVG_NS = "http://www.w3.org/2000/svg";
+  const CHART_REVEAL_MS = 720;
+  const CHART_CONCEAL_MS = 420;
+  let pendingChartRevealKey = null;
+  let chartClipSeq = 0;
+  let chartToggleGeneration = 0;
 
   function chrome() {
     return global.OrchardRiskChrome;
@@ -304,6 +310,11 @@
           .join("")
       : "";
 
+    const seriesGroup = (key, markup) =>
+      markup
+        ? `<g class="orchard-risk-chart-series" data-chart-series="${key}">${markup}</g>`
+        : "";
+
     const ticks = daily
       .map(
         (d, i) =>
@@ -326,10 +337,10 @@
       <div class="orchard-risk-chart-wrap">
         <svg class="orchard-risk-chart" viewBox="0 0 ${w} ${h}" role="img" aria-label="6日間の気象推移グラフ">
           <rect x="${pad.l}" y="${pad.t}" width="${innerW}" height="${innerH}" fill="#f9fafb" stroke="#e5e7eb" />
-          ${precipBars}
-          ${wetBars}
-          ${tempLine}
-          ${humLine}
+          ${seriesGroup("precip", precipBars)}
+          ${seriesGroup("wet", wetBars)}
+          ${seriesGroup("temp", tempLine)}
+          ${seriesGroup("humidity", humLine)}
           ${ticks}
         </svg>
       </div>
@@ -417,14 +428,102 @@
     });
   }
 
+  function chartPrefersReducedMotion() {
+    return window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  }
+
+  function attachSeriesClip(group, width) {
+    const svg = group.ownerSVGElement;
+    const vb = svg?.viewBox?.baseVal;
+    if (!svg || !vb) return null;
+    const id = `orchard-risk-chart-clip-${++chartClipSeq}`;
+    const clip = document.createElementNS(SVG_NS, "clipPath");
+    clip.setAttribute("id", id);
+    clip.setAttribute("clipPathUnits", "userSpaceOnUse");
+    const rect = document.createElementNS(SVG_NS, "rect");
+    rect.setAttribute("x", "0");
+    rect.setAttribute("y", "0");
+    rect.setAttribute("width", String(width));
+    rect.setAttribute("height", String(vb.height || 220));
+    clip.appendChild(rect);
+    let defs = svg.querySelector("defs");
+    if (!defs) {
+      defs = document.createElementNS(SVG_NS, "defs");
+      svg.insertBefore(defs, svg.firstChild);
+    }
+    defs.appendChild(clip);
+    group.setAttribute("clip-path", `url(#${id})`);
+    return {
+      rect,
+      fullW: vb.width || 640,
+      cleanup() {
+        group.removeAttribute("clip-path");
+        clip.remove();
+      },
+    };
+  }
+
+  function animateClipWidth(rect, from, to, durationMs) {
+    return new Promise((resolve) => {
+      const start = performance.now();
+      const frame = (now) => {
+        const t = Math.min(1, (now - start) / durationMs);
+        const eased = 1 - (1 - t) ** 3;
+        rect.setAttribute("width", String(from + (to - from) * eased));
+        if (t < 1) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        resolve();
+      };
+      requestAnimationFrame(frame);
+    });
+  }
+
+  function revealChartSeries(root, key) {
+    if (!key || chartPrefersReducedMotion()) return;
+    const group = root?.querySelector(`[data-chart-series="${key}"]`);
+    if (!group) return;
+    const clip = attachSeriesClip(group, 0);
+    if (!clip) return;
+    animateClipWidth(clip.rect, 0, clip.fullW, CHART_REVEAL_MS).then(() => {
+      clip.cleanup();
+    });
+  }
+
+  function concealChartSeries(root, key) {
+    if (!key || chartPrefersReducedMotion()) return Promise.resolve();
+    const group = root?.querySelector(`[data-chart-series="${key}"]`);
+    if (!group) return Promise.resolve();
+    const clip = attachSeriesClip(group, group.ownerSVGElement?.viewBox?.baseVal?.width || 640);
+    if (!clip) return Promise.resolve();
+    return animateClipWidth(clip.rect, clip.fullW, 0, CHART_CONCEAL_MS).then(() => {
+      clip.cleanup();
+    });
+  }
+
   function bindChartToggles(root, toggles, onChange) {
+    const revealKey = pendingChartRevealKey;
+    pendingChartRevealKey = null;
+    revealChartSeries(root, revealKey);
+
     root
       ?.querySelectorAll("[data-chart-toggle]")
       .forEach((input) => {
         input.addEventListener("change", () => {
           const key = input.getAttribute("data-chart-toggle");
           if (!key || key === "wind") return;
-          toggles[key] = input.checked;
+          const generation = ++chartToggleGeneration;
+          const show = input.checked;
+          toggles[key] = show;
+          if (!show) {
+            concealChartSeries(root, key).then(() => {
+              if (generation !== chartToggleGeneration) return;
+              onChange?.();
+            });
+            return;
+          }
+          pendingChartRevealKey = key;
           onChange?.();
         });
       });
