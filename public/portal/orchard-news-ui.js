@@ -149,7 +149,8 @@ const OrchardNewsUI = (() => {
   async function load(coords = {}) {
     root = document.getElementById("portal-news-root");
     if (!root) return;
-    root.textContent = "読み込み中...";
+    root.innerHTML =
+      '<div class="portal-loader" role="status" aria-live="polite"><span class="portal-loader-ring" aria-hidden="true"></span><span class="portal-loader-label">読み込み中</span></div>';
     try {
       const params = new URLSearchParams();
       if (coords.prefecture) {

@@ -1160,6 +1160,9 @@ const OrchardRiskModel = (() => {
 
   function orchardRiskHttpErrorMessage(text, status) {
     const trimmed = text.trim();
+    if (trimmed.includes("error code: 1027")) {
+      return "無料枠（1日のリクエスト数）を超えました";
+    }
     if (trimmed.includes("error code: 1102")) {
       return "サーバー処理時間の上限に達しました。数十秒待ってから再読み込みしてください。";
     }
@@ -1259,6 +1262,9 @@ const OrchardRiskModel = (() => {
           continue;
         }
         throw apiError;
+      }
+      if (text.includes("error code: 1027")) {
+        throw new Error(orchardRiskHttpErrorMessage(text, res.status));
       }
       if (text.includes("error code: 1102")) {
         if (attempt < 1) {

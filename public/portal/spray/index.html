@@ -6,6 +6,7 @@
     <title>ピンポイント天気で果実園しごと</title>
     <link rel="icon" type="image/png" href="/portal/portal-title-logo.png">
     <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="/portal/portal-loader.css?v=20251215load">
 </head>
 <body>
     <div class="container">
@@ -31,9 +32,9 @@
             </div>
         </div>
 
-        <div id="loading" class="loading hidden">
-            <div class="spinner"></div>
-            <p>気象データを取得中...</p>
+        <div id="loading" class="portal-loader hidden" role="status" aria-live="polite">
+            <span class="portal-loader-ring" aria-hidden="true"></span>
+            <span class="portal-loader-label">気象データを取得中</span>
         </div>
 
         <div id="error" class="error hidden"></div>
@@ -202,18 +203,76 @@
             document.getElementById('error').classList.add('hidden');
             document.getElementById('results').classList.add('hidden');
 
-            try {
-                const response = await fetch(`${API_BASE}?lat=${lat}&lon=${lon}`);
-                const data = await response.json();
+            const temporaryMessage =
+                'サーバーが一時的に応答できませんでした。しばらく待って再読み込みしてください。';
+            let lastMessage = temporaryMessage;
 
-                if (data.success) {
-                    cacheSprayForecast(lat, lon, data.results);
-                    displayResults(data.results);
-                } else {
-                    showError(data.error || '予報の取得に失敗しました');
+            try {
+                for (let attempt = 0; attempt < 2; attempt += 1) {
+                    const controller = new AbortController();
+                    const timer = setTimeout(() => controller.abort(), 20000);
+                    try {
+                        const response = await fetch(
+                            `${API_BASE}?lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}`,
+                            {
+                                headers: { Accept: 'application/json' },
+                                signal: controller.signal,
+                            }
+                        );
+                        const text = await response.text();
+                        if (text.includes('error code: 1027')) {
+                            showError('無料枠（1日のリクエスト数）を超えました');
+                            return;
+                        }
+                        let data = null;
+                        try {
+                            data = JSON.parse(text);
+                        } catch {
+                            data = null;
+                        }
+
+                        if (data && data.success) {
+                            cacheSprayForecast(lat, lon, data.results);
+                            displayResults(data.results);
+                            return;
+                        }
+
+                        const htmlBody =
+                            text.includes('error code: 1102') ||
+                            text.trimStart().startsWith('<');
+                        lastMessage =
+                            data && data.error
+                                ? data.error
+                                : temporaryMessage;
+                        const retry =
+                            attempt === 0 &&
+                            (data == null ||
+                                htmlBody ||
+                                response.status === 502 ||
+                                response.status === 503 ||
+                                response.status === 504);
+                        if (retry) {
+                            await new Promise((resolve) => setTimeout(resolve, 800));
+                            continue;
+                        }
+                        showError(lastMessage);
+                        return;
+                    } catch (error) {
+                        lastMessage =
+                            error && error.name === 'AbortError'
+                                ? '予報の取得が時間内に終わりませんでした。しばらく待って再読み込みしてください。'
+                                : (error && error.message) || '予報の取得に失敗しました';
+                        if (attempt === 0) {
+                            await new Promise((resolve) => setTimeout(resolve, 800));
+                            continue;
+                        }
+                        showError(lastMessage);
+                        return;
+                    } finally {
+                        clearTimeout(timer);
+                    }
                 }
-            } catch (error) {
-                showError('エラーが発生しました: ' + error.message);
+                showError(lastMessage);
             } finally {
                 document.getElementById('loading').classList.add('hidden');
             }

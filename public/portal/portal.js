@@ -65,6 +65,7 @@ const ORCHARD_NEWS_LOAD_DELAY_MS = 2000;
 const ORCHARD_NEWS_COLLECT_GAP_MS = 8000;
 const NEWS_COLLECT_API = "/portal/api/news/collect";
 const DASHBOARD_API_TIMEOUT_MS = 18000;
+const LIGHT_WEATHER_API_TIMEOUT_MS = 20000;
 let portalDataLoadSeq = 0;
 
 function isHtmlApiBody(text) {
@@ -78,8 +79,15 @@ function apiRetryDelayMs(attempt) {
   return base + jitter;
 }
 
+const FREE_TIER_DAILY_LIMIT_MESSAGE =
+  "無料枠（1日のリクエスト数）を超えました";
+
+function isFreeTierDailyLimit(text) {
+  return String(text || "").includes("error code: 1027");
+}
+
 function shouldRetryInfraResponse(status, text) {
-  if (text.includes("error code: 1102")) {
+  if (isFreeTierDailyLimit(text) || text.includes("error code: 1102")) {
     return false;
   }
   if (API_RETRYABLE_STATUSES.has(status)) {
@@ -123,6 +131,9 @@ function portalFetch(url, init) {
 }
 
 function buildApiJsonError(status, text, apiPath = "") {
+  if (isFreeTierDailyLimit(text)) {
+    return new Error(FREE_TIER_DAILY_LIMIT_MESSAGE);
+  }
   if (text.includes("error code: 1102")) {
     return new Error(
       "サーバー処理が上限に達しました（一時的）。数十秒待って再読み込みしてください。"
@@ -218,6 +229,10 @@ async function fetchApiJson(url, init = {}) {
     }
     if (timer != null) {
       clearTimeout(timer);
+    }
+
+    if (isFreeTierDailyLimit(text)) {
+      throw buildApiJsonError(response.status, text, apiPath);
     }
 
     if (text.includes("error code: 1102")) {
@@ -606,6 +621,11 @@ function showLocationStatus(message, isError = false) {
 
 function renderWeatherPlaceholder(message) {
   const area = document.getElementById("weather-area");
+  if (!area) return;
+  if (!message) {
+    area.innerHTML = "";
+    return;
+  }
   area.innerHTML = `<p class="weather-placeholder">${message}</p>`;
 }
 
@@ -875,7 +895,7 @@ async function fetchLightPortalWeatherBundle(lat, lon) {
   const q = new URLSearchParams({ lat, lon });
   const fetchOpts = {
     maxRetries: LIGHT_WEATHER_API_MAX_RETRIES,
-    timeoutMs: DASHBOARD_API_TIMEOUT_MS,
+    timeoutMs: LIGHT_WEATHER_API_TIMEOUT_MS,
   };
   const weather = await fetchApiJson(`${WEATHER_API}?${q}`, fetchOpts);
   if (!weather.success) {
@@ -943,6 +963,7 @@ async function loadPortalData() {
       refreshOrchardNews(location);
     }
     if (SHOW_WEATHER) {
+      document.getElementById("weather-loading")?.classList.add("hidden");
       renderWeatherPlaceholder(LOCATION_NOT_SET_MESSAGE);
     }
     if (SHOW_PORTAL_INSIGHTS) {

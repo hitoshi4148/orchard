@@ -31,6 +31,34 @@ describe("singleflight", () => {
     );
   });
 
+  it("does not leave later callers waiting on a flight that never finishes", async () => {
+    let runs = 0;
+    const hung = singleflight(
+      "weather-test-hung",
+      () => new Promise(() => {}),
+      { joinMs: 40 }
+    );
+    const hungResult = hung.then(
+      () => "resolved",
+      (error: Error) => error.name
+    );
+
+    await new Promise((resolve) => setTimeout(resolve, 60));
+
+    const fresh = await singleflight(
+      "weather-test-hung",
+      async () => {
+        runs += 1;
+        return new Response("ok");
+      },
+      { joinMs: 40 }
+    );
+
+    assert.equal(await fresh.text(), "ok");
+    assert.equal(runs, 1);
+    assert.equal(await hungResult, "TimeoutError");
+  });
+
   it("starts a new run after the previous one settles", async () => {
     let runs = 0;
     const once = () =>

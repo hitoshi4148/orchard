@@ -31,29 +31,50 @@ export interface MetResponse {
 
 const MET_TIMEOUT_MS = 12_000;
 
+function metTimeoutError(): Error {
+  const error = new Error(
+    "気象データの提供元が時間内に応答しませんでした。しばらくして再読み込みしてください。"
+  );
+  error.name = "TimeoutError";
+  return error;
+}
+
 export async function fetchMet(lat: number, lon: number): Promise<MetResponse> {
   const url = `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`;
-  let response: Response;
+  const controller = new AbortController();
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    timer = setTimeout(() => {
+      controller.abort();
+      reject(metTimeoutError());
+    }, MET_TIMEOUT_MS);
+  });
+
   try {
-    response = await fetch(url, {
-      headers: {
-        "User-Agent": "tool-portal/0.1 (contact: hitoshi.yoshinobu@gmail.com)",
-      },
-      signal: AbortSignal.timeout(MET_TIMEOUT_MS),
-    });
+    const response = await Promise.race([
+      fetch(url, {
+        headers: {
+          "User-Agent": "tool-portal/0.1 (contact: hitoshi.yoshinobu@gmail.com)",
+        },
+        signal: controller.signal,
+      }),
+      timeout,
+    ]);
+
+    if (!response.ok) {
+      throw new Error(`MET API error: ${response.status}`);
+    }
+
+    return (await response.json()) as MetResponse;
   } catch (error) {
     if (
       error instanceof Error &&
       (error.name === "TimeoutError" || error.name === "AbortError")
     ) {
-      throw new Error("MET Norway が時間内に応答しませんでした");
+      throw metTimeoutError();
     }
     throw error;
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
   }
-
-  if (!response.ok) {
-    throw new Error(`MET API error: ${response.status}`);
-  }
-
-  return response.json() as Promise<MetResponse>;
 }
