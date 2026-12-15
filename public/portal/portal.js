@@ -1078,6 +1078,9 @@ async function loadPortalData() {
       gpError.classList.remove("hidden");
       renderGpPlaceholder("GPを表示できませんでした。");
     }
+    if (loadSeq === portalDataLoadSeq && SHOW_ORCHARD_NEWS) {
+      runOrchardNewsPipeline(location);
+    }
   } finally {
     if (loadSeq === portalDataLoadSeq && SHOW_WEATHER) {
       weatherLoading?.classList.add("hidden");
