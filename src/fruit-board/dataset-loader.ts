@@ -33,7 +33,6 @@ const CACHE_KEY = "https://orchard.internal/cache/fruit-board-v1";
 const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
 const PROBE_INTERVAL_MS = 30 * 60 * 1000;
 
-let inFlight: Promise<FruitBoardDataset> | null = null;
 let extractorReady = false;
 
 function stamp(value: string | undefined): number {
@@ -174,14 +173,16 @@ async function refreshFruitBoard(
 }
 
 export async function loadFruitBoardDataset(request: Request): Promise<FruitBoardDataset> {
-  if (!inFlight) {
-    inFlight = refreshFruitBoard(request)
-      .then((result) => result.dataset)
-      .finally(() => {
-        inFlight = null;
-      });
+  const cached = await readCachedDataset();
+  const snapshot = await loadSnapshot(request);
+  const saved = newerDataset(
+    cached ? withoutOta(cached) : null,
+    snapshot ? withoutOta(snapshot) : null
+  );
+  if (!saved) {
+    throw new Error("市場の果実速報はまだ保存されていません");
   }
-  return inFlight;
+  return saved;
 }
 
 export async function refreshFruitBoardDataset(
