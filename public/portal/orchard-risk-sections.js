@@ -319,25 +319,25 @@
         commands.push(`${started ? "L" : "M"}${px},${py}`);
         started = true;
         dots.push(
-          `<circle class="orchard-risk-chart-dot ${dotClass}" cx="${px}" cy="${py}" r="3.2" />`
+          `<circle class="orchard-risk-chart-dot ${dotClass}" cx="${px}" cy="${py}" r="4.2" />`
         );
       });
       if (!commands.length) return "";
       const dashAttr = dash ? ` stroke-dasharray="${dash}"` : "";
-      return `<path d="${commands.join(" ")}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}"${dashAttr} />${dots.join("")}`;
+      return `<path d="${commands.join(" ")}" fill="none" stroke="${stroke}" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"${dashAttr} />${dots.join("")}`;
     }
 
     const tempMarkup =
       toggles.temp && temps.length
-        ? lineMarkup((d) => Number(d.avgTemp), yTemp, "#15803d", 2, "", "orchard-risk-chart-dot--temp")
+        ? lineMarkup((d) => Number(d.avgTemp), yTemp, "#15803d", 2.8, "", "orchard-risk-chart-dot--temp")
         : "";
     const humMarkup = toggles.humidity
       ? lineMarkup(
           (d) => Number(d.humidityPct),
           yHum,
           "#2563eb",
-          1.5,
-          "4 3",
+          2.2,
+          "5 3",
           "orchard-risk-chart-dot--hum"
         )
       : "";
@@ -348,7 +348,7 @@
             const p = Number(d.precipMm) || 0;
             if (p <= 0) return "";
             const barH = Math.min(48, (p / maxPrecip) * 48);
-            return `<rect class="orchard-risk-chart-precip" x="${x(i) - 5}" y="${pad.t + innerH - barH}" width="10" height="${barH}" />`;
+            return `<rect class="orchard-risk-chart-precip" x="${x(i) - 16}" y="${pad.t + innerH - barH}" width="32" height="${barH}" rx="2" />`;
           })
           .join("")
       : "";
@@ -359,7 +359,7 @@
             const wet = Number(d.leafWetHours) || 0;
             if (wet <= 0) return "";
             const barH = Math.min(32, wet * 4);
-            return `<rect class="orchard-risk-chart-wet" x="${x(i) - 3}" y="${pad.t + innerH - barH}" width="6" height="${barH}" />`;
+            return `<rect class="orchard-risk-chart-wet" x="${x(i) - 10}" y="${pad.t + innerH - barH}" width="20" height="${barH}" rx="2" />`;
           })
           .join("")
       : "";
