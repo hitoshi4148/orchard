@@ -176,23 +176,15 @@ document.addEventListener("DOMContentLoaded", () => {
     Sections.paintDiseaseDetailHost(root, html);
   }
 
-  function renderRationales(dashboard) {
-    return dashboard.infectionByDisease
-      .map(
-        (d) => `<details class="apple-risk-rationale-block">
-        <summary class="apple-risk-rationale-summary">${displayText(d.name)} — 詳しい説明</summary>
-        <p class="apple-risk-details-point apple-risk-rationale-lead">${displayText(d.watchPoint || d.summary)}</p>
-        <dl class="apple-risk-inline-dl apple-risk-fine-print">
-          <dt>病原菌</dt><dd>${displayText(d.pathogen)}</dd>
-          <dt>主な感染時期</dt><dd>${displayText(d.mainSeason || "—")}</dd>
-          <dt>感染適温</dt><dd>${displayText(d.infectionTempC || "—")}</dd>
-          <dt>濡れ時間</dt><dd>${displayText(d.wetHours || "—")}</dd>
-        </dl>
-        <p class="apple-risk-fine-print apple-risk-rationale">${displayText(d.rationale)}</p>
-        <p class="apple-risk-fine-print">${displayText(d.summary)}</p>
-      </details>`
-      )
-      .join("");
+  function detailTips(dashboard) {
+    return (dashboard.infectionByDisease || [])
+      .map((d) => {
+        const point = String(d.watchPoint || d.summary || "").trim();
+        const name = String(d.name || "").trim();
+        if (name && point) return `${name} — ${point}`;
+        return name || point;
+      })
+      .filter(Boolean);
   }
 
   function formatWeatherNum(value, digits = 1) {
@@ -663,8 +655,7 @@ document.addEventListener("DOMContentLoaded", () => {
       })}
 
       ${Sections.renderDeepSection({
-        tips: [],
-        collapsibleHtml: renderRationales(dashboard),
+        tips: detailTips(dashboard),
         isLive,
       })}
     `;

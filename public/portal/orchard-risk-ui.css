@@ -738,7 +738,8 @@
 .orchard-risk-page details > summary {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
+  flex-wrap: wrap;
   gap: 10px;
   list-style: none;
   cursor: pointer;
@@ -820,6 +821,8 @@
 .orchard-risk-focus-points {
   margin: 0 0 16px;
   padding-left: 1.25em;
+  font-size: 0.9rem;
+  line-height: 1.5;
 }
 
 .orchard-risk-focus-points li {
