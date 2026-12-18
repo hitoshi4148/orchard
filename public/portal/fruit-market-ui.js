@@ -272,18 +272,7 @@
       return;
     }
     bindControls();
-
-    let started = false;
-    const startOnce = () => {
-      if (started) {
-        return;
-      }
-      started = true;
-      loadAndRender();
-    };
-
-    document.addEventListener("orchard-portal-ready", startOnce, { once: true });
-    setTimeout(startOnce, 12000);
+    loadAndRender();
   }
 
   if (document.readyState === "loading") {

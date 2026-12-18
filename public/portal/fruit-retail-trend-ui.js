@@ -295,6 +295,7 @@
       state.dataset = data;
       const meta = document.getElementById("fruit-retail-meta");
       if (meta && data.latest) {
+        meta.hidden = false;
         meta.textContent = `調査月: ${data.latest.surveyLabel}（${data.latest.surveyPeriod}）`;
       }
       renderPanel();

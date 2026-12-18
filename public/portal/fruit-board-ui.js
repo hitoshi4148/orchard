@@ -37,6 +37,7 @@
     const source = document.getElementById("fruit-board-source");
     if (!market || !meta || !area || !source) return;
 
+    meta.hidden = false;
     if (market.status === "error") {
       meta.textContent = market.name;
       area.innerHTML = "";

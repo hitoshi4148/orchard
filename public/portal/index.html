@@ -6,6 +6,7 @@
     <title>卸値ナビ</title>
     <link rel="icon" type="image/png" href="/portal/portal-title-logo.png?v=20251030oroshine">
     <link rel="stylesheet" href="/portal/portal.css?v=20251218hover">
+    <link rel="stylesheet" href="/portal/portal-loader.css?v=20251218load">
 </head>
 <body>
     <div id="portal-main" class="portal-main">
@@ -31,7 +32,7 @@
 
         <section class="fruit-market-section" id="fruit-market-section" aria-label="果物の卸売相場">
             <div class="fruit-market-header">
-                <p class="fruit-market-meta">対象日: <span id="fruit-market-date">読み込み中…</span> <span class="fruit-market-meta-note">※おおむね15時頃更新</span></p>
+                <p class="fruit-market-meta">対象日: <span id="fruit-market-date">—</span> <span class="fruit-market-meta-note">※おおむね15時頃更新</span></p>
             </div>
 
             <div class="fruit-market-controls">
@@ -61,9 +62,9 @@
                 </div>
             </div>
 
-            <div id="fruit-market-loading" class="loading hidden">
-                <div class="spinner"></div>
-                <p>卸売相場データを取得中...</p>
+            <div id="fruit-market-loading" class="portal-loader" role="status" aria-live="polite">
+                <span class="portal-loader-ring" aria-hidden="true"></span>
+                <span class="portal-loader-label">卸売相場を取得中</span>
             </div>
             <div id="fruit-market-error" class="error hidden"></div>
 
@@ -94,7 +95,7 @@
             <div class="fruit-board-header">
                 <h2 class="fruit-board-title">市場の果実速報</h2>
                 <p class="fruit-board-lead">各市場のホームページにある果実相場と入荷です。果物は上のボタンと共通です。価格は荷姿単位で、上の円/kgとは別の数字です。大田は許諾後に追加します。</p>
-                <p class="fruit-board-meta" id="fruit-board-meta">読み込み中…</p>
+                <p class="fruit-board-meta" id="fruit-board-meta" hidden></p>
             </div>
             <fieldset class="fruit-board-fieldset">
                 <legend>市場</legend>
@@ -106,9 +107,9 @@
                     <label><input type="radio" name="fruit-board-market" value="kyoto"> 京都中央</label>
                 </div>
             </fieldset>
-            <div id="fruit-board-loading" class="loading hidden">
-                <div class="spinner"></div>
-                <p>市場の速報を読み込み中...</p>
+            <div id="fruit-board-loading" class="portal-loader" role="status" aria-live="polite">
+                <span class="portal-loader-ring" aria-hidden="true"></span>
+                <span class="portal-loader-label">市場の速報を取得中</span>
             </div>
             <div id="fruit-board-message" class="fruit-board-message hidden"></div>
             <div id="fruit-board-table"></div>
@@ -119,7 +120,7 @@
             <div class="fruit-retail-header">
                 <h2 class="fruit-retail-title">果樹の小売価格（参考）</h2>
                 <p class="fruit-retail-lead">スーパー等での<strong>小売</strong>全国平均（税込・特売除く）です。上の卸売相場とは調査方法が異なります。</p>
-                <p class="fruit-retail-meta" id="fruit-retail-meta">調査月: 読み込み中…</p>
+                <p class="fruit-retail-meta" id="fruit-retail-meta" hidden></p>
             </div>
 
             <div class="fruit-retail-fruit-row" role="tablist" aria-label="果樹品目">
@@ -130,9 +131,9 @@
                 <button type="button" class="fruit-retail-fruit-btn" data-retail-fruit-key="peach">もも</button>
             </div>
 
-            <div id="fruit-retail-loading" class="loading hidden">
-                <div class="spinner"></div>
-                <p>小売価格データを取得中...</p>
+            <div id="fruit-retail-loading" class="portal-loader" role="status" aria-live="polite">
+                <span class="portal-loader-ring" aria-hidden="true"></span>
+                <span class="portal-loader-label">小売価格を取得中</span>
             </div>
             <div id="fruit-retail-error" class="error hidden"></div>
             <div id="fruit-retail-panel" class="fruit-retail-panel"></div>
@@ -150,13 +151,13 @@
                     <span class="footer-gp-name">FarmLabo</span>
                 </a>
             </p>
-            <p class="footer-version">v0.9.1</p>
+            <p class="footer-version">v0.9.2</p>
         </footer>
     </div>
     </div>
 
-    <script src="/portal/fruit-market-ui.js?v=20251218open"></script>
-    <script src="/portal/fruit-board-ui.js?v=20251211board2"></script>
-    <script src="/portal/fruit-retail-trend-ui.js?v=20251218hover"></script>
+    <script src="/portal/fruit-market-ui.js?v=20251218load"></script>
+    <script src="/portal/fruit-board-ui.js?v=20251218load"></script>
+    <script src="/portal/fruit-retail-trend-ui.js?v=20251218load"></script>
 </body>
 </html>
