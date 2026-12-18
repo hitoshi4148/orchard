@@ -126,7 +126,7 @@
         <td class="fruit-market-expand-cell">
           ${
             hasVarieties
-              ? `<button type="button" class="fruit-market-expand-btn" data-expand="${key}" aria-expanded="${expanded}">${expanded ? "▼" : "▶"}</button>`
+              ? `<button type="button" class="fruit-market-expand-btn" data-expand="${key}" aria-expanded="${expanded}">${expanded ? "折りたたむ" : "開く"}</button>`
               : ""
           }
         </td>

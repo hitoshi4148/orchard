@@ -2123,13 +2123,28 @@ section h2 {
     padding-left: 22px;
 }
 
+.fruit-market-expand-cell {
+    width: 1%;
+    white-space: nowrap;
+    text-align: right;
+}
+
 .fruit-market-expand-btn {
-    border: 0;
-    background: transparent;
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
     cursor: pointer;
     color: #1e40af;
-    font-size: 0.9em;
-    padding: 2px 6px;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.2;
+    padding: 6px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+    min-height: 32px;
+}
+
+.fruit-market-expand-btn:hover {
+    background: #dbeafe;
 }
 
 .fruit-market-empty {
