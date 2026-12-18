@@ -2898,8 +2898,9 @@ footer p {
 
 .footer-gp-logo {
     display: block;
-    height: 56px;
-    width: 56px;
+    height: 32px;
+    width: auto;
+    max-width: 240px;
     object-fit: contain;
 }
 
