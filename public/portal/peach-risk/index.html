@@ -17,8 +17,9 @@
   <link rel="icon" type="image/png" href="/portal/portal-title-logo.png">
 
   <link rel="stylesheet" href="../portal.css?v=20251218logo">
+  <link rel="stylesheet" href="../portal-loader.css?v=20251218load">
 
-  <link rel="stylesheet" href="../orchard-risk-ui.css?v=20251215bars">
+  <link rel="stylesheet" href="../orchard-risk-ui.css?v=20251218ticks">
 
   <link rel="stylesheet" href="../orchard-term-glossary.css?v=20251112ascospore">
 
@@ -39,7 +40,12 @@
 
     <p class="orchard-risk-back peach-risk-back"><a href="/portal/lab/">← 果樹園しごと（実験）</a></p>
 
-    <div id="peach-risk-root" aria-live="polite"></div>
+    <div id="peach-risk-root" aria-live="polite">
+      <div class="portal-loader" role="status">
+        <span class="portal-loader-ring" aria-hidden="true"></span>
+        <span class="portal-loader-label">気象データを更新しています…（下記は直前の表示または参考表示です）</span>
+      </div>
+    </div>
 
     <footer class="risk-footer" style="margin-top:24px;text-align:center;font-size:0.8rem;color:#6b7280">
       <nav class="orchard-risk-footer-nav" aria-label="他の果樹の病害リスク予報">
@@ -120,16 +126,16 @@
 
 
 
-  <script src="/portal/orchard-risk-chrome.js?v=20251203wx1"></script>
+  <script src="/portal/orchard-risk-chrome.js?v=20251218load"></script>
   <script src="/portal/orchard-location-cookie.js?v=20251111api"></script>
   <script src="/portal/orchard-risk-location-ui.js?v=20251130settings2"></script>
   <script src="/portal/orchard-risk-client.js?v=20251215quota"></script>
   <script src="/portal/orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="../risk/disease-sample-photos.js?v=20251203photosglobal"></script>
-  <script src="../orchard-risk-sections.js?v=20251215bars"></script>
+  <script src="../orchard-risk-sections.js?v=20251218ticks"></script>
   <script src="../orchard-risk-perennial-ui.js?v=20251203headerfix"></script>
   <script src="peach-risk-model.js?v=20251203cultopen"></script>
-  <script src="peach-risk-app.js?v=20251203livefetch"></script>
+  <script src="peach-risk-app.js?v=20251218load"></script>
 
 </body>
 

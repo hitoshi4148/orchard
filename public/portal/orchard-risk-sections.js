@@ -288,8 +288,8 @@
       return `<p class="orchard-risk-muted">気象グラフを表示できるデータがありません。</p>`;
     }
     const w = 640;
-    const h = 220;
-    const pad = { l: 40, r: 12, t: 16, b: 28 };
+    const h = 234;
+    const pad = { l: 52, r: 52, t: 16, b: 42 };
     const innerW = w - pad.l - pad.r;
     const innerH = h - pad.t - pad.b;
     const temps = daily.map((d) => Number(d.avgTemp)).filter(Number.isFinite);
@@ -392,7 +392,7 @@
     const ticks = daily
       .map(
         (d, i) =>
-          `<text x="${x(i)}" y="${h - 6}" text-anchor="middle" class="orchard-risk-chart-tick">${displayText(forecastAxisLabel(d, i))}</text>`
+          `<text x="${x(i)}" y="${h - 12}" text-anchor="middle" class="orchard-risk-chart-tick">${displayText(forecastAxisLabel(d, i))}</text>`
       )
       .join("");
 
@@ -651,12 +651,40 @@
     });
   }
 
+  let chartTickFitListening = false;
+
+  function fitChartTickSize(svg) {
+    if (!svg) return;
+    const cssW = svg.getBoundingClientRect().width;
+    if (!cssW) return;
+    const viewW = svg.viewBox?.baseVal?.width || 640;
+    const tip = svg.closest(".orchard-risk-chart-wrap")?.querySelector(".orchard-risk-chart-tip");
+    const targetPx = tip ? parseFloat(getComputedStyle(tip).fontSize) : 12.48;
+    if (!Number.isFinite(targetPx) || targetPx <= 0) return;
+    const userPx = targetPx * (viewW / cssW);
+    svg.querySelectorAll(".orchard-risk-chart-tick").forEach((tick) => {
+      tick.style.fontSize = `${userPx}px`;
+    });
+  }
+
+  function fitAllChartTicks() {
+    document.querySelectorAll(".orchard-risk-chart").forEach(fitChartTickSize);
+  }
+
+  function bindChartTickSize() {
+    fitAllChartTicks();
+    if (chartTickFitListening) return;
+    chartTickFitListening = true;
+    window.addEventListener("resize", fitAllChartTicks);
+  }
+
   function bindChartHover(root) {
     const wrap = root?.querySelector(".orchard-risk-chart-wrap");
     const svg = wrap?.querySelector(".orchard-risk-chart");
     const tip = wrap?.querySelector(".orchard-risk-chart-tip");
     const hover = svg?.querySelector(".orchard-risk-chart-hover");
     if (!wrap || !svg || !tip) return;
+    bindChartTickSize();
 
     const hide = () => {
       tip.hidden = true;

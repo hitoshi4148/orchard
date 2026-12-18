@@ -136,13 +136,17 @@
     return abortError?.name === "AbortError";
   }
 
+  function renderFetchingLoader() {
+    return `<div class="portal-loader" role="status" aria-live="polite"><span class="portal-loader-ring" aria-hidden="true"></span><span class="portal-loader-label">${displayText(COPY.fetching)}</span></div>`;
+  }
+
   function renderStatusBanners({ fetchError, liveFetchInProgress, fallbackNote }) {
     const note = fallbackNote || COPY.demoParen;
     if (fetchError) {
       return `<p class="orchard-risk-banner orchard-risk-banner--error" role="alert">${displayText(fetchError)}${escapeHtml(note)}</p>`;
     }
     if (liveFetchInProgress) {
-      return `<p class="orchard-risk-banner orchard-risk-banner--wait" role="status">${displayText(COPY.fetching)}</p>`;
+      return renderFetchingLoader();
     }
     return "";
   }
@@ -200,6 +204,7 @@
     demoBadge,
     renderHeaderBar,
     renderMetaRow,
+    renderFetchingLoader,
     renderStatusBanners,
     armLiveFetchTimeout,
     isLiveFetchTimeout,

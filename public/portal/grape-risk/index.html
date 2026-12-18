@@ -17,8 +17,9 @@
   <link rel="icon" type="image/png" href="/portal/portal-title-logo.png">
 
   <link rel="stylesheet" href="../portal.css?v=20251218logo">
+  <link rel="stylesheet" href="../portal-loader.css?v=20251218load">
 
-  <link rel="stylesheet" href="../orchard-risk-ui.css?v=20251215bars">
+  <link rel="stylesheet" href="../orchard-risk-ui.css?v=20251218ticks">
 
   <link rel="stylesheet" href="../orchard-term-glossary.css?v=20251112ascospore">
 
@@ -41,7 +42,12 @@
 
 
 
-    <div id="grape-risk-root" aria-live="polite"></div>
+    <div id="grape-risk-root" aria-live="polite">
+      <div class="portal-loader" role="status">
+        <span class="portal-loader-ring" aria-hidden="true"></span>
+        <span class="portal-loader-label">気象データを更新しています…（下記は直前の表示または参考表示です）</span>
+      </div>
+    </div>
 
 
 
@@ -114,16 +120,16 @@
 
 
 
-  <script src="/portal/orchard-risk-chrome.js?v=20251203wx1"></script>
+  <script src="/portal/orchard-risk-chrome.js?v=20251218load"></script>
   <script src="/portal/orchard-location-cookie.js?v=20251111api"></script>
   <script src="/portal/orchard-risk-location-ui.js?v=20251130settings2"></script>
   <script src="/portal/orchard-risk-client.js?v=20251215quota"></script>
   <script src="/portal/orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="../risk/disease-sample-photos.js?v=20251203photosglobal"></script>
-  <script src="../orchard-risk-sections.js?v=20251215bars"></script>
+  <script src="../orchard-risk-sections.js?v=20251218ticks"></script>
   <script src="../orchard-risk-perennial-ui.js?v=20251203headerfix"></script>
   <script src="grape-risk-model.js?v=20251112peachload"></script>
-  <script src="grape-risk-app.js?v=20251203livefetch"></script>
+  <script src="grape-risk-app.js?v=20251218load"></script>
 
 </body>
 

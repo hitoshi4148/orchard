@@ -8,9 +8,10 @@
   <title>果樹園しごと・日本なし病害リスク予報</title>
   <link rel="icon" type="image/png" href="/portal/portal-title-logo.png">
   <link rel="stylesheet" href="../../portal.css?v=20251218logo">
-  <link rel="stylesheet" href="../../orchard-risk-ui.css?v=20251215bars">
+  <link rel="stylesheet" href="../../portal-loader.css?v=20251218load">
+  <link rel="stylesheet" href="../../orchard-risk-ui.css?v=20251218ticks">
   <link rel="stylesheet" href="../../orchard-term-glossary.css?v=20251112ascospore">
-  <link rel="stylesheet" href="../apple-risk.css?v=20251203appleillust">
+  <link rel="stylesheet" href="../apple-risk.css?v=20251218onset">
   <script>
     window.ORCHARD_POME_RISK_PAGE = {
       cropId: "nashi",
@@ -24,7 +25,12 @@
   <div class="orchard-risk-page orchard-risk-page--nashi apple-risk-page apple-risk-page--nashi">
     <p class="orchard-risk-back apple-risk-back"><a href="/portal/lab/">← 果樹園しごと（実験）</a></p>
 
-    <div id="apple-risk-root" aria-live="polite"></div>
+    <div id="apple-risk-root" aria-live="polite">
+      <div class="portal-loader" role="status">
+        <span class="portal-loader-ring" aria-hidden="true"></span>
+        <span class="portal-loader-label">気象データを更新しています…（下記は直前の表示または参考表示です）</span>
+      </div>
+    </div>
 
     <footer class="risk-footer" style="margin-top:24px;text-align:center;font-size:0.8rem;color:#6b7280">
       <nav class="orchard-risk-footer-nav" aria-label="他の果樹の病害リスク予報">
@@ -70,14 +76,14 @@
     </div>
   </div>
 
-  <script src="../../orchard-risk-chrome.js?v=20251203wx1"></script>
+  <script src="../../orchard-risk-chrome.js?v=20251218load"></script>
   <script src="../../orchard-location-cookie.js?v=20251110set5"></script>
   <script src="../../orchard-risk-location-ui.js?v=20251130settings2"></script>
   <script src="../../orchard-phenology-cookie.js?v=20251111ryokki"></script>
   <script src="../pome-risk-page-bootstrap.js?v=20251130split1"></script>
   <script src="../../orchard-term-glossary.js?v=20251112ascospore"></script>
   <script src="../disease-sample-photos.js?v=20251203photosglobal"></script>
-  <script src="../../orchard-risk-sections.js?v=20251215bars"></script>
+  <script src="../../orchard-risk-sections.js?v=20251218ticks"></script>
   <script src="../apple-risk-model.js?v=20251215quota"></script>
   <script src="../apple-risk-app.js?v=20251203livefetch"></script>
 </body>

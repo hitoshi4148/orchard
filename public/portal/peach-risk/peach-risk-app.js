@@ -222,8 +222,7 @@ document.addEventListener("DOMContentLoaded", () => {
       try {
         paintState(placeholder);
       } catch {
-        root.innerHTML =
-          '<p class="peach-risk-lead">気象データを取得中...</p>';
+        root.innerHTML = Chrome.renderFetchingLoader();
       }
     }
 

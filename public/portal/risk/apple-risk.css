@@ -622,6 +622,36 @@ button.apple-risk-stage {
   gap: 10px;
 }
 
+.apple-risk-page .apple-risk-onset-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 10px;
+}
+
+.apple-risk-page .apple-risk-onset-list > .apple-risk-timeline {
+  grid-column: 1 / -1;
+}
+
+.apple-risk-page .apple-risk-onset-dl {
+  grid-template-columns: auto 1fr;
+  font-size: 0.85rem;
+}
+
+.apple-risk-page .apple-risk-onset-value {
+  font-size: inherit;
+}
+
+.apple-risk-page .apple-risk-onset-note {
+  font-size: 0.85rem;
+  color: #374151;
+  background: #fff;
+  border: 1px solid #e5e7eb;
+  border-left: 4px solid #fbbf24;
+  padding: 8px 10px;
+  margin: 8px 0 0;
+  border-radius: 0 8px 8px 0;
+}
+
 .apple-risk-onset-card {
   border: 1px solid #e5e7eb;
   border-radius: 10px;
