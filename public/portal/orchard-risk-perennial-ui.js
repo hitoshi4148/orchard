@@ -108,6 +108,7 @@
     Sections.bindChartToggles(root, chartToggles, () => {
       ctx.onChartToggle();
     });
+    Sections.bindOnsetDetails(root);
 
     return merged;
   }

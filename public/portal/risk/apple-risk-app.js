@@ -248,7 +248,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return "いまは気象データが取れないため、下の発病目安は参考表示です。";
     }
     if (dashboard.dataSource === "live") {
-      return "すでに感染したあとの「発病しそうな時期」の目安です。詳しい計算式は各カード下の小さな文字を参照してください。";
+      return "すでに感染したあとの「発病しそうな時期」の目安です。詳しい計算は各カードの「詳細」で確認できます。";
     }
     return "発病時期の参考表示です（気象とつながっていません）。";
   }
@@ -343,12 +343,18 @@ document.addEventListener("DOMContentLoaded", () => {
             : "";
         const wetDetail =
           primary &&
-          `<dt>降水日・濡れ</dt><dd>時別≥0.5mm ${primary.precipWetHourCount ?? primary.wetDurationHours} h／合計濡れ ${primary.wetDurationHours} h（${escapeHtml(primary.periodStart)}〜${escapeHtml(primary.periodEnd)}・平均 ${primary.wetAvgTempC}℃・NASA POWER 格子${wetRuleNote}）</dd>`;
+          `<dt>降水日・濡れ</dt><dd>${displayText(
+            `時別 0.5 mm 以上 ${primary.precipWetHourCount ?? primary.wetDurationHours} 時間／合計濡れ ${primary.wetDurationHours} 時間（${Sections.readableOnsetNote(primary.periodStart)}〜${Sections.readableOnsetNote(primary.periodEnd)}・平均 ${primary.wetAvgTempC}℃・NASA POWER 格子${wetRuleNote}）`
+          )}</dd>`;
         const coverageDetail =
           item.marssoninaNasaWindow
             ? item.weatherCoverage === "partial"
-              ? `<dt>気象探索</dt><dd>一部のみ・未探索期間あり（${escapeHtml(item.marssoninaNasaWindow.fetchStart)}〜${escapeHtml(item.marssoninaNasaWindow.fetchEnd)}・${item.marssoninaNasaWindow.hourlyCount} 件）</dd>`
-              : `<dt>気象探索</dt><dd>${displayText(item.marssoninaNasaWindow.fetchStart)}〜${escapeHtml(item.marssoninaNasaWindow.fetchEnd)}（${item.marssoninaNasaWindow.hourlyCount} 件・全期間）</dd>`
+              ? `<dt>気象探索</dt><dd>${displayText(
+                  `一部のみ（${item.marssoninaNasaWindow.fetchStart}〜${item.marssoninaNasaWindow.fetchEnd}・${item.marssoninaNasaWindow.hourlyCount} 件）`
+                )}</dd>`
+              : `<dt>気象探索</dt><dd>${displayText(
+                  `${item.marssoninaNasaWindow.fetchStart}〜${item.marssoninaNasaWindow.fetchEnd}（${item.marssoninaNasaWindow.hourlyCount} 件・全期間）`
+                )}</dd>`
             : "";
         const gdd = item.marssoninaGdd;
         const gddDetail = gdd
@@ -371,13 +377,59 @@ document.addEventListener("DOMContentLoaded", () => {
         const pool = dashboard.ascosporePool;
         const poolCarryNote =
           pool?.dailyCarryInApplied && pool.hourlyWindowStart
-            ? `<span class="apple-risk-wet-est">（${escapeHtml(pool.hourlyWindowStart)}〜の時別＋それ以前は日次近似で繰越）</span>`
+            ? `（${pool.hourlyWindowStart}〜の時別＋それ以前は日次近似で繰越）`
             : pool?.offSeasonDepletedShortcut
-              ? `<span class="apple-risk-wet-est">（期外・枯渇済み近似）</span>`
+              ? "（期外・枯渇済み近似）"
               : "";
         const ascosporePoolRow =
           item.diseaseId === "apple:scab" && pool && !isScabGreenTipUnset
-            ? `<dt>${displayText("子囊孢子枯渇プール")}</dt><dd>残 ${pool.remainingPercent}%（初期 ${pool.initialPoolPercent}%・累積放出 ${pool.cumulativeReleasedPercent}%・降雨 ${pool.rainEventsProcessed} 回・基準日 ${escapeHtml(pool.date)}）${poolCarryNote}</dd>`
+            ? `<dt>${displayText("子囊孢子枯渇プール")}</dt><dd>${displayText(
+                `残 ${pool.remainingPercent}%（初期 ${pool.initialPoolPercent}%・累積放出 ${pool.cumulativeReleasedPercent}%・降雨 ${pool.rainEventsProcessed} 回・基準日 ${pool.date}）${poolCarryNote}`
+              )}</dd>`
+            : "";
+        const accumulationRow =
+          item.gddSinceInfectionDayC != null
+            ? `<dt>感染後積算</dt><dd>${item.gddSinceInfectionDayC} 日℃</dd>`
+            : isMarssoninaPartialRef
+              ? `<dt>感染後積算</dt><dd>未計算</dd>`
+              : "";
+        const onsetWindowText = isMarssoninaPartialRef
+          ? "まだ出していません"
+          : item.predictedOnsetWindow;
+        const caveat = isMarssoninaPartialRef
+          ? `<p class="orchard-risk-onset-caveat">${displayText("正式な一次感染日ではありません。気象が一部のみです。")}</p>`
+          : "";
+        const detailRows = [
+          wetDetail || "",
+          coverageDetail,
+          ascosporePoolRow,
+          item.gddSinceInfectionDayC != null
+            ? `<dt>感染後積算の起算</dt><dd>${displayText("実測・一次感染開始日を含む")}</dd>`
+            : "",
+          gddDetail,
+        ]
+          .filter(Boolean)
+          .join("");
+        const detailNoteText = (() => {
+          const note = Sections.readableOnsetNote(item.note || "").trim();
+          if (!note) return "";
+          if (!primary) return note;
+          return note
+            .split("。")
+            .map((part) => part.trim())
+            .filter((part) => part && !part.includes("濡れ"))
+            .map((part) => `${part}。`)
+            .join("");
+        })();
+        const detailNote = detailNoteText
+          ? `<p class="orchard-risk-onset-detail-note">${displayText(detailNoteText)}</p>`
+          : "";
+        const detailHtml =
+          detailRows || detailNote
+            ? Sections.renderOnsetDetail(
+                item.diseaseId,
+                `${detailRows ? `<dl class="orchard-risk-onset-detail-dl">${detailRows}</dl>` : ""}${detailNote}`
+              )
             : "";
         return `<article class="apple-risk-onset-card${
           isMarssoninaUnset || isScabGreenTipUnset ? " apple-risk-onset-card--unset" : ""
@@ -386,21 +438,12 @@ document.addEventListener("DOMContentLoaded", () => {
           ${scabNudge}${marssoninaNudge}
           <dl class="apple-risk-onset-dl">
             <dt>${displayText(infectionLabel)}</dt><dd class="apple-risk-onset-value">${displayText(item.estimatedInfectionDate)}</dd>
-            ${wetDetail || ""}
-            ${coverageDetail}
-            ${ascosporePoolRow}
-            <dt>感染後積算</dt><dd>${
-              item.gddSinceInfectionDayC != null
-                ? `${item.gddSinceInfectionDayC} 日℃（実測・一次感染開始日起算・当日含む）`
-                : isMarssoninaPartialRef
-                  ? "—（参考候補のため未計算）"
-                  : "—"
-            }</dd>
-            ${gddDetail}
-            <dt>発病時期（推定）</dt><dd class="apple-risk-onset-value">${displayText(item.predictedOnsetWindow)}</dd>
+            ${accumulationRow}
+            <dt>発病時期（推定）</dt><dd class="apple-risk-onset-value">${displayText(onsetWindowText)}</dd>
             ${confidenceRow}
           </dl>
-          <p class="apple-risk-fine-print apple-risk-onset-note">${displayText(item.note)}</p>
+          ${caveat}
+          ${detailHtml}
         </article>`;
       })
       .join("");
@@ -677,6 +720,7 @@ document.addEventListener("DOMContentLoaded", () => {
         paintDashboard(lastRenderedDashboard);
       }
     });
+    Sections.bindOnsetDetails(root);
 
     root.querySelectorAll(".apple-risk-stage").forEach((btn) => {
       btn.addEventListener("click", () => {

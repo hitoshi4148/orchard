@@ -653,6 +653,88 @@
   font-size: 0.88rem;
 }
 
+.orchard-risk-onset-caveat {
+  margin: 8px 0 0;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  color: #374151;
+}
+
+.apple-risk-onset-card,
+.grape-onset-card,
+.peach-onset-card,
+.kiwi-onset-card {
+  position: relative;
+}
+
+.apple-risk-onset-card:has(.orchard-risk-onset-detail.is-open),
+.grape-onset-card:has(.orchard-risk-onset-detail.is-open),
+.peach-onset-card:has(.orchard-risk-onset-detail.is-open),
+.kiwi-onset-card:has(.orchard-risk-onset-detail.is-open) {
+  z-index: 4;
+}
+
+.orchard-risk-onset-detail {
+  position: relative;
+  margin-top: 8px;
+}
+
+.orchard-risk-onset-detail-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 32px;
+  padding: 2px 10px;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.orchard-risk-onset-detail-panel {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 6px);
+  z-index: 6;
+  width: min(340px, 78vw);
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.16);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.orchard-risk-onset-detail-panel[hidden] {
+  display: none;
+}
+
+.orchard-risk-onset-detail-dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 4px 10px;
+  margin: 0;
+}
+
+.orchard-risk-onset-detail-dl dt {
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.orchard-risk-onset-detail-dl dd {
+  margin: 0;
+}
+
+.orchard-risk-onset-detail-note {
+  margin: 8px 0 0;
+}
+
 .orchard-risk-wet-help {
   position: relative;
   display: inline-flex;

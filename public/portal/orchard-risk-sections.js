@@ -759,6 +759,106 @@
       });
   }
 
+  function readableOnsetNote(note) {
+    return String(note ?? "").replace(
+      /(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::\d{2})?(?:[+-]\d{2}:\d{2})?/g,
+      (_, _year, month, day, hour) => `${Number(month)}月${Number(day)}日 ${Number(hour)}時`
+    );
+  }
+
+  function renderOnsetDetail(id, bodyHtml) {
+    const safeId = String(id || "item").replace(/[^a-zA-Z0-9_-]/g, "-");
+    const panelId = `orchard-risk-onset-detail-${safeId}`;
+    if (!String(bodyHtml || "").trim()) return "";
+    return `<div class="orchard-risk-onset-detail">
+      <button type="button" class="orchard-risk-onset-detail-btn" aria-expanded="false" aria-controls="${panelId}">詳細</button>
+      <div class="orchard-risk-onset-detail-panel" id="${panelId}" hidden>${bodyHtml}</div>
+    </div>`;
+  }
+
+  function bindOnsetDetails(root) {
+    if (!root || root.dataset.onsetDetailBound === "1") return;
+    root.dataset.onsetDetailBound = "1";
+
+    const wraps = () => [...root.querySelectorAll(".orchard-risk-onset-detail")];
+
+    function setOpen(wrap, open, pinned) {
+      const btn = wrap.querySelector(".orchard-risk-onset-detail-btn");
+      const panel = wrap.querySelector(".orchard-risk-onset-detail-panel");
+      wrap.classList.toggle("is-open", open);
+      wrap.classList.toggle("is-pinned", open && pinned);
+      if (btn) btn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (!panel) return;
+      panel.hidden = !open;
+      if (!open) {
+        panel.style.left = "";
+        panel.style.right = "";
+        return;
+      }
+      panel.style.left = "0";
+      panel.style.right = "auto";
+      const rect = panel.getBoundingClientRect();
+      if (rect.right > window.innerWidth - 8) {
+        panel.style.left = "auto";
+        panel.style.right = "0";
+      }
+    }
+
+    function closeAll(except) {
+      wraps().forEach((wrap) => {
+        if (wrap !== except) setOpen(wrap, false, false);
+      });
+    }
+
+    root.addEventListener("pointerover", (event) => {
+      const wrap = event.target.closest?.(".orchard-risk-onset-detail");
+      if (!wrap || !root.contains(wrap) || wrap.classList.contains("is-pinned")) return;
+      closeAll(wrap);
+      setOpen(wrap, true, false);
+    });
+
+    root.addEventListener("pointerout", (event) => {
+      const wrap = event.target.closest?.(".orchard-risk-onset-detail");
+      if (!wrap || !root.contains(wrap) || wrap.classList.contains("is-pinned")) return;
+      const next = event.relatedTarget;
+      if (next && wrap.contains(next)) return;
+      setOpen(wrap, false, false);
+    });
+
+    root.addEventListener("focusin", (event) => {
+      const wrap = event.target.closest?.(".orchard-risk-onset-detail");
+      if (!wrap || !root.contains(wrap)) return;
+      closeAll(wrap);
+      setOpen(wrap, true, wrap.classList.contains("is-pinned"));
+    });
+
+    root.addEventListener("focusout", (event) => {
+      const wrap = event.target.closest?.(".orchard-risk-onset-detail");
+      if (!wrap || !root.contains(wrap) || wrap.classList.contains("is-pinned")) return;
+      const next = event.relatedTarget;
+      if (next && wrap.contains(next)) return;
+      setOpen(wrap, false, false);
+    });
+
+    root.addEventListener("click", (event) => {
+      const btn = event.target.closest?.(".orchard-risk-onset-detail-btn");
+      if (btn && root.contains(btn)) {
+        event.preventDefault();
+        const wrap = btn.closest(".orchard-risk-onset-detail");
+        const pinned = wrap.classList.contains("is-pinned");
+        closeAll(wrap);
+        setOpen(wrap, !pinned, !pinned);
+        return;
+      }
+      if (!event.target.closest?.(".orchard-risk-onset-detail")) closeAll();
+    });
+
+    root.addEventListener("keydown", (event) => {
+      if (event.key !== "Escape") return;
+      closeAll();
+    });
+  }
+
   function highlightInfectionRow(root, diseaseId) {
     root?.querySelectorAll(".orchard-risk-infection-row").forEach((tr) => {
       tr.classList.toggle("is-selected", tr.getAttribute("data-disease-id") === diseaseId);
@@ -781,6 +881,9 @@
     renderDailyChart,
     bindChartToggles,
     weatherListHtml,
+    readableOnsetNote,
+    renderOnsetDetail,
+    bindOnsetDetails,
   };
 
   global.OrchardRiskSections = OrchardRiskSections;

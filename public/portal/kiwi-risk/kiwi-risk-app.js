@@ -43,10 +43,16 @@ document.addEventListener("DOMContentLoaded", () => {
     const cards = state.onset
       .map((item) => {
         if (item.insufficient) {
+          const detail = item.basis
+            ? Sections.renderOnsetDetail(
+                item.diseaseId || item.diseaseName,
+                `<p class="orchard-risk-onset-detail-note">${displayText(Sections.readableOnsetNote(item.basis))}</p>`
+              )
+            : "";
           return `<article class="kiwi-onset-card kiwi-onset-card--na">
             <h3>${displayText(item.diseaseName)}${onsetCardBadge(state, item)}</h3>
             <p class="kiwi-onset-insufficient">予測データ不足</p>
-            <p class="kiwi-muted">${displayText(item.basis)}</p>
+            ${detail}
           </article>`;
         }
         const confLevel =
@@ -59,13 +65,19 @@ document.addEventListener("DOMContentLoaded", () => {
             <dt>${displayText(infectionLabel)}</dt><dd>${displayText(item.infectionWindow)}</dd>
             <dt>発病時期（推定）</dt><dd>${displayText(item.onsetWindow)}</dd>
             <dt>確度</dt><dd>${riskPill(confLevel)} <span class="kiwi-muted">（感染危険度とは別）</span></dd>
-            ${
-              item.gddSinceInfectionDayC != null
-                ? `<dt>簡易積算（感染日以降）</dt><dd>${displayText(String(item.gddSinceInfectionDayC))} 日℃</dd>`
-                : ""
-            }
           </dl>
-          <p class="kiwi-rationale">${displayText(item.basis)}</p>
+          ${Sections.renderOnsetDetail(
+            item.diseaseId || item.diseaseName,
+            `${
+              item.gddSinceInfectionDayC != null
+                ? `<dl class="orchard-risk-onset-detail-dl"><dt>簡易積算（感染日以降）</dt><dd>${displayText(String(item.gddSinceInfectionDayC))} 日℃</dd></dl>`
+                : ""
+            }${
+              item.basis
+                ? `<p class="orchard-risk-onset-detail-note">${displayText(Sections.readableOnsetNote(item.basis))}</p>`
+                : ""
+            }`
+          )}
         </article>`;
       })
       .join("");
@@ -79,7 +91,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     return `<section class="orchard-risk-section kiwi-risk-panel kiwi-risk-panel--focus" aria-labelledby="onset-heading">
       <h2 id="onset-heading" class="kiwi-risk-panel-title">発病の目安${state.isLive ? "" : "（参考表示）"}</h2>
-      <p class="kiwi-risk-lead">${state.isLive ? "感染危険ピーク日と文献ベースの潜伏期／簡易 GDD による目安です。" : "地点未設定時は表示例です。"}</p>
+      <p class="kiwi-risk-lead">${state.isLive ? "感染危険ピーク日と文献ベースの潜伏期／簡易 GDD による目安です。詳しい根拠は各カードの「詳細」で確認できます。" : "地点未設定時は表示例です。詳しい根拠は各カードの「詳細」で確認できます。"}</p>
       <div class="kiwi-onset-grid">${cards}</div>
       ${state.isLive ? "" : `<div class="kiwi-timeline" aria-label="20日間タイムライン（表示例）">
         <div class="kiwi-timeline-bar">${segs}</div>
