@@ -52,7 +52,7 @@ export const onRequestPost: PagesFunction<RefreshEnv> = async ({
     }
 
     const before = await readCachedDataset();
-    const { dataset, refreshed } = await refreshRetailDatasetIfNeeded({
+    const { dataset, refreshed, error } = await refreshRetailDatasetIfNeeded({
       force,
       fallback: before,
     });
@@ -62,6 +62,7 @@ export const onRequestPost: PagesFunction<RefreshEnv> = async ({
       pdfUrl: dataset.pdfUrl,
       surveyLabel: dataset.latest.surveyLabel,
       previousPdfUrl: before?.pdfUrl ?? null,
+      ...(error ? { error } : {}),
     });
   } catch (error) {
     const message = error instanceof Error ? error.message : "Unknown error";

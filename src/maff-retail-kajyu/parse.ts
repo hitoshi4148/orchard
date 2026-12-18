@@ -141,6 +141,12 @@ export function parseKajyuPdfText(
     (() => {
       throw new Error("Could not parse latest retail fruit survey month");
     })();
+  const historyPeriod = history.find(
+    (row) => row.reiwaYear === latestRow.reiwaYear && row.month === latestRow.month
+  )?.surveyPeriod;
+  if (historyPeriod && !/[\/～~日]/.test(latestRow.surveyPeriod)) {
+    latestRow.surveyPeriod = historyPeriod;
+  }
 
   const detail = {} as RetailKajyuDataset["latest"]["detail"];
   for (const fruit of RETAIL_FRUITS) {

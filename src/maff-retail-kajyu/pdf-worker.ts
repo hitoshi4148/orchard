@@ -1,32 +1,37 @@
 /**
  * PDF text extraction in Cloudflare Workers.
- * Wrangler-bundled unpdf/pdfjs breaks class static initializers; load from CDN at runtime instead.
+ * The stock pdf.js static block assigns to `this`, which esbuild leaves
+ * undefined in workerd. The vendor copy assigns to the class name instead.
+ * A remote https import is not used: workerd looks it up as `https:/...`.
  */
-const UNPDF_BASE = "https://esm.sh/unpdf@1.9.1";
+import { definePDFJSModule, extractText, getDocumentProxy } from "unpdf";
 
-type UnpdfModule = typeof import("unpdf");
+const CMAP_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/cmaps/";
+const FONT_URL = "https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/standard_fonts/";
 
-let unpdfReady: Promise<UnpdfModule> | null = null;
+let pdfjsReady: Promise<void> | null = null;
 
-function loadUnpdf(): Promise<UnpdfModule> {
-  if (!unpdfReady) {
-    unpdfReady = (async () => {
-      const mod = (await import(/* webpackIgnore: true */ UNPDF_BASE)) as UnpdfModule;
-      await mod.definePDFJSModule(async () =>
-        import(/* webpackIgnore: true */ `${UNPDF_BASE}/pdfjs`)
-      );
-      return mod;
-    })();
+function ensurePdfjs(): Promise<void> {
+  if (!pdfjsReady) {
+    pdfjsReady = definePDFJSModule(() => import("./vendor/pdfjs.mjs")).then(() => undefined);
   }
-  return unpdfReady;
+  return pdfjsReady;
 }
 
 export async function extractPdfTextInWorker(bytes: Uint8Array): Promise<string> {
-  const { extractText, getDocumentProxy } = await loadUnpdf();
-  const pdf = await getDocumentProxy(bytes);
-  const { text } = await extractText(pdf, { mergePages: true });
-  if (!text?.trim()) {
+  await ensurePdfjs();
+  const pdf = await getDocumentProxy(bytes, {
+    disableFontFace: true,
+    cMapUrl: CMAP_URL,
+    cMapPacked: true,
+    standardFontDataUrl: FONT_URL,
+    useSystemFonts: false,
+  });
+  const extracted = await extractText(pdf, { mergePages: true });
+  const text = extracted.text;
+  const joined = Array.isArray(text) ? text.join("\n") : String(text ?? "");
+  if (!joined.trim()) {
     throw new Error("MAFF kajyu PDF had no extractable text");
   }
-  return text;
+  return joined;
 }

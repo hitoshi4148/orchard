@@ -9,7 +9,7 @@ import type { RetailKajyuDataset } from "../../../src/maff-retail-kajyu/types";
 
 const SNAPSHOT_PATH = "/portal/data/fruit-retail-kajyu.json";
 
-let inFlight: Promise<RetailKajyuDataset> | null = null;
+let inFlight: Promise<{ dataset: RetailKajyuDataset; refreshError?: string }> | null = null;
 
 async function loadSnapshot(request: Request): Promise<RetailKajyuDataset> {
   const url = new URL(SNAPSHOT_PATH, request.url);
@@ -24,24 +24,26 @@ async function loadSnapshot(request: Request): Promise<RetailKajyuDataset> {
   return (await res.json()) as RetailKajyuDataset;
 }
 
-async function loadDataset(request: Request): Promise<RetailKajyuDataset> {
+async function loadDataset(
+  request: Request
+): Promise<{ dataset: RetailKajyuDataset; refreshError?: string }> {
   if (!inFlight) {
     inFlight = (async () => {
       const cached = await readCachedDataset();
       const snapshot = await loadSnapshot(request);
       const baseline = pickNewerRetailDataset(snapshot, cached) ?? snapshot;
 
-      const { dataset } = await refreshRetailDatasetIfNeeded({
+      const refreshed = await refreshRetailDatasetIfNeeded({
         fallback: baseline,
       });
       const best =
-        pickNewerRetailDataset(dataset, snapshot) ??
-        pickNewerRetailDataset(dataset, baseline) ??
-        dataset;
+        pickNewerRetailDataset(refreshed.dataset, snapshot) ??
+        pickNewerRetailDataset(refreshed.dataset, baseline) ??
+        refreshed.dataset;
       if (pickNewerRetailDataset(best, cached) !== cached) {
         await writeCachedDataset(best);
       }
-      return best;
+      return { dataset: best, refreshError: refreshed.error };
     })().finally(() => {
       inFlight = null;
     });
@@ -58,10 +60,11 @@ function jsonResponse(body: unknown, status = 200): Response {
 
 export const onRequestGet: PagesFunction = async ({ request }) => {
   try {
-    const dataset = await loadDataset(request);
+    const { dataset, refreshError } = await loadDataset(request);
     return jsonResponse({
       success: true,
       fruits: RETAIL_FRUITS.map((f) => ({ key: f.key, label: f.label })),
+      ...(refreshError ? { refreshError } : {}),
       ...dataset,
     });
   } catch (error) {

@@ -69,7 +69,7 @@ export async function refreshRetailDatasetIfNeeded(
     force?: boolean;
     fallback?: RetailKajyuDataset | null;
   } = {}
-): Promise<{ dataset: RetailKajyuDataset; refreshed: boolean }> {
+): Promise<{ dataset: RetailKajyuDataset; refreshed: boolean; error?: string }> {
   const cached = options.fallback ?? (await readCachedDataset());
   const latestPdfUrl = await fetchLatestKajyuPdfUrl();
 
@@ -79,6 +79,9 @@ export async function refreshRetailDatasetIfNeeded(
     cached.pdfUrl !== latestPdfUrl;
 
   if (!needsRefresh) {
+    if (!cached) {
+      throw new Error("Retail dataset is empty");
+    }
     return { dataset: cached, refreshed: false };
   }
 
@@ -87,8 +90,10 @@ export async function refreshRetailDatasetIfNeeded(
     await writeCachedDataset(dataset);
     return { dataset, refreshed: true };
   } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    console.error("kajyu refresh failed", message);
     if (cached && !options.force) {
-      return { dataset: cached, refreshed: false };
+      return { dataset: cached, refreshed: false, error: message };
     }
     throw error;
   }
