@@ -653,6 +653,45 @@
   font-size: 0.88rem;
 }
 
+.orchard-risk-wet-help {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.orchard-risk-wet-help-tip {
+  display: none;
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  z-index: 4;
+  width: max-content;
+  max-width: min(320px, 72vw);
+  padding: 10px 12px;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+  background: #fff;
+  color: #1f2937;
+  box-shadow: 0 8px 20px rgba(17, 24, 39, 0.16);
+  font-size: 0.9rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.orchard-risk-wet-help-tip strong,
+.orchard-risk-wet-help-tip span {
+  display: block;
+}
+
+.orchard-risk-wet-help-tip strong {
+  margin-bottom: 4px;
+}
+
+.orchard-risk-wet-help:hover .orchard-risk-wet-help-tip,
+.orchard-risk-wet-help:focus-within .orchard-risk-wet-help-tip {
+  display: block;
+}
+
 .orchard-risk-chart-wrap {
   position: relative;
   overflow: visible;

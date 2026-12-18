@@ -405,7 +405,16 @@
         ${toggleChk("temp", "気温")}
         ${toggleChk("precip", "降水量")}
         ${toggleChk("humidity", "湿度")}
-        ${toggleChk("wet", "推定葉面濡れ")}
+        <span class="orchard-risk-wet-help">
+          <label class="orchard-risk-chart-toggle"><input type="checkbox" data-chart-toggle="wet"${toggles.wet ? " checked" : ""} aria-describedby="orchard-risk-wet-logic"> ${displayText("推定葉面濡れ")}</label>
+          <span class="orchard-risk-wet-help-tip" id="orchard-risk-wet-logic" role="tooltip">
+            <strong>${displayText("濡れ時間の数え方")}</strong>
+            <span>${displayText("1時間ごとに、次のどちらかなら濡れているとみなします。")}</span>
+            <span>${displayText("・降水量が 0.1 mm 以上")}</span>
+            <span>${displayText("・相対湿度が 90% 以上")}</span>
+            <span>${displayText("その日に当てはまる時間の数を、濡れ時間（時間）として出します。気温か湿度が無い時間は数えません。葉のセンサーでの実測ではありません。")}</span>
+          </span>
+        </span>
         ${toggleChk("wind", "風速（※日次未対応・表で確認）")}
       </div>
       <div class="orchard-risk-chart-wrap">
