@@ -180,7 +180,7 @@ document.addEventListener("DOMContentLoaded", () => {
     return dashboard.infectionByDisease
       .map(
         (d) => `<details class="apple-risk-rationale-block">
-        <summary class="apple-risk-rationale-summary">${displayText(d.name)} — 詳しい説明（開く）</summary>
+        <summary class="apple-risk-rationale-summary">${displayText(d.name)} — 詳しい説明</summary>
         <p class="apple-risk-details-point apple-risk-rationale-lead">${displayText(d.watchPoint || d.summary)}</p>
         <dl class="apple-risk-inline-dl apple-risk-fine-print">
           <dt>病原菌</dt><dd>${displayText(d.pathogen)}</dd>

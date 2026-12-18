@@ -735,6 +735,50 @@
   font-weight: 600;
 }
 
+.orchard-risk-page details > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  list-style: none;
+  cursor: pointer;
+}
+
+.orchard-risk-page details > summary::-webkit-details-marker {
+  display: none;
+}
+
+.orchard-risk-page details > summary::marker {
+  content: "";
+}
+
+.orchard-risk-page details > summary::after {
+  content: "開く";
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  min-height: 32px;
+  padding: 6px 10px;
+  border: 1px solid #93c5fd;
+  border-radius: 6px;
+  background: #eff6ff;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.orchard-risk-page details[open] > summary::after {
+  content: "折りたたむ";
+}
+
+.orchard-risk-page details > summary:hover::after {
+  background: #dbeafe;
+}
+
 .orchard-risk-weather-table-wrap {
   margin-top: 10px;
 }
