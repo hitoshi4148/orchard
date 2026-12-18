@@ -8,7 +8,7 @@
     temp: true,
     precip: true,
     humidity: true,
-    wet: true,
+    wet: false,
     wind: false,
   });
   const SVG_NS = "http://www.w3.org/2000/svg";
@@ -421,7 +421,7 @@
         </svg>
         <div class="orchard-risk-chart-tip" hidden></div>
       </div>
-      <p class="orchard-risk-chart-hint">${displayText("※ 葉面濡れは MET Norway 予報と履歴からの推定値です。風は感染詳細または下の数値表で確認してください。")}</p>`;
+      <p class="orchard-risk-chart-hint">${displayText("※ ")}<strong>${displayText("葉面濡れは MET Norway 予報と履歴からの推定値です。")}</strong>${displayText("風は感染詳細または下の数値表で確認してください。")}</p>`;
   }
 
   function renderPomeNumericWeatherTable(cols, extraRowsHtml = "", footnoteHtml = "") {
