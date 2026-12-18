@@ -33,6 +33,14 @@
     return m ? `${m[1]}月` : surveyLabel;
   }
 
+  function escapeHtml(value) {
+    return String(value)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
   function renderChart(history, fruitKey) {
     const width = 360;
     const height = 180;
@@ -44,6 +52,7 @@
       .map((row, index) => ({
         index,
         label: shortMonthLabel(row.surveyLabel),
+        fullLabel: row.surveyLabel,
         price: row.prices[fruitKey],
       }))
       .filter((p) => p.price != null);
@@ -67,11 +76,21 @@
 
     const dots = points
       .map(
-        (p) =>
-          `<circle cx="${xAt(p.index)}" cy="${yAt(p.price)}" r="3.5" class="fruit-retail-chart-dot">
-            <title>${p.label}: ${formatPrice(p.price)}</title>
-          </circle>`
+        (p, i) =>
+          `<circle cx="${xAt(p.index)}" cy="${yAt(p.price)}" r="3.5" class="fruit-retail-chart-dot" data-retail-point="${i}"></circle>`
       )
+      .join("");
+
+    const plotRight = pad.left + innerW;
+    const hits = points
+      .map((p, i) => {
+        const x = xAt(p.index);
+        const prevX = i === 0 ? pad.left : (xAt(points[i - 1].index) + x) / 2;
+        const nextX = i === points.length - 1 ? plotRight : (x + xAt(points[i + 1].index)) / 2;
+        const left = Math.min(prevX, nextX);
+        const hitWidth = Math.max(Math.abs(nextX - prevX), 1);
+        return `<rect class="fruit-retail-chart-hit" data-retail-point="${i}" data-tip-title="${escapeHtml(p.fullLabel)}" data-tip-body="${escapeHtml(formatPrice(p.price))}" x="${left}" y="${pad.top}" width="${hitWidth}" height="${innerH}" />`;
+      })
       .join("");
 
     const xLabels = history
@@ -93,14 +112,81 @@
       })
       .join("");
 
-    return `<svg class="fruit-retail-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="過去12ヶ月の小売価格推移">
-      <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + innerH}" class="fruit-retail-chart-grid"/>
-      <line x1="${pad.left}" y1="${pad.top + innerH}" x2="${pad.left + innerW}" y2="${pad.top + innerH}" class="fruit-retail-chart-grid"/>
-      ${yLabels}
-      ${xLabels}
-      <polyline points="${polyline}" class="fruit-retail-chart-line" fill="none"/>
-      ${dots}
-    </svg>`;
+    return `<div class="fruit-retail-chart-wrap">
+      <svg class="fruit-retail-chart-svg" viewBox="0 0 ${width} ${height}" role="img" aria-label="過去12ヶ月の小売価格推移">
+        <line x1="${pad.left}" y1="${pad.top}" x2="${pad.left}" y2="${pad.top + innerH}" class="fruit-retail-chart-grid"/>
+        <line x1="${pad.left}" y1="${pad.top + innerH}" x2="${plotRight}" y2="${pad.top + innerH}" class="fruit-retail-chart-grid"/>
+        <rect class="fruit-retail-chart-hover" x="${pad.left}" y="${pad.top}" width="0" height="${innerH}" />
+        ${yLabels}
+        ${xLabels}
+        <polyline points="${polyline}" class="fruit-retail-chart-line" fill="none"/>
+        ${dots}
+        ${hits}
+      </svg>
+      <div class="fruit-retail-chart-tip" hidden></div>
+    </div>`;
+  }
+
+  function bindChartHover(root) {
+    const wrap = root.querySelector(".fruit-retail-chart-wrap");
+    const svg = wrap?.querySelector(".fruit-retail-chart-svg");
+    const tip = wrap?.querySelector(".fruit-retail-chart-tip");
+    const hover = svg?.querySelector(".fruit-retail-chart-hover");
+    if (!wrap || !svg || !tip) {
+      return;
+    }
+
+    const clearActive = () => {
+      svg.querySelectorAll(".fruit-retail-chart-dot.is-active").forEach((dot) => {
+        dot.classList.remove("is-active");
+        dot.setAttribute("r", "3.5");
+      });
+    };
+
+    const hide = () => {
+      tip.hidden = true;
+      tip.textContent = "";
+      if (hover) {
+        hover.setAttribute("width", "0");
+      }
+      clearActive();
+    };
+
+    svg.addEventListener("pointermove", (event) => {
+      const hit = event.target?.closest?.("[data-tip-title]");
+      if (!hit || !svg.contains(hit)) {
+        hide();
+        return;
+      }
+      const title = hit.getAttribute("data-tip-title") || "";
+      const body = hit.getAttribute("data-tip-body") || "";
+      tip.textContent = [title, body].filter(Boolean).join("\n");
+      tip.hidden = false;
+      const wrapRect = wrap.getBoundingClientRect();
+      const tipRect = tip.getBoundingClientRect();
+      let left = event.clientX - wrapRect.left + 12;
+      let top = event.clientY - wrapRect.top - tipRect.height - 10;
+      if (left + tipRect.width > wrapRect.width - 4) {
+        left = event.clientX - wrapRect.left - tipRect.width - 12;
+      }
+      if (top < 4) {
+        top = event.clientY - wrapRect.top + 14;
+      }
+      tip.style.left = `${Math.max(4, left)}px`;
+      tip.style.top = `${Math.max(4, top)}px`;
+      if (hover) {
+        hover.setAttribute("x", hit.getAttribute("x") || "0");
+        hover.setAttribute("width", hit.getAttribute("width") || "0");
+      }
+      const pointId = hit.getAttribute("data-retail-point");
+      clearActive();
+      const dot = svg.querySelector(`.fruit-retail-chart-dot[data-retail-point="${pointId}"]`);
+      if (dot) {
+        dot.classList.add("is-active");
+        dot.setAttribute("r", "5.5");
+      }
+    });
+    svg.addEventListener("pointerleave", hide);
   }
 
   function playChartLineDraw(root) {
@@ -172,6 +258,7 @@
       </div>
     </div>`;
     playChartLineDraw(panel);
+    bindChartHover(panel);
   }
 
   function setLoading(isLoading) {

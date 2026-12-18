@@ -2600,11 +2600,39 @@ section h2 {
     font-weight: 600;
 }
 
+.fruit-retail-chart-wrap {
+    position: relative;
+}
+
 .fruit-retail-chart-svg {
     display: block;
     width: 100%;
     height: auto;
     max-height: 220px;
+}
+
+.fruit-retail-chart-hover {
+    fill: #166534;
+    opacity: 0.1;
+    pointer-events: none;
+}
+
+.fruit-retail-chart-hit {
+    fill: transparent;
+}
+
+.fruit-retail-chart-tip {
+    position: absolute;
+    z-index: 3;
+    pointer-events: none;
+    padding: 6px 8px;
+    border-radius: 6px;
+    background: #111827;
+    color: #f9fafb;
+    font-size: 13px;
+    line-height: 1.4;
+    white-space: pre-line;
+    box-shadow: 0 6px 16px rgba(17, 24, 39, 0.18);
 }
 
 .fruit-retail-chart-line {
@@ -2619,6 +2647,12 @@ section h2 {
 .fruit-retail-chart-dot {
     fill: #15803d;
     opacity: 0;
+    pointer-events: none;
+}
+
+.fruit-retail-chart-dot.is-active {
+    stroke: #fff;
+    stroke-width: 2;
 }
 
 @media (prefers-reduced-motion: reduce) {
