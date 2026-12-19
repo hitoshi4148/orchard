@@ -84,9 +84,9 @@
 
 表の列は、品種・産地・荷姿・市況・高値・中値（京都は平均単価）・安値・入荷です。ブロック下のリンクから、各市場が公開している原表へ移動できます。豊洲の「相場の原表」は日付付きPDFではなく、市況情報ページ（`https://www.city-seika.com/today/`）です。当日のPDFは翌日には外れるため、ページ側へリンクします。
 
-API は `GET /portal/api/fruit-board` です。ページを開いたときは、保存済みの速報だけを返します。公開元の確認や PDF の読み取りはしません。大田（`id: ota`）は応答に入れません。
+API は `GET /portal/api/fruit-board` です。ページを開くと、前回の確認から30分以上たっているとき、または保存の有効期限が切れているときに、各市場の公開日を見にいきます。豊洲のPDF日付、札幌の実績日、横浜の原表、京都の月報が保存内容と違えば、その場で取り直して表示します。保存の日付が公開日と食い違っているときも取り直します。確認は、ページを開いた Cloudflare の拠点ごとに行います。豊洲と横浜の PDF は、小売価格と同じ同梱の PDF 読み取りを使います。取れない市場だけ、直前の成功分を残します。大田（`id: ota`）は応答に入れません。
 
-取り直しは朝10時（日本時間）の `workers/fruit-retail-cron` だけです。公開日が変わっていれば、そのとき取り直して保存します。取れない市場は直前の成功分を残します。反映は `npm run deploy:fruit-retail-cron` です。`public/portal/data/fruit-board.json` は、定期処理の保存がまだ無いときの控えです。控えを更新するときは次のとおりです。
+朝10時（日本時間）の `workers/fruit-retail-cron` も同じ確認をします。`public/portal/data/fruit-board.json` は、ライブ取得に失敗したときの控えです。控えを更新するときは次のとおりです。
 
 ```powershell
 npm run sync:fruit-board
@@ -274,6 +274,10 @@ spray ページは `portalSettings` Cookie の緯度経度を優先して読み�
 | YouTube | https://www.youtube.com/channel/UCSRU0zk4Fj1ETWqMRlJDPJQ |
 
 ## 変更履歴
+
+### 2026-12-19
+
+- **市場の果実速報**: ページを開いたときに公開日を確認し、保存が古ければ取り直す。保存の有効期限が切れたあとも、控えの古い日付のまま止めない。豊洲と横浜の PDF は同梱の読み取りで開く
 
 > v1.0 以前の履歴は fork 元 [tool-portal](https://github.com/hitoshi4148/tool-portal)（芝しごとポータル）のものです。卸値ナビの表示バージョンは v0.9.2 です。
 

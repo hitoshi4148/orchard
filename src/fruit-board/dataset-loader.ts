@@ -34,6 +34,7 @@ const CACHE_TTL_SECONDS = 7 * 24 * 60 * 60;
 const PROBE_INTERVAL_MS = 30 * 60 * 1000;
 
 let extractorReady = false;
+let inFlight: Promise<FruitBoardDataset> | null = null;
 
 function stamp(value: string | undefined): number {
   const time = Date.parse(value || "");
@@ -59,6 +60,30 @@ function withoutOta(dataset: FruitBoardDataset): FruitBoardDataset {
 function probeIsFresh(dataset: FruitBoardDataset | null): boolean {
   if (!dataset?.checkedAt) return false;
   return Date.now() - stamp(dataset.checkedAt) < PROBE_INTERVAL_MS;
+}
+
+function signatureField(signature: string, key: string): string {
+  const line = signature.split("\n").find((entry) => entry.startsWith(`${key}:`));
+  return line ? line.slice(key.length + 1) : "";
+}
+
+function isoFromJapaneseDate(value: string): string {
+  const match = value.match(/(\d{4})年(\d{1,2})月(\d{1,2})日/);
+  if (!match) return "";
+  return `${match[1]}-${match[2].padStart(2, "0")}-${match[3].padStart(2, "0")}`;
+}
+
+function savedDatesMatchSources(dataset: FruitBoardDataset, signature: string): boolean {
+  const toyosu = dataset.markets.find((market) => market.id === "toyosu");
+  const sapporo = dataset.markets.find((market) => market.id === "sapporo");
+  const kyoto = dataset.markets.find((market) => market.id === "kyoto");
+  const toyosuDate = signatureField(signature, "toyosu");
+  const sapporoDate = isoFromJapaneseDate(signatureField(signature, "sapporo"));
+  const kyotoUrl = signatureField(signature, "kyoto");
+  if (toyosuDate && String(toyosu?.targetDate || "").replace(/-/g, "") !== toyosuDate) return false;
+  if (sapporoDate && sapporo?.targetDate !== sapporoDate) return false;
+  if (kyotoUrl && kyoto?.sourceUrl && kyoto.sourceUrl !== kyotoUrl) return false;
+  return true;
 }
 
 async function readCachedDataset(): Promise<FruitBoardDataset | null> {
@@ -150,7 +175,11 @@ async function refreshFruitBoard(
     throw error;
   }
 
-  if (baseline?.signature && baseline.signature === signature) {
+  if (
+    baseline?.signature &&
+    baseline.signature === signature &&
+    savedDatesMatchSources(baseline, signature)
+  ) {
     const touched = { ...baseline, checkedAt: new Date().toISOString() };
     await writeCachedDataset(touched);
     return { dataset: touched, refreshed: false };
@@ -173,16 +202,14 @@ async function refreshFruitBoard(
 }
 
 export async function loadFruitBoardDataset(request: Request): Promise<FruitBoardDataset> {
-  const cached = await readCachedDataset();
-  const snapshot = await loadSnapshot(request);
-  const saved = newerDataset(
-    cached ? withoutOta(cached) : null,
-    snapshot ? withoutOta(snapshot) : null
-  );
-  if (!saved) {
-    throw new Error("市場の果実速報はまだ保存されていません");
+  if (!inFlight) {
+    inFlight = refreshFruitBoard(request)
+      .then((result) => withoutOta(result.dataset))
+      .finally(() => {
+        inFlight = null;
+      });
   }
-  return saved;
+  return inFlight;
 }
 
 export async function refreshFruitBoardDataset(
